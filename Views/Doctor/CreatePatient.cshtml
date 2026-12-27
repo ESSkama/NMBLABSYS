@@ -1,0 +1,813 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model NMHL.Models.ViewModels.DoctorCreatePatientViewModel
+
+@{
+    ViewData["Title"] = "Add Patient";
+}
+
+<style>
+    :root {
+        --crimson: #a01e2d;
+        --crimson-dark: #7a1522;
+        --crimson-light: #c93044;
+        --crimson-soft: rgba(160, 30, 45, 0.07);
+        --crimson-border: rgba(160, 30, 45, 0.18);
+        --white: #ffffff;
+        --background: #f8f9fa;
+        --border: #e5e7eb;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        --green: #198754;
+        --green-soft: #d1e7dd;
+        --blue: #0d6efd;
+        --blue-soft: #cfe2ff;
+    }
+
+    /* ============================================ */
+    /* PAGE                                         */
+    /* ============================================ */
+
+    .create-patient-page {
+        padding-top: 1.5rem;
+        padding-bottom: 2.5rem;
+    }
+
+    /* ============================================ */
+    /* HEADER                                       */
+    /* ============================================ */
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+    }
+
+    .page-title {
+        margin: 0;
+        color: var(--text-dark);
+        font-size: 1.3rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .page-title i {
+            color: var(--crimson);
+        }
+
+    .page-subtitle {
+        margin: 5px 0 0;
+        color: var(--text-muted);
+        font-size: 0.83rem;
+    }
+
+    .btn-back {
+        color: var(--text-muted);
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 14px;
+        text-decoration: none;
+        font-size: 0.82rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+    }
+
+        .btn-back:hover {
+            color: var(--crimson);
+            border-color: var(--crimson-border);
+            background: var(--crimson-soft);
+        }
+
+    /* ============================================ */
+    /* CARDS                                        */
+    /* ============================================ */
+
+    .form-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
+
+    .form-card-header {
+        padding: 0.95rem 1.2rem;
+        border-bottom: 1px solid var(--border);
+        background: linear-gradient( 90deg, var(--crimson-soft), white );
+    }
+
+    .form-card-title {
+        margin: 0;
+        color: var(--text-dark);
+        font-size: 0.9rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .form-card-title i {
+            color: var(--crimson);
+        }
+
+    .form-card-subtitle {
+        margin: 4px 0 0 25px;
+        color: var(--text-muted);
+        font-size: 0.75rem;
+    }
+
+    .form-card-body {
+        padding: 1.25rem;
+    }
+
+    /* ============================================ */
+    /* FORM                                         */
+    /* ============================================ */
+
+    .form-label {
+        color: var(--text-dark);
+        font-size: 0.79rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .required-indicator {
+        color: var(--crimson);
+        margin-left: 2px;
+    }
+
+    .form-control {
+        border: 1px solid #d9dde3;
+        border-radius: 8px;
+        padding: 8px 11px;
+        font-size: 0.84rem;
+        transition: all 0.2s ease;
+    }
+
+        .form-control:focus {
+            border-color: rgba(160, 30, 45, 0.5);
+            box-shadow: 0 0 0 0.18rem rgba(160, 30, 45, 0.09);
+        }
+
+    .field-hint {
+        display: block;
+        margin-top: 5px;
+        color: var(--text-muted);
+        font-size: 0.71rem;
+    }
+
+    .text-danger {
+        font-size: 0.72rem;
+    }
+
+    /* ============================================ */
+    /* ID / DOB PREVIEW                             */
+    /* ============================================ */
+
+    .dob-preview {
+        margin-top: 10px;
+        border: 1px solid rgba(13, 110, 253, 0.18);
+        border-radius: 8px;
+        background: rgba(13, 110, 253, 0.05);
+        padding: 9px 12px;
+        display: none;
+        align-items: center;
+        gap: 8px;
+        color: #084298;
+        font-size: 0.78rem;
+    }
+
+        .dob-preview strong {
+            font-weight: 700;
+        }
+
+        .dob-preview.invalid {
+            border-color: rgba(160, 30, 45, 0.2);
+            background: var(--crimson-soft);
+            color: var(--crimson-dark);
+        }
+
+    /* ============================================ */
+    /* INFO BOX                                     */
+    /* ============================================ */
+
+    .account-info {
+        background: #f8f9fa;
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--crimson);
+        border-radius: 8px;
+        padding: 11px 13px;
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        margin-bottom: 1.25rem;
+    }
+
+        .account-info strong {
+            color: var(--text-dark);
+        }
+
+        .account-info i {
+            color: var(--crimson);
+        }
+
+    /* ============================================ */
+    /* FOOTER ACTIONS                               */
+    /* ============================================ */
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        margin-top: 1rem;
+    }
+
+    .btn-cancel {
+        background: white;
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .btn-cancel:hover {
+            color: var(--text-dark);
+            background: #f3f4f6;
+        }
+
+    .btn-save {
+        border: none;
+        border-radius: 8px;
+        padding: 8px 18px;
+        color: white;
+        background: linear-gradient( 135deg, var(--crimson-dark), var(--crimson-light) );
+        font-size: 0.83rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        box-shadow: 0 2px 6px rgba(160, 30, 45, 0.22);
+        transition: all 0.2s ease;
+    }
+
+        .btn-save:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(160, 30, 45, 0.3);
+        }
+
+        .btn-save:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+    /* ============================================ */
+    /* VALIDATION SUMMARY                           */
+    /* ============================================ */
+
+    .validation-summary-errors {
+        background: rgba(220, 53, 69, 0.07);
+        border: 1px solid rgba(220, 53, 69, 0.2);
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 1rem;
+        color: #842029;
+        font-size: 0.78rem;
+    }
+
+        .validation-summary-errors ul {
+            margin-bottom: 0;
+            padding-left: 1.1rem;
+        }
+
+    /* ============================================ */
+    /* RESPONSIVE                                   */
+    /* ============================================ */
+
+    @@media (max-width: 768px) {
+
+        .form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .btn-save,
+        .btn-cancel {
+            width: 100%;
+            justify-content: center;
+            text-align: center;
+        }
+    }
+</style>
+
+
+<div class="container-fluid create-patient-page">
+
+    <!-- ============================================ -->
+    <!-- HEADER                                       -->
+    <!-- ============================================ -->
+
+    <div class="page-header">
+
+        <div>
+
+            <h4 class="page-title">
+                <i class="fas fa-user-plus"></i>
+                Add Patient
+            </h4>
+
+            <p class="page-subtitle">
+                Create a patient account. Medical history can be added after patient creation.
+            </p>
+
+        </div>
+
+        <!--
+            Returns to:
+            DoctorController.Patients()
+        -->
+        <a asp-controller="Doctor"
+           asp-action="Patients"
+           class="btn-back">
+
+            <i class="fas fa-arrow-left"></i>
+
+            Back to Patients
+        </a>
+
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- VALIDATION SUMMARY                           -->
+    <!-- ============================================ -->
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger">
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- ACCOUNT INFORMATION                          -->
+    <!-- ============================================ -->
+
+    <div class="account-info">
+
+        <i class="fas fa-info-circle me-1"></i>
+
+        <strong>Patient account:</strong>
+
+        The patient's email address will be used as their username.
+        A temporary password will be generated automatically and
+        emailed to the patient.
+
+        The patient will be required to change the temporary
+        password when they first log in.
+
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- FORM                                         -->
+    <!-- ============================================ -->
+    <!--
+        POST action:
+        DoctorController.CreatePatient(
+            DoctorCreatePatientViewModel model
+        )
+    -->
+    <form asp-controller="Doctor"
+          asp-action="CreatePatient"
+          method="post"
+          id="createPatientForm">
+
+        @Html.AntiForgeryToken()
+
+
+        <!-- ======================================== -->
+        <!-- PERSONAL DETAILS                         -->
+        <!-- ======================================== -->
+
+        <div class="form-card">
+
+            <div class="form-card-header">
+
+                <h6 class="form-card-title">
+                    <i class="fas fa-id-card"></i>
+                    Patient Details
+                </h6>
+
+                <p class="form-card-subtitle">
+                    Enter the patient's identifying and contact information.
+                </p>
+
+            </div>
+
+
+            <div class="form-card-body">
+
+                <div class="row g-3">
+
+                    <!-- First Name -->
+                    <div class="col-md-6">
+
+                        <label asp-for="FirstName"
+                               class="form-label">
+
+                            First Name
+                            <span class="required-indicator">*</span>
+
+                        </label>
+
+                        <input asp-for="FirstName"
+                               class="form-control"
+                               placeholder="Enter first name"
+                               autocomplete="off" />
+
+                        <span asp-validation-for="FirstName"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- Last Name -->
+                    <div class="col-md-6">
+
+                        <label asp-for="LastName"
+                               class="form-label">
+
+                            Last Name
+                            <span class="required-indicator">*</span>
+
+                        </label>
+
+                        <input asp-for="LastName"
+                               class="form-control"
+                               placeholder="Enter surname"
+                               autocomplete="off" />
+
+                        <span asp-validation-for="LastName"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- South African ID -->
+                    <div class="col-md-6">
+
+                        <label asp-for="IDNumber"
+                               class="form-label">
+
+                            South African ID Number
+                            <span class="required-indicator">*</span>
+
+                        </label>
+
+                        <input asp-for="IDNumber"
+                               id="saIdNumber"
+                               class="form-control"
+                               placeholder="13 digit SA ID number"
+                               maxlength="13"
+                               inputmode="numeric"
+                               autocomplete="off" />
+
+                        <span asp-validation-for="IDNumber"
+                              class="text-danger">
+                        </span>
+
+                        <small class="field-hint">
+                            Date of birth is automatically calculated from
+                            the first six digits of the SA ID number.
+                        </small>
+
+
+                        <!--
+                            This is DISPLAY ONLY.
+
+                            No DOB field is submitted to the controller.
+                            The server calculates Patient.DOB from IDNumber.
+                        -->
+                        <div id="dobPreview"
+                             class="dob-preview">
+
+                            <i class="fas fa-calendar-day"></i>
+
+                            <span>
+                                Date of Birth:
+                                <strong id="dobPreviewValue"></strong>
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Cellphone -->
+                    <div class="col-md-6">
+
+                        <label asp-for="PhoneNumber"
+                               class="form-label">
+
+                            Cellphone Number
+                            <span class="required-indicator">*</span>
+
+                        </label>
+
+                        <input asp-for="PhoneNumber"
+       class="form-control"
+       inputmode="numeric"
+       pattern="[0-9]*"
+       maxlength="10"
+       autocomplete="tel"
+       oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+
+
+                        <span asp-validation-for="PhoneNumber"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- Email -->
+                    <div class="col-md-12">
+
+                        <label asp-for="Email"
+                               class="form-label">
+
+                            Email Address
+                            <span class="required-indicator">*</span>
+
+                        </label>
+
+                        <input asp-for="Email"
+                               class="form-control"
+                               placeholder="patient@example.com"
+                               autocomplete="email" />
+
+                        <span asp-validation-for="Email"
+                              class="text-danger">
+                        </span>
+
+                        <small class="field-hint">
+                            This email address will also be used as the
+                            patient's login username.
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ======================================== -->
+        <!-- ACTIONS                                  -->
+        <!-- ======================================== -->
+
+        <div class="form-actions">
+
+            <a asp-controller="Doctor"
+               asp-action="Patients"
+               class="btn-cancel">
+
+                Cancel
+
+            </a>
+
+            <button type="submit"
+                    class="btn-save"
+                    id="savePatientButton">
+
+                <i class="fas fa-user-plus"></i>
+
+                Create Patient
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        // ============================================
+        // SA ID - DIGITS ONLY
+        // ============================================
+
+        const idInput =
+            document.getElementById("saIdNumber");
+
+        const dobPreview =
+            document.getElementById("dobPreview");
+
+        const dobPreviewValue =
+            document.getElementById("dobPreviewValue");
+
+
+        idInput.addEventListener(
+            "input",
+            function () {
+
+                // Remove anything that is not a number
+                this.value =
+                    this.value.replace(/\D/g, "");
+
+                updateDobPreview(this.value);
+            });
+
+
+        // ============================================
+        // DISPLAY DOB PREVIEW FROM SA ID
+        // ============================================
+
+        function updateDobPreview(idNumber) {
+
+            dobPreview.style.display =
+                "none";
+
+            dobPreview.classList.remove(
+                "invalid");
+
+            if (idNumber.length < 6) {
+                return;
+            }
+
+
+            const yearPart =
+                parseInt(
+                    idNumber.substring(0, 2));
+
+            const month =
+                parseInt(
+                    idNumber.substring(2, 4));
+
+            const day =
+                parseInt(
+                    idNumber.substring(4, 6));
+
+
+            if (isNaN(yearPart) ||
+                isNaN(month) ||
+                isNaN(day)) {
+
+                showInvalidDob();
+
+                return;
+            }
+
+
+            const today =
+                new Date();
+
+            const currentYear =
+                today.getFullYear();
+
+            const currentCentury =
+                Math.floor(
+                    currentYear / 100) * 100;
+
+
+            let fullYear =
+                currentCentury + yearPart;
+
+
+            let dob =
+                new Date(
+                    fullYear,
+                    month - 1,
+                    day);
+
+
+            // Check whether JavaScript corrected an
+            // invalid date such as 31 February.
+            if (dob.getFullYear() !== fullYear ||
+                dob.getMonth() !== month - 1 ||
+                dob.getDate() !== day) {
+
+                showInvalidDob();
+
+                return;
+            }
+
+
+            // If the current-century interpretation
+            // gives a future DOB, use previous century.
+            if (dob > today) {
+
+                fullYear -= 100;
+
+                dob =
+                    new Date(
+                        fullYear,
+                        month - 1,
+                        day);
+            }
+
+
+            const formattedDate =
+                dob.toLocaleDateString(
+                    "en-ZA",
+                    {
+                        day: "2-digit",
+                        month: "long",
+                        year: "numeric"
+                    });
+
+
+            dobPreviewValue.textContent =
+                formattedDate;
+
+            dobPreview.style.display =
+                "flex";
+        }
+
+
+        function showInvalidDob() {
+
+            dobPreviewValue.textContent =
+                "Invalid date in ID number";
+
+            dobPreview.classList.add(
+                "invalid");
+
+            dobPreview.style.display =
+                "flex";
+        }
+
+
+        // ============================================
+        // PREVENT DOUBLE SUBMISSION
+        // ============================================
+
+        const form =
+            document.getElementById(
+                "createPatientForm");
+
+        const saveButton =
+            document.getElementById(
+                "savePatientButton");
+
+
+        form.addEventListener(
+            "submit",
+            function () {
+
+                /*
+                 * Do not disable immediately.
+                 * Allow MVC client-side validation
+                 * to stop the form first.
+                 */
+                setTimeout(
+                    function () {
+
+                        if (form.checkValidity()) {
+
+                            saveButton.disabled =
+                                true;
+
+                            saveButton.innerHTML =
+                                '<i class="fas fa-spinner fa-spin"></i> Creating Patient...';
+                        }
+
+                    },
+                    0);
+            });
+
+
+        // ============================================
+        // RESTORE DOB PREVIEW AFTER VALIDATION ERROR
+        // ============================================
+
+        if (idInput.value.length >= 6) {
+
+            updateDobPreview(
+                idInput.value);
+        }
+
+    </script>
+}

@@ -1,0 +1,286 @@
+﻿@model NMHL.Models.ViewModels.MedicalHistorySelectionViewModel
+@{
+    ViewData["Title"] = "Manage medical history access";
+    var groups = new[] {
+        new { Type = "Condition", Heading = "Conditions", Icon = "fa-heartbeat" },
+        new { Type = "Allergy", Heading = "Allergies", Icon = "fa-exclamation-circle" },
+        new { Type = "Medication", Heading = "Medications", Icon = "fa-pills" }
+    };
+    var selected = Model.SelectedKeys ?? new List<string>();
+    var allRecords = Model.Records ?? new List<NMHL.Models.ViewModels.MedicalHistorySelectableRecordViewModel>();
+}
+<style>
+    .mh-access-page {
+        max-width: 1050px;
+        margin: 0 auto;
+        padding: 20px 16px 50px;
+    }
+
+    .mh-access-title {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .mh-access-title-icon {
+        flex: 0 0 48px;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f9e9ee;
+        color: #b52b49;
+        border: 1px solid #edcbd5;
+        border-radius: 13px;
+        font-size: 19px;
+    }
+
+    .mh-access-title h1 {
+        margin: 0 0 7px;
+        color: #232936;
+        font-size: clamp(1.35rem,2.6vw,1.85rem);
+        font-weight: 750;
+        line-height: 1.25;
+    }
+
+    .mh-access-title p {
+        color: #5e6570;
+        font-size: .94rem;
+        line-height: 1.55;
+        margin: 0;
+    }
+
+    .mh-access-title strong {
+        color: #87233e;
+    }
+
+    .mh-access-note {
+        background: #fcf7f9;
+        border: 1px solid #eedce2;
+        border-left: 3px solid #b52b49;
+        border-radius: 10px;
+        color: #60555c;
+        padding: 12px 15px;
+        font-size: .85rem;
+        line-height: 1.55;
+        margin: 0 0 20px;
+    }
+
+    .mh-access-panel {
+        border: 1px solid #e7d8de;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 4px 18px rgba(45,23,35,.035);
+        overflow: hidden;
+        margin-bottom: 15px;
+    }
+
+    .mh-access-panel-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 15px 20px;
+        background: #f6e6ec;
+        border-bottom: 1px solid #ebd5dd;
+    }
+
+        .mh-access-panel-heading h2 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            line-height: 1.4;
+            font-weight: 700;
+            color: #7d2740;
+        }
+
+            .mh-access-panel-heading h2 i {
+                color: #b52b49;
+            }
+
+    .mh-access-count {
+        display: inline-flex;
+        border: 1px solid #e9cbd5;
+        border-radius: 999px;
+        background: #fff;
+        padding: 4px 10px;
+        color: #92415a;
+        font-size: .76rem;
+        font-weight: 650;
+    }
+
+    .mh-access-panel-body {
+        padding: 17px 20px;
+    }
+
+    .mh-access-options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(260px,1fr));
+        gap: 11px;
+    }
+
+    .mh-access-option {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        cursor: pointer;
+        border: 1px solid #e9dfe3;
+        background: #fff;
+        padding: 14px 15px;
+        border-radius: 10px;
+        margin: 0;
+        transition: border-color .15s,background .15s;
+    }
+
+        .mh-access-option:hover {
+            border-color: #ce91a5;
+            background: #fff9fb;
+        }
+
+        .mh-access-option input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            accent-color: #b52b49;
+            cursor: pointer;
+        }
+
+    .mh-access-record {
+        color: #293241;
+        font-size: .91rem;
+        font-weight: 600;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+
+    .mh-access-empty {
+        color: #737987;
+        background: #faf9fa;
+        border: 1px dashed #e5d9dd;
+        padding: 14px 16px;
+        border-radius: 10px;
+        font-size: .88rem;
+    }
+
+    .mh-access-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 10px;
+    }
+
+    .mh-access-save {
+        border: 1px solid #b52b49;
+        background: #b52b49;
+        color: #fff;
+        border-radius: 9px;
+        min-height: 43px;
+        padding: 10px 19px;
+        font-size: .9rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+        .mh-access-save:hover {
+            background: #9d2540;
+            border-color: #9d2540;
+        }
+
+    .mh-access-cancel {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 43px;
+        padding: 10px 19px;
+        border: 1px solid #d6cbd0;
+        border-radius: 9px;
+        background: #fff;
+        color: #3e4550;
+        font-size: .9rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .mh-access-cancel:hover {
+            background: #f8f6f7;
+            color: #222;
+            text-decoration: none;
+        }
+
+    @@media (max-width:600px) {
+        .mh-access-panel-heading, .mh-access-panel-body {
+            padding: 14px;
+        }
+
+        .mh-access-options {
+            grid-template-columns: 1fr;
+        }
+
+        .mh-access-footer > * {
+            width: 100%;
+        }
+    }
+</style>
+<div class="mh-access-page">
+    <div class="mh-access-title">
+        <div class="mh-access-title-icon" aria-hidden="true"><i class="fas fa-user-shield"></i></div>
+        <div>
+            <h1>Manage medical history access</h1>
+            <p>Tick records to grant access, or untick previously selected records to revoke access for <strong>@Model.DoctorName</strong>. You can update your choices later.</p>
+        </div>
+    </div>
+    <p class="mh-access-note">
+        <i class="fas fa-info-circle" aria-hidden="true"></i>
+        Selections are stored individually. Until the doctor-side permission checks are integrated, selected records will not become visible through this new sharing feature. Your laboratory test permissions remain unchanged.
+    </p>
+    @if (Model.HasLegacyFullAccess)
+    {
+        <p class="mh-access-note" role="alert"><strong>Previous full-history access is active.</strong> Saving your selection will switch away from the old blanket permission. The doctor's controller must be updated by its developer to enforce individual sharing.</p>
+    }
+    <form asp-controller="Consent" asp-action="ManageMedicalHistory" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="DoctorId" />
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        @foreach (var group in groups)
+        {
+            var records = allRecords.Where(x => string.Equals(x.RecordType, group.Type, StringComparison.OrdinalIgnoreCase)).ToList();
+            <section class="mh-access-panel" aria-label="@group.Heading">
+                <div class="mh-access-panel-heading">
+                    <h2><i class="fas @group.Icon" aria-hidden="true"></i> @group.Heading</h2>
+                    <span class="mh-access-count">@records.Count @(records.Count == 1 ? "record" : "records")</span>
+                </div>
+                <div class="mh-access-panel-body">
+                    @if (records.Count > 0)
+                    {
+                        <div class="mh-access-options">
+                            @foreach (var record in records)
+                            {
+                                <label class="mh-access-option">
+                                    <input type="checkbox" name="SelectedKeys" value="@record.Key" checked="@selected.Contains(record.Key)" />
+                                    <span class="mh-access-record">@record.Name</span>
+                                </label>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mh-access-empty">No @(group.Heading.ToLowerInvariant()) are currently available to share.</div>
+                    }
+                </div>
+            </section>
+        }
+        <div class="mh-access-footer">
+            <button type="submit" name="RevokeAllRecords" value="true" class="mh-access-cancel" style="border-color:#b52b49;color:#9d2540" formnovalidate onclick="return confirm('Revoke all selected medical-history permissions for this doctor?')">Revoke all medical history access</button>
+            <button type="submit" name="SelectAllRecords" value="true" class="mh-access-cancel">Grant all listed records</button>
+            <a asp-controller="Consent" asp-action="Index" class="mh-access-cancel">Cancel</a>
+            <button type="submit" class="mh-access-save"><i class="fas fa-save" aria-hidden="true"></i> Save selected access</button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,21 @@
+﻿@model NMHL.Models.City
+@{
+    ViewData["Title"] = "Deactivate City / Town";
+}
+<partial name="_AdminConsistencyStyles" />
+<div class="subsystem-page">
+    <partial name="_AdminBackLink" />
+    <partial name="_SubsystemPageHeader" />
+    <div class="workspace-card workspace-form">
+        <h2 class="h5">Deactivate @Model.CityName?</h2>
+        <p><strong>Province:</strong> @Model.Province.ProvinceName</p>
+        <p>Existing patient addresses and suburbs will be kept. This city and its suburbs will be unavailable for new patient selections until the city is reactivated.</p>
+        <p>You can reactivate the city from the inactive records. Suburbs that were individually deactivated will remain inactive.</p>
+        <form asp-action="DeleteCity" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.CityId" />
+            <button type="submit" class="btn btn-danger admin-action admin-action--warning">Deactivate</button>
+            <a asp-action="Cities" class="btn btn-outline-secondary admin-action admin-action--neutral">Cancel</a>
+        </form>
+    </div>
+</div>

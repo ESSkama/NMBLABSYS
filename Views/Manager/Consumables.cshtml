@@ -1,0 +1,965 @@
+﻿@model IEnumerable<ConsumableListViewModel>
+
+@{
+    ViewData["Title"] = "Consumables";
+}
+
+<div class="container-fluid">
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Page Header with Add Button -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">
+            <i class="fas fa-boxes text-success me-2"></i> Consumables
+        </h4>
+        <button type="button" class="btn btn-success btn-sm" onclick="openAddConsumableModal()">
+            <i class="fas fa-plus me-1"></i> Add Consumable
+        </button>
+    </div>
+
+    <!-- Search and Filters - Compact -->
+    <div class="row g-2 mb-3 align-items-end">
+        <div class="col-md-5">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white">
+                    <i class="fas fa-search text-muted"></i>
+                </span>
+                <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Search by consumable name or supplier..." />
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select id="supplierFilter" class="form-select form-select-sm">
+                <option value="">All Suppliers</option>
+                @if (ViewBag.Suppliers != null)
+                {
+                    @foreach (var supplier in ViewBag.Suppliers as List<Supplier>)
+                    {
+                        <option value="@supplier.SupplierName">@supplier.SupplierName</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select id="statusFilter" class="form-select form-select-sm">
+                <option value="">All Stock</option>
+                <option value="normal">Normal</option>
+                <option value="low stock">Low Stock</option>
+                <option value="critical">Critical</option>
+                <option value="out of stock">Out of Stock</option>
+            </select>
+        </div>
+        <div class="col-md-2 text-end">
+            <span class="text-muted small" id="resultCount">@Model.Count()</span>
+            <span class="text-muted small"> consumable(s) found</span>
+        </div>
+    </div>
+
+    <!-- Consumables Table -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 table-sm" id="consumableTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>Consumable Name</th>
+                            <th>Supplier</th>
+                            <th>Quantity On Hand</th>
+                            <th>Reorder Level</th>
+                            <th>Status</th>
+                            <th style="width: 150px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            // Group by Supplier
+                            var groupedConsumables = Model.GroupBy(c => c.SupplierName).OrderBy(g => g.Key);
+
+                            foreach (var group in groupedConsumables)
+                            {
+                                <tr class="table-secondary supplier-header" style="background-color: #f4dfe1;">
+                                    <td colspan="6" style="padding: 10px;">
+                                        <strong style="color: #a01e2d; font-size: 1.05em;">
+                                            <i class="fas fa-truck me-2"></i> @group.Key
+                                            <span class="badge bg-dark ms-2">@group.Count() Items</span>
+                                        </strong>
+                                    </td>
+                                </tr>
+
+                                foreach (var item in group.OrderBy(c => c.ConsumableName))
+                                {
+                                    var statusClass = item.QuantityOnHand == 0 ? "danger" :
+                                                      item.QuantityOnHand < item.ReorderLevel * 0.5 ? "danger" :
+                                                      item.QuantityOnHand <= item.ReorderLevel ? "warning" : "success";
+                                    var statusText = item.QuantityOnHand == 0 ? "Out of Stock" :
+                                                    item.QuantityOnHand < item.ReorderLevel * 0.5 ? "Critical" :
+                                                    item.QuantityOnHand <= item.ReorderLevel ? "Low Stock" : "Normal";
+
+                                    var rowClass = item.IsActive ? "" : "inactive-row";
+
+                                    <tr data-supplier="@item.SupplierName" data-status="@statusText.ToLower()" data-consumable-id="@item.Id" data-consumable-name="@item.ConsumableName.ToLower()" class="@rowClass">
+                                        <td>
+                                            <strong>@item.ConsumableName</strong>
+                                        </td>
+                                        <td>@item.SupplierName</td>
+                                        <td>@item.QuantityOnHand</td>
+                                        <td>@item.ReorderLevel</td>
+                                        <td>
+                                            @if (!item.IsActive)
+                                            {
+                                                <span class="badge bg-secondary">Inactive</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-@statusClass">@statusText</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.IsActive)
+                                            {
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <button type="button" class="btn btn-outline-primary" title="Edit Consumable"
+                                                            onclick="openEditConsumableModal(@item.Id)">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+
+                                                    <button type="button" class="btn btn-outline-success" title="Adjust Stock Level"
+                                                            data-bs-toggle="modal" data-bs-target="#adjustStockModal"
+                                                            data-id="@item.Id"
+                                                            data-name="@item.ConsumableName"
+                                                            data-stock="@item.QuantityOnHand"
+                                                            data-reorder="@item.ReorderLevel">
+                                                        <i class="fas fa-cubes"></i>
+                                                    </button>
+
+                                                    <button type="button" class="btn btn-outline-danger" title="Deactivate Consumable"
+                                                            data-bs-toggle="modal" data-bs-target="#deactivateModal"
+                                                            data-id="@item.Id" data-name="@item.ConsumableName">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="btn btn-outline-success btn-sm" title="Restore Consumable"
+                                                        data-bs-toggle="modal" data-bs-target="#activateModal"
+                                                        data-id="@item.Id" data-name="@item.ConsumableName">
+                                                    <i class="fas fa-trash-restore"></i>
+                                                </button>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-3 text-muted">
+                                    <i class="fas fa-inbox fa-2x d-block mb-2"></i>
+                                    No consumables found.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- ADD CONSUMABLE MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="addConsumableModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-plus me-2"></i> Add Consumable
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="CreateConsumable" method="post" id="addConsumableForm" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-group mb-3">
+                        <label for="addConsumableName" class="form-label fw-bold">
+                            Consumable Name <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" id="addConsumableName" name="ConsumableName" class="form-control" placeholder="Enter consumable name" maxlength="100" autocomplete="off" />
+                        <span class="text-danger" id="addConsumableNameError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="addSupplierId" class="form-label fw-bold">
+                            Supplier <span class="text-danger">*</span>
+                        </label>
+                        <select id="addSupplierId" name="SupplierId" class="form-select">
+                            <option value="">Select Supplier</option>
+                            @if (ViewBag.Suppliers != null)
+                            {
+                                foreach (var supplier in ViewBag.Suppliers as List<Supplier>)
+                                {
+                                    <option value="@supplier.SupplierId">@supplier.SupplierName</option>
+                                }
+                            }
+                        </select>
+                        <span class="text-danger" id="addSupplierIdError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="addReorderLevel" class="form-label fw-bold">
+                            Reorder Level <span class="text-danger">*</span>
+                        </label>
+                        <input type="number" id="addReorderLevel" name="ReorderLevel" class="form-control" min="0" value="0" placeholder="e.g., 20" />
+                        <span class="text-danger" id="addReorderLevelError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="addQuantityOnHand" class="form-label">
+                            Initial Quantity on Hand
+                        </label>
+                        <input type="number" id="addQuantityOnHand" name="QuantityOnHand" class="form-control" min="0" value="0" />
+                        <span class="text-danger" id="addQuantityOnHandError"></span>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;">
+                            <i class="fas fa-save me-1"></i> Save Consumable
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- EDIT CONSUMABLE MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="editConsumableModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-edit me-2"></i> Edit Consumable
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="editConsumableLoading" class="text-center text-muted py-4">
+                    <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
+                    <div>Loading consumable...</div>
+                </div>
+
+                <form asp-action="EditConsumable" method="post" id="editConsumableForm" style="display:none;" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="editConsumableId" name="ConsumableId" />
+
+                    <div class="form-group mb-3">
+                        <label for="editConsumableName" class="form-label fw-bold">
+                            Consumable Name <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" id="editConsumableName" name="ConsumableName" class="form-control" placeholder="Enter consumable name" maxlength="100" autocomplete="off" />
+                        <span class="text-danger" id="editConsumableNameError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="editSupplierId" class="form-label fw-bold">
+                            Supplier <span class="text-danger">*</span>
+                        </label>
+                        <select id="editSupplierId" name="SupplierId" class="form-select"></select>
+                        <span class="text-danger" id="editSupplierIdError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="editReorderLevel" class="form-label fw-bold">
+                            Reorder Level <span class="text-danger">*</span>
+                        </label>
+                        <input type="number" id="editReorderLevel" name="ReorderLevel" class="form-control" min="0" placeholder="e.g., 20" />
+                        <span class="text-danger" id="editReorderLevelError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="editQuantityOnHand" class="form-label">
+                            Quantity on Hand
+                        </label>
+                        <input type="number" id="editQuantityOnHand" name="QuantityOnHand" class="form-control" min="0" />
+                        <span class="text-danger" id="editQuantityOnHandError"></span>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;">
+                            <i class="fas fa-save me-1"></i> Save Consumable
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- ADJUST STOCK MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="adjustStockModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-arrow-up me-2"></i> Adjust Stock Level
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="AdjustStock" method="post" id="adjustStockForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="adjustConsumableId" name="ConsumableId" />
+                    <input type="hidden" id="adjustCurrentStockHidden" name="CurrentStock" />
+                    <input type="hidden" id="adjustReorderLevelHidden" name="ReorderLevel" />
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded">
+                                <label class="text-muted small d-block">Consumable</label>
+                                <strong id="adjustConsumableName">-</strong>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded">
+                                <label class="text-muted small d-block">Current Quantity on Hand</label>
+                                <div>
+                                    <strong id="adjustCurrentStock">-</strong>
+                                    <span id="adjustStockStatus" class="badge ms-1"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-group mb-2">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-4">
+                                <label class="form-label mb-0 fw-bold">Increase Quantity</label>
+                            </div>
+                            <div class="col-4">
+                                <input type="number" class="form-control form-control-sm text-center"
+                                       id="increaseQuantity" name="IncreaseQuantity" min="0" value="0" />
+                            </div>
+                            <div class="col-4">
+                                <button type="submit" class="btn btn-success btn-sm w-100" name="action" value="increase">
+                                    <i class="fas fa-plus me-1"></i> Add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-group mb-2">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-4">
+                                <label class="form-label mb-0 fw-bold">Decrease Quantity</label>
+                            </div>
+                            <div class="col-4">
+                                <input type="number" class="form-control form-control-sm text-center"
+                                       id="decreaseQuantity" name="DecreaseQuantity" min="0" value="0" />
+                            </div>
+                            <div class="col-4">
+                                <button type="submit" class="btn btn-danger btn-sm w-100" name="action" value="decrease">
+                                    <i class="fas fa-minus me-1"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-group mb-2">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-4">
+                                <label class="form-label mb-0 fw-bold">Set to Specific Value</label>
+                            </div>
+                            <div class="col-4">
+                                <input type="number" class="form-control form-control-sm text-center"
+                                       id="setQuantity" name="SetQuantity" min="0" value="0" />
+                            </div>
+                            <div class="col-4">
+                                <button type="submit" class="btn btn-primary btn-sm w-100" name="action" value="set">
+                                    <i class="fas fa-check me-1"></i> Set Quantity
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- DEACTIVATE CONFIRMATION MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="deactivateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-exclamation-triangle me-2"></i> Confirm Deactivate
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to deactivate <strong id="deactivateItemName"></strong>?</p>
+                <form asp-action="DeactivateConsumable" method="post" id="deactivateForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="deactivateItemId" name="id" />
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn" style="background-color:#b02a37; color:white;" id="confirmDeactivateBtn">Deactivate</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- ACTIVATE CONFIRMATION MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="activateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-check-circle me-2"></i> Confirm Activate
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to activate <strong id="activateItemName"></strong>?</p>
+                <form asp-action="ActivateConsumable" method="post" id="activateForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="activateItemId" name="id" />
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn" style="background-color:#b02a37; color:white;" id="confirmActivateBtn">Activate</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- JAVASCRIPT -->
+<!-- ============================================ -->
+<script>
+    // ============================================
+    // EXISTING NAMES (duplicate check)
+    // ============================================
+    var existingConsumableNames = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(c => c.ConsumableName.ToLower()).ToList()));
+
+    // ============================================
+    // VALIDATION HELPERS
+    // ============================================
+    function validateConsumableName(value, currentId) {
+        var trimmed = (value || '').trim();
+        if (!trimmed) return 'Consumable name is required';
+
+        if (/[0-9]/.test(trimmed)) return 'Consumable name cannot contain numbers';
+        if (/[^A-Za-z\s\-'&.()\/]/.test(trimmed)) return 'Consumable name cannot contain special characters';
+        if (!/^[A-Z]/.test(trimmed)) return 'Consumable name must start with a capital letter';
+        if (trimmed.length < 2) return 'Consumable name must be at least 2 characters';
+        if (trimmed.length > 100) return 'Consumable name cannot exceed 100 characters';
+
+        var lower = trimmed.toLowerCase();
+        var currentName = '';
+        if (currentId) {
+            var row = document.querySelector('#consumableTable tr[data-consumable-id="' + currentId + '"]');
+            if (row) currentName = (row.getAttribute('data-consumable-name') || '').toLowerCase();
+        }
+        if (lower !== currentName && existingConsumableNames.indexOf(lower) !== -1) {
+            return "A consumable named '" + trimmed + "' already exists";
+        }
+        return '';
+    }
+
+    function validateSupplier(value) {
+        if (!value) return 'Please select a supplier';
+        return '';
+    }
+
+    function validateReorderLevel(value) {
+        if (value === '' || value === null || value === undefined) return 'Reorder level is required';
+        var n = parseInt(value, 10);
+        if (isNaN(n)) return 'Reorder level must be a number';
+        if (n < 0) return 'Reorder level must be 0 or greater';
+        return '';
+    }
+
+    function validateQuantity(value) {
+        if (value === '' || value === null || value === undefined) return 'Quantity is required';
+        var n = parseInt(value, 10);
+        if (isNaN(n)) return 'Quantity must be a number';
+        if (n < 0) return 'Quantity must be 0 or greater';
+        return '';
+    }
+
+    function showFieldError(inputEl, errorEl, message) {
+        if (message) {
+            errorEl.textContent = message;
+            inputEl.classList.add('is-invalid');
+        } else {
+            errorEl.textContent = '';
+            inputEl.classList.remove('is-invalid');
+        }
+    }
+
+    // ============================================
+    // OPEN ADD MODAL
+    // ============================================
+    function openAddConsumableModal() {
+        var form = document.getElementById('addConsumableForm');
+        form.reset();
+        document.getElementById('addQuantityOnHand').value = '0';
+        document.getElementById('addReorderLevel').value = '0';
+        document.querySelectorAll('#addConsumableForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+        document.querySelectorAll('#addConsumableForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+        var modal = new bootstrap.Modal(document.getElementById('addConsumableModal'));
+        modal.show();
+    }
+
+    // ============================================
+    // OPEN EDIT MODAL
+    // ============================================
+    function openEditConsumableModal(consumableId) {
+        var loadingEl = document.getElementById('editConsumableLoading');
+        var formEl = document.getElementById('editConsumableForm');
+
+        loadingEl.style.display = 'block';
+        formEl.style.display = 'none';
+
+        var modal = new bootstrap.Modal(document.getElementById('editConsumableModal'));
+        modal.show();
+
+        // 👇 THIS IS THE ONLY LINE THAT WAS CHANGED 👇
+        fetch('@Url.Action("GetConsumableForEditJson", "Manager")?id=' + consumableId)
+            .then(function(response) {
+                if (!response.ok) throw new Error('Failed to load consumable');
+                return response.json();
+            })
+            .then(function(data) {
+                document.getElementById('editConsumableId').value = data.consumableId;
+                document.getElementById('editConsumableName').value = data.consumableName;
+                document.getElementById('editReorderLevel').value = data.reorderLevel;
+                document.getElementById('editQuantityOnHand').value = data.quantityOnHand;
+
+                var supSelect = document.getElementById('editSupplierId');
+                supSelect.innerHTML = '<option value="">Select Supplier</option>';
+                data.suppliers.forEach(function(s) {
+                    var opt = document.createElement('option');
+                    opt.value = s.value;
+                    opt.textContent = s.text;
+                    if (s.value === data.supplierId) opt.selected = true;
+                    supSelect.appendChild(opt);
+                });
+
+                document.querySelectorAll('#editConsumableForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+                document.querySelectorAll('#editConsumableForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
+                loadingEl.style.display = 'none';
+                formEl.style.display = 'block';
+            })
+            .catch(function(err) {
+                console.error(err);
+                loadingEl.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>Error loading consumable.</div>';
+            });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var adjustModal = document.getElementById('adjustStockModal');
+        if (adjustModal) {
+            adjustModal.addEventListener('show.bs.modal', function(event) {
+                var button = event.relatedTarget;
+                var id = button.getAttribute('data-id');
+                var name = button.getAttribute('data-name');
+                var stock = parseInt(button.getAttribute('data-stock'));
+                var reorder = parseInt(button.getAttribute('data-reorder'));
+
+                document.getElementById('adjustConsumableId').value = id;
+                document.getElementById('adjustConsumableName').textContent = name;
+                document.getElementById('adjustCurrentStock').textContent = stock;
+                document.getElementById('adjustCurrentStockHidden').value = stock;
+                document.getElementById('adjustReorderLevelHidden').value = reorder;
+
+                var statusBadge = document.getElementById('adjustStockStatus');
+                if (stock === 0) {
+                    statusBadge.className = 'badge bg-danger ms-1';
+                    statusBadge.textContent = 'Out of Stock';
+                } else if (stock < reorder * 0.5) {
+                    statusBadge.className = 'badge bg-danger ms-1';
+                    statusBadge.textContent = 'Critical';
+                } else if (stock <= reorder) {
+                    statusBadge.className = 'badge bg-warning text-dark ms-1';
+                    statusBadge.textContent = 'Low Stock';
+                } else {
+                    statusBadge.className = 'badge bg-success ms-1';
+                    statusBadge.textContent = 'Normal';
+                }
+
+                document.getElementById('increaseQuantity').value = 0;
+                document.getElementById('decreaseQuantity').value = 0;
+                document.getElementById('setQuantity').value = 0;
+            });
+        }
+
+        var deactivateModal = document.getElementById('deactivateModal');
+        if (deactivateModal) {
+            deactivateModal.addEventListener('show.bs.modal', function(event) {
+                var button = event.relatedTarget;
+                document.getElementById('deactivateItemId').value = button.getAttribute('data-id');
+                document.getElementById('deactivateItemName').textContent = button.getAttribute('data-name');
+            });
+        }
+
+        var confirmDeactivateBtn = document.getElementById('confirmDeactivateBtn');
+        if (confirmDeactivateBtn) {
+            confirmDeactivateBtn.addEventListener('click', function() {
+                document.getElementById('deactivateForm').submit();
+            });
+        }
+
+        var activateModal = document.getElementById('activateModal');
+        if (activateModal) {
+            activateModal.addEventListener('show.bs.modal', function(event) {
+                var button = event.relatedTarget;
+                document.getElementById('activateItemId').value = button.getAttribute('data-id');
+                document.getElementById('activateItemName').textContent = button.getAttribute('data-name');
+            });
+        }
+
+        var confirmActivateBtn = document.getElementById('confirmActivateBtn');
+        if (confirmActivateBtn) {
+            confirmActivateBtn.addEventListener('click', function() {
+                document.getElementById('activateForm').submit();
+            });
+        }
+
+        // ============================================
+        // ADD FORM — LIVE VALIDATION
+        // ============================================
+        var addName = document.getElementById('addConsumableName');
+        var addNameErr = document.getElementById('addConsumableNameError');
+        var addSupplier = document.getElementById('addSupplierId');
+        var addSupplierErr = document.getElementById('addSupplierIdError');
+        var addReorder = document.getElementById('addReorderLevel');
+        var addReorderErr = document.getElementById('addReorderLevelError');
+        var addQty = document.getElementById('addQuantityOnHand');
+        var addQtyErr = document.getElementById('addQuantityOnHandError');
+
+        if (addName) {
+            addName.addEventListener('input', function() {
+                showFieldError(addName, addNameErr, validateConsumableName(addName.value, null));
+            });
+        }
+        if (addSupplier) {
+            addSupplier.addEventListener('change', function() {
+                showFieldError(addSupplier, addSupplierErr, validateSupplier(addSupplier.value));
+            });
+        }
+        if (addReorder) {
+            addReorder.addEventListener('input', function() {
+                showFieldError(addReorder, addReorderErr, validateReorderLevel(addReorder.value));
+            });
+        }
+        if (addQty) {
+            addQty.addEventListener('input', function() {
+                showFieldError(addQty, addQtyErr, validateQuantity(addQty.value));
+            });
+        }
+
+        var addForm = document.getElementById('addConsumableForm');
+        if (addForm) {
+            addForm.addEventListener('submit', function(e) {
+                document.querySelectorAll('#addConsumableForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+                document.querySelectorAll('#addConsumableForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
+                var hasError = false;
+
+                var m1 = validateConsumableName(addName.value, null);
+                if (m1) { addNameErr.textContent = m1; addName.classList.add('is-invalid'); hasError = true; }
+
+                var m2 = validateSupplier(addSupplier.value);
+                if (m2) { addSupplierErr.textContent = m2; addSupplier.classList.add('is-invalid'); hasError = true; }
+
+                var m3 = validateReorderLevel(addReorder.value);
+                if (m3) { addReorderErr.textContent = m3; addReorder.classList.add('is-invalid'); hasError = true; }
+
+                var m4 = validateQuantity(addQty.value);
+                if (m4) { addQtyErr.textContent = m4; addQty.classList.add('is-invalid'); hasError = true; }
+
+                if (hasError) { e.preventDefault(); return false; }
+                return true;
+            });
+        }
+
+        // ============================================
+        // EDIT FORM — LIVE VALIDATION
+        // ============================================
+        var editName = document.getElementById('editConsumableName');
+        var editNameErr = document.getElementById('editConsumableNameError');
+        var editSupplier = document.getElementById('editSupplierId');
+        var editSupplierErr = document.getElementById('editSupplierIdError');
+        var editReorder = document.getElementById('editReorderLevel');
+        var editReorderErr = document.getElementById('editReorderLevelError');
+        var editQty = document.getElementById('editQuantityOnHand');
+        var editQtyErr = document.getElementById('editQuantityOnHandError');
+
+        if (editName) {
+            editName.addEventListener('input', function() {
+                var currentId = document.getElementById('editConsumableId').value;
+                showFieldError(editName, editNameErr, validateConsumableName(editName.value, currentId));
+            });
+        }
+        if (editSupplier) {
+            editSupplier.addEventListener('change', function() {
+                showFieldError(editSupplier, editSupplierErr, validateSupplier(editSupplier.value));
+            });
+        }
+        if (editReorder) {
+            editReorder.addEventListener('input', function() {
+                showFieldError(editReorder, editReorderErr, validateReorderLevel(editReorder.value));
+            });
+        }
+        if (editQty) {
+            editQty.addEventListener('input', function() {
+                showFieldError(editQty, editQtyErr, validateQuantity(editQty.value));
+            });
+        }
+
+        var editForm = document.getElementById('editConsumableForm');
+        if (editForm) {
+            editForm.addEventListener('submit', function(e) {
+                document.querySelectorAll('#editConsumableForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+                document.querySelectorAll('#editConsumableForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
+                var hasError = false;
+                var currentId = document.getElementById('editConsumableId').value;
+
+                var m1 = validateConsumableName(editName.value, currentId);
+                if (m1) { editNameErr.textContent = m1; editName.classList.add('is-invalid'); hasError = true; }
+
+                var m2 = validateSupplier(editSupplier.value);
+                if (m2) { editSupplierErr.textContent = m2; editSupplier.classList.add('is-invalid'); hasError = true; }
+
+                var m3 = validateReorderLevel(editReorder.value);
+                if (m3) { editReorderErr.textContent = m3; editReorder.classList.add('is-invalid'); hasError = true; }
+
+                var m4 = validateQuantity(editQty.value);
+                if (m4) { editQtyErr.textContent = m4; editQty.classList.add('is-invalid'); hasError = true; }
+
+                if (hasError) { e.preventDefault(); return false; }
+                return true;
+            });
+        }
+
+        // ============================================
+        // SEARCH / FILTERS
+        // ============================================
+        const searchInput = document.getElementById('searchInput');
+        const supplierFilter = document.getElementById('supplierFilter');
+        const statusFilter = document.getElementById('statusFilter');
+        const resultCount = document.getElementById('resultCount');
+        const rows = document.querySelectorAll('#consumableTable tbody tr');
+
+        function filterTable() {
+            const searchValue = searchInput.value.toLowerCase();
+            const supplierValue = supplierFilter.value.toLowerCase();
+            const statusValue = statusFilter.value.toLowerCase();
+            let visibleCount = 0;
+
+            rows.forEach(function(row) {
+                // Skip header rows for filtering logic
+                if (row.classList.contains('supplier-header')) return;
+
+                const text = row.textContent.toLowerCase();
+                const supplier = row.getAttribute('data-supplier')?.toLowerCase() || '';
+                const status = row.getAttribute('data-status')?.toLowerCase() || '';
+
+                let show = true;
+                if (searchValue && !text.includes(searchValue)) show = false;
+                if (supplierValue && supplier !== supplierValue) show = false;
+                if (statusValue && status !== statusValue) show = false;
+
+                if (show) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            resultCount.textContent = visibleCount;
+        }
+
+        searchInput.addEventListener('keyup', filterTable);
+        supplierFilter.addEventListener('change', filterTable);
+        statusFilter.addEventListener('change', filterTable);
+    });
+</script>
+
+<style>
+    .action-group {
+        background: #f8f9fa;
+        padding: 10px 12px;
+        border-radius: 6px;
+        margin-bottom: 8px;
+    }
+
+        .action-group .form-label {
+            font-size: 0.9rem;
+        }
+
+        .action-group .form-control {
+            font-size: 0.9rem;
+        }
+
+    .modal-header.bg-success {
+        background-color: #28a745 !important;
+    }
+
+    .modal-header.bg-danger {
+        background-color: #dc3545 !important;
+    }
+
+    .btn-close-white {
+        filter: brightness(0) invert(1);
+    }
+
+    .btn-group .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+    }
+
+    .btn-group {
+        gap: 2px;
+    }
+
+    .badge.bg-danger {
+        background-color: #dc3545 !important;
+    }
+
+    .badge.bg-warning {
+        background-color: #fbbf24 !important;
+        color: #000 !important;
+    }
+
+    .badge.bg-success {
+        background-color: #059669 !important;
+    }
+
+    /* ============================================
+                   Inactive row — greyed out (overrides Bootstrap)
+                   ============================================ */
+    .inactive-row {
+        opacity: 0.6;
+    }
+
+        .inactive-row > td {
+            background-color: #ededed !important;
+            color: #9ca3af !important;
+        }
+
+            .inactive-row > td strong,
+            .inactive-row > td a,
+            .inactive-row > td span {
+                color: #9ca3af !important;
+            }
+
+        .inactive-row:hover > td {
+            background-color: #e0e0e0 !important;
+            opacity: 0.85;
+        }
+
+    /* ============================================
+                   Page title icon — crimson
+                   ============================================ */
+    .fa-boxes.text-success {
+        color: #b02a37 !important;
+    }
+
+    /* ============================================
+                   "Add Consumable" button — crimson
+                   ============================================ */
+    .btn-success {
+        background-color: #b02a37 !important;
+        border-color: #b02a37 !important;
+        color: #fff !important;
+    }
+
+        .btn-success:hover,
+        .btn-success:focus,
+        .btn-success:active {
+            background-color: #8b1e2a !important;
+            border-color: #8b1e2a !important;
+        }
+
+    /* ============================================
+                   Adjust Stock modal buttons — restore correct colors
+                   ============================================ */
+    #adjustStockModal .btn-success {
+        background-color: #198754 !important;
+        border-color: #198754 !important;
+    }
+
+        #adjustStockModal .btn-success:hover {
+            background-color: #157347 !important;
+            border-color: #157347 !important;
+        }
+
+    #adjustStockModal .btn-danger {
+        background-color: #dc3545 !important;
+        border-color: #dc3545 !important;
+    }
+
+        #adjustStockModal .btn-danger:hover {
+            background-color: #bb2d3b !important;
+            border-color: #bb2d3b !important;
+        }
+
+    #adjustStockModal .btn-primary {
+        background-color: #0d6efd !important;
+        border-color: #0d6efd !important;
+    }
+
+        #adjustStockModal .btn-primary:hover {
+            background-color: #0b5ed7 !important;
+            border-color: #0b5ed7 !important;
+        }
+
+    /* ============================================
+                   Field-level validation
+                   ============================================ */
+    .form-control.is-invalid,
+    .form-select.is-invalid {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.15rem rgba(220, 53, 69, 0.15) !important;
+    }
+
+    .text-danger[id$="Error"] {
+        display: block;
+        font-size: 0.85rem;
+        margin-top: 4px;
+        min-height: 0;
+    }
+</style>

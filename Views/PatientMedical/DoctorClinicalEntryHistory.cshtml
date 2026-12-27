@@ -1,0 +1,329 @@
+﻿@model NMHL.Models.ViewModels.PatientClinicalAuditHistoryViewModel
+@using System.Text.Json
+@using System.Globalization
+@using System.Linq
+
+@functions {
+    private static Dictionary<string, JsonElement> Snapshot(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return new();
+        try { return JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json) ?? new(); }
+        catch (JsonException) { return new(); }
+    }
+
+    private static bool Relevant(string type, string field)
+    {
+        if (field == "CatalogueItemId" || field == "IsActive") return true;
+        return (type.ToLowerInvariant(), field) switch
+        {
+            ("condition", "EffectiveDate" or "Notes") => true,
+            ("allergy", "EffectiveDate" or "Severity" or "ReactionDescription" or "FirstReactionDate" or "Notes") => true,
+            ("medication", "EffectiveDate" or "Dosage" or "Frequency" or "Timing" or "StartDate" or "EndDate" or "Notes") => true,
+            _ => false
+        };
+    }
+
+    private static string Label(string type, string field) => field switch
+    {
+        "CatalogueItemId" => type,
+        "IsActive" => "Status",
+        "EffectiveDate" => "Clinical date",
+        "FirstReactionDate" => "First reaction",
+        "ReactionDescription" => "Reaction",
+        "StartDate" => "Start date",
+        "EndDate" => "End date",
+        _ => field
+    };
+
+    private static bool HasContent(string? value) => !string.IsNullOrWhiteSpace(value)
+        && !new[] { "null", "not recorded", "undefined", "-" }.Contains(value.Trim().ToLowerInvariant());
+
+    private string Display(string field, JsonElement value)
+    {
+        if (value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined) return "";
+        if (field == "CatalogueItemId" && value.TryGetInt32(out var id))
+            return Model.CatalogueNames.TryGetValue(id, out var name) ? name : $"Record #{id}";
+        if (field == "IsActive") return value.ValueKind == JsonValueKind.True ? "Active" : value.ValueKind == JsonValueKind.False ? "Inactive" : "";
+        var raw = value.ValueKind == JsonValueKind.String ? value.GetString() ?? "" : value.ToString();
+        if (!HasContent(raw)) return "";
+        if (field.EndsWith("Date", StringComparison.OrdinalIgnoreCase) &&
+            DateTime.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+            return parsed.ToString("dd MMM yyyy", CultureInfo.InvariantCulture);
+        return raw;
+    }
+}
+
+@{
+    ViewData["Title"] = "Medical record history";
+    var audits = (Model.Changes ?? new List<NMHL.Models.PatientClinicalEntryAudit>())
+        .OrderBy(a => a.ChangedAtUtc).ThenBy(a => a.PatientClinicalEntryAuditId).ToList();
+    var original = Snapshot(audits.Count > 0 ? audits[0].BeforeJson : Model.CurrentJson);
+    var originalFields = original
+        .Where(f => Relevant(Model.RecordType, f.Key) && f.Key != "IsActive")
+        .Select(f => new { Name = Label(Model.RecordType, f.Key), Value = Display(f.Key, f.Value) })
+        .Where(f => HasContent(f.Value)).ToList();
+    var changes = audits.Select(a =>
+    {
+        var before = Snapshot(a.BeforeJson);
+        var after = Snapshot(a.AfterJson);
+        var keys = before.Keys.Union(after.Keys).Distinct();
+        var fields = keys.Where(k => Relevant(Model.RecordType, k))
+            .Select(k =>
+            {
+                before.TryGetValue(k, out var b); after.TryGetValue(k, out var c);
+                return new { Name = Label(Model.RecordType, k), Before = Display(k, b), After = Display(k, c) };
+            })
+            .Where(x => x.Before != x.After)
+            .ToList();
+        return new { Audit = a, Fields = fields };
+    }).Where(a => a.Fields.Count > 0).OrderByDescending(a => a.Audit.ChangedAtUtc).ToList();
+}
+
+<style>
+    .clinical-history {
+        max-width: 1050px;
+        margin: 0 auto;
+        padding: 20px 8px 40px;
+        color: #28313d;
+    }
+
+    .clinical-history__head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .clinical-history h1 {
+        font-size: 1.65rem;
+        font-weight: 700;
+        margin: 0 0 5px;
+    }
+
+    .clinical-history__sub {
+        color: #6b7280;
+        margin: 0;
+    }
+
+    .clinical-history__back {
+        border: 1px solid #d9c8ce;
+        color: #663747;
+        background: #fff;
+        border-radius: 9px;
+        padding: 9px 15px;
+        text-decoration: none;
+    }
+
+    .clinical-history__panel {
+        border: 1px solid #eadce1;
+        border-radius: 14px;
+        background: #fff;
+        margin-bottom: 20px;
+        overflow: hidden;
+        box-shadow: 0 3px 16px rgba(70,20,35,.035);
+    }
+
+    .clinical-history__panelhead {
+        background: #f4e3e8;
+        padding: 15px 20px;
+        border-bottom: 1px solid #eadce1;
+    }
+
+        .clinical-history__panelhead h2 {
+            font-size: 1.04rem;
+            font-weight: 700;
+            color: #763148;
+            margin: 0;
+        }
+
+    .clinical-history__body {
+        padding: 18px 20px;
+    }
+
+    .clinical-history__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        color: #5f6671;
+        font-size: .91rem;
+        margin-bottom: 18px;
+    }
+
+        .clinical-history__meta strong {
+            color: #2e3540;
+        }
+
+    .clinical-history__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+        gap: 12px;
+    }
+
+    .clinical-history__detail {
+        border: 1px solid #f0e6e9;
+        background: #fcfafb;
+        border-radius: 9px;
+        padding: 13px 15px;
+    }
+
+    .clinical-history__label {
+        display: block;
+        color: #77717a;
+        font-size: .79rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .clinical-history__value {
+        font-weight: 600;
+        white-space: pre-wrap;
+    }
+
+    .clinical-history__entry {
+        border: 1px solid #e8dbe0;
+        border-radius: 11px;
+        margin-top: 12px;
+        overflow: hidden;
+    }
+
+    .clinical-history__entryhead {
+        background: #fcf7f9;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 12px 15px;
+        border-bottom: 1px solid #e8dbe0;
+    }
+
+    .clinical-history__action {
+        color: #8c2846;
+        font-weight: 700;
+    }
+
+    .clinical-history__date {
+        color: #6b7280;
+        font-size: .85rem;
+    }
+
+    .clinical-history__scroll {
+        overflow-x: auto;
+    }
+
+    .clinical-history__table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 440px;
+    }
+
+        .clinical-history__table th, .clinical-history__table td {
+            text-align: left;
+            padding: 12px 15px;
+            border-bottom: 1px solid #f1e9ec;
+            vertical-align: top;
+        }
+
+        .clinical-history__table th {
+            font-size: .83rem;
+            color: #606977;
+            background: #fff;
+        }
+
+        .clinical-history__table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+    .clinical-history__muted {
+        color: #737b87;
+    }
+
+    .clinical-history__empty {
+        color: #6b7280;
+        margin: 0;
+    }
+
+    @@media(max-width:650px) {
+        .clinical-history__body {
+            padding: 15px
+        }
+
+        .clinical-history h1 {
+            font-size: 1.4rem
+        }
+    }
+</style>
+
+<div class="clinical-history">
+    <div class="clinical-history__head">
+        <div>
+            <h1>Medical record history</h1>
+            <p class="clinical-history__sub">@Model.ItemName · @Model.RecordType</p>
+        </div>
+        <a class="clinical-history__back" asp-action="Index" asp-route-section="doctorClinicalHistory">Back to medical history</a>
+    </div>
+
+    <section class="clinical-history__panel">
+        <div class="clinical-history__panelhead"><h2>Original doctor-recorded details</h2></div>
+        <div class="clinical-history__body">
+            <div class="clinical-history__meta">
+                <span>Recorded by <strong>@Model.DoctorName</strong></span>
+                <span>Recorded on <strong>@Model.RecordedUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</strong></span>
+            </div>
+            @if (originalFields.Count > 0)
+            {
+                <div class="clinical-history__grid">
+                    @foreach (var field in originalFields)
+                    {
+                        <div class="clinical-history__detail">
+                            <span class="clinical-history__label">@field.Name</span>
+                            <span class="clinical-history__value">@field.Value</span>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="clinical-history__empty">No additional original details were recorded.</p>
+            }
+        </div>
+    </section>
+
+    <section class="clinical-history__panel">
+        <div class="clinical-history__panelhead"><h2>Patient changes</h2></div>
+        <div class="clinical-history__body">
+            @if (changes.Count == 0)
+            {
+                <p class="clinical-history__empty">No patient changes have been recorded.</p>
+            }
+            @foreach (var change in changes)
+            {
+                var action = change.Audit.Action switch
+                {
+                    "PatientEdited" => "Edited by patient",
+                    "PatientDeactivated" => "Deactivated by patient",
+                    "PatientReactivated" => "Reactivated by patient",
+                    _ => "Updated by patient"
+                };
+                <article class="clinical-history__entry">
+                    <div class="clinical-history__entryhead">
+                        <span class="clinical-history__action">@action</span>
+                        <span class="clinical-history__date">@change.Audit.ChangedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+                    </div>
+                    <div class="clinical-history__scroll">
+                        <table class="clinical-history__table">
+                            <thead><tr><th>Changed detail</th><th>Before</th><th>After</th></tr></thead>
+                            <tbody>
+                                @foreach (var field in change.Fields)
+                                {
+                                    <tr><td><strong>@field.Name</strong></td><td>@(HasContent(field.Before) ? field.Before : "—")</td><td>@(HasContent(field.After) ? field.After : "—")</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+</div>

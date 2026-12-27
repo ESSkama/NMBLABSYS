@@ -1,0 +1,761 @@
+﻿@model IEnumerable<TestCategory>
+
+@{
+    ViewData["Title"] = "Test Categories";
+}
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">
+            <i class="fas fa-tags text-primary me-2"></i> Test Categories
+        </h2>
+        <div>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTestCategoryModal">
+                <i class="fas fa-plus me-1"></i> Add New Category
+            </button>
+        </div>
+    </div>
+
+    <!-- Search Box -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text bg-white">
+                    <i class="fas fa-search text-muted"></i>
+                </span>
+                <input type="text" id="searchInput" class="form-control" placeholder="Search by category name or description..." />
+            </div>
+        </div>
+        <div class="col-md-6 text-end">
+            <span class="text-muted">Total: <strong>@Model.Count()</strong> categories</span>
+        </div>
+    </div>
+
+    <!-- Categories Table -->
+    <div class="card shadow">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="categoryTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>Category Name</th>
+                            <th>Description</th>
+                            <th style="width: 100px;">Test Count</th>
+                            <th style="width: 100px;">Status</th>
+                            <th style="width: 150px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            int counter = 1;
+                            @foreach (var category in Model)
+                            {
+                                var isActive = category.IsActive;
+                                var rowClass = isActive ? "" : "inactive-row";
+
+                                <tr class="@rowClass">
+                                    <td class="text-center">@counter</td>
+                                    <td>
+                                        <strong>@category.CategoryName</strong>
+                                    </td>
+                                    <td>@category.Description</td>
+                                    <td>
+                                        <span class="badge bg-primary rounded-pill">
+                                            @category.TestTypes?.Count(t => t.IsActive) tests
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (isActive)
+                                        {
+                                            <span class="badge bg-success">
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Inactive
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (isActive)
+                                        {
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <button type="button"
+                                                        class="btn btn-outline-primary"
+                                                        title="Edit Category"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#editTestCategoryModal"
+                                                        data-id="@category.TestCategoryId"
+                                                        data-name="@category.CategoryName"
+                                                        data-description="@category.Description">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button type="button"
+                                                        class="btn btn-outline-info"
+                                                        title="View Test Types"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#viewTestTypesModal"
+                                                        data-category-id="@category.TestCategoryId"
+                                                        data-category-name="@category.CategoryName">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button type="button"
+                                                        class="btn btn-outline-danger"
+                                                        title="Deactivate"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#confirmModal"
+                                                        data-id="@category.TestCategoryId"
+                                                        data-name="@category.CategoryName"
+                                                        data-action="deactivate">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <button type="button"
+                                                        class="btn btn-outline-success"
+                                                        title="Restore"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#confirmModal"
+                                                        data-id="@category.TestCategoryId"
+                                                        data-name="@category.CategoryName"
+                                                        data-action="activate">
+                                                    <i class="fas fa-trash-restore"></i>
+                                                </button>
+                                            </div>
+                                        }
+                                    </td>
+                                </tr>
+                                counter++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">
+                                    <i class="fas fa-inbox fa-3x d-block mb-2"></i>
+                                    No test categories found.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- ADD TEST CATEGORY MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="addTestCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-plus me-2"></i> Create Test Category
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="CreateTestCategory" method="post" id="addCategoryForm" novalidate>
+                    @Html.AntiForgeryToken()
+                    <div id="addValidationSummary" class="text-danger"></div>
+
+                    <div class="form-group mb-3">
+                        <label for="addCategoryName" class="form-label fw-bold">
+                            Category Name <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" id="addCategoryName" name="CategoryName" class="form-control" placeholder="Enter category name" maxlength="50" autocomplete="off" />
+                        <span class="text-danger" id="addCategoryNameError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="addCategoryDescription" class="form-label fw-bold">
+                            Description <span class="text-danger">*</span>
+                        </label>
+                        <textarea id="addCategoryDescription" name="Description" class="form-control" rows="3" placeholder="Enter description" maxlength="250"></textarea>
+                        <span class="text-danger" id="addDescriptionError"></span>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;">
+                            <i class="fas fa-save me-1"></i> Create
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- EDIT TEST CATEGORY MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="editTestCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-edit me-2"></i> Edit Test Category
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="EditTestCategory" method="post" id="editCategoryForm" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="editCategoryId" name="id" />
+                    <div id="editValidationSummary" class="text-danger"></div>
+
+                    <div class="form-group mb-3">
+                        <label for="editCategoryName" class="form-label fw-bold">
+                            Category Name <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" id="editCategoryName" name="CategoryName" class="form-control" placeholder="Enter category name" maxlength="50" autocomplete="off" />
+                        <span class="text-danger" id="editCategoryNameError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="editCategoryDescription" class="form-label fw-bold">
+                            Description <span class="text-danger">*</span>
+                        </label>
+                        <textarea id="editCategoryDescription" name="Description" class="form-control" rows="3" placeholder="Enter description" maxlength="250"></textarea>
+                        <span class="text-danger" id="editDescriptionError"></span>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;">
+                            <i class="fas fa-save me-1"></i> Update
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- VIEW TEST TYPES MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="viewTestTypesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-flask me-2"></i> Test Types in Category
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h5 id="modalCategoryName" class="mb-3 fw-bold" style="color:#b02a37;">Category Name</h5>
+                <div id="testTypesList">
+                    <div class="text-center text-muted py-3">
+                        <i class="fas fa-spinner fa-spin me-2"></i> Loading test types...
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- CONFIRMATION MODAL (Deactivate/Activate) -->
+<!-- ============================================ -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white" id="confirmModalTitle">Confirm Action</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="confirmModalBody">
+                Are you sure you want to <strong id="actionText">deactivate</strong> category <strong id="categoryNameText"></strong>?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form asp-action="ToggleTestCategoryStatus" method="post" id="toggleForm" style="display:inline;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="categoryIdInput" value="" />
+                    <button type="submit" class="btn" style="background-color:#b02a37; color:white;" id="confirmBtn">Deactivate</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- JAVASCRIPT -->
+<!-- ============================================ -->
+<script>
+    // Search Filter
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+        var searchValue = this.value.toLowerCase();
+        var rows = document.querySelectorAll('#categoryTable tbody tr');
+
+        rows.forEach(function(row) {
+            var text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchValue) ? '' : 'none';
+        });
+    });
+
+    // =============================================
+    // VALIDATION HELPERS
+    // =============================================
+    var existingCategoryNames = [
+        @Html.Raw(string.Join(",", Model.Select(c => "\"" + System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(c.CategoryName.ToLower()) + "\"")))
+    ];
+    var existingDescriptions = [
+        @Html.Raw(string.Join(",", Model.Where(c => !string.IsNullOrEmpty(c.Description)).Select(c => "\"" + System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(c.Description.ToLower()) + "\"")))
+    ];
+
+    function validateCategoryName(value, currentId) {
+        var trimmed = (value || '').trim();
+        if (!trimmed) return 'Category name is required';
+
+        // Check 1: numbers FIRST
+        if (/[0-9]/.test(trimmed)) {
+            return 'Category name cannot contain numbers';
+        }
+
+        // Check 2: special characters (only letters, spaces, - and ' allowed)
+        if (/[^A-Za-z\s\-']/.test(trimmed)) {
+            return 'Category name cannot contain special characters';
+        }
+
+        // Check 3: must start with a capital letter
+        if (!/^[A-Z]/.test(trimmed)) {
+            return 'Category name must start with a capital letter';
+        }
+
+        if (trimmed.length < 2) return 'Category name must be at least 2 characters';
+        if (trimmed.length > 50) return 'Category name cannot exceed 50 characters';
+
+        // Duplicate check (case-insensitive). Excludes the current record when editing.
+        var lower = trimmed.toLowerCase();
+        var currentName = '';
+        if (currentId) {
+            var row = document.querySelector('#categoryTable button[data-id="' + currentId + '"]');
+            if (row) currentName = (row.getAttribute('data-name') || '').toLowerCase();
+        }
+        if (lower !== currentName && existingCategoryNames.indexOf(lower) !== -1) {
+            return "A category named '" + trimmed + "' already exists";
+        }
+
+        return '';
+    }
+
+    function validateDescription(value, currentId) {
+        var trimmed = (value || '').trim();
+        if (!trimmed) return 'Description is required';
+
+        // Check 1: numbers FIRST
+        if (/[0-9]/.test(trimmed)) {
+            return 'Description cannot contain numbers';
+        }
+
+        // Check 2: special characters
+        // Allowed: letters, spaces, - ' , . ( ) / &
+        if (/[^A-Za-z\s\-',.()\/&]/.test(trimmed)) {
+            return 'Description cannot contain special characters';
+        }
+
+        // Check 3: must start with a capital letter
+        if (!/^[A-Z]/.test(trimmed)) {
+            return 'Description must start with a capital letter';
+        }
+
+        if (trimmed.length < 2) return 'Description must be at least 2 characters';
+        if (trimmed.length > 250) return 'Description cannot exceed 250 characters';
+
+        // Duplicate check (case-insensitive). Excludes the current record when editing.
+        var lower = trimmed.toLowerCase();
+        var currentDesc = '';
+        if (currentId) {
+            var row = document.querySelector('#categoryTable button[data-id="' + currentId + '"]');
+            if (row) currentDesc = (row.getAttribute('data-description') || '').toLowerCase();
+        }
+        if (lower !== currentDesc && existingDescriptions.indexOf(lower) !== -1) {
+            return "This description already exists";
+        }
+
+        return '';
+    }
+
+    function showFieldError(inputEl, errorEl, message) {
+        if (message) {
+            errorEl.textContent = message;
+            inputEl.classList.add('is-invalid');
+        } else {
+            errorEl.textContent = '';
+            inputEl.classList.remove('is-invalid');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // =============================================
+        // ADD CATEGORY MODAL
+        // =============================================
+        var addForm = document.getElementById('addCategoryForm');
+        var addNameInput = document.getElementById('addCategoryName');
+        var addNameError = document.getElementById('addCategoryNameError');
+        var addDescInput = document.getElementById('addCategoryDescription');
+        var addDescError = document.getElementById('addDescriptionError');
+
+        if (addNameInput) {
+            addNameInput.addEventListener('input', function() {
+                showFieldError(addNameInput, addNameError, validateCategoryName(addNameInput.value, null));
+            });
+        }
+        if (addDescInput) {
+            addDescInput.addEventListener('input', function() {
+                showFieldError(addDescInput, addDescError, validateDescription(addDescInput.value, null));
+            });
+        }
+
+        if (addForm) {
+            addForm.addEventListener('submit', function(e) {
+                document.querySelectorAll('.text-danger').forEach(function(el) {
+                    el.innerHTML = '';
+                });
+                document.querySelectorAll('.is-invalid').forEach(function(el) {
+                    el.classList.remove('is-invalid');
+                });
+
+                var hasError = false;
+
+                var nameMsg = validateCategoryName(addNameInput.value, null);
+                if (nameMsg) {
+                    addNameError.textContent = nameMsg;
+                    addNameInput.classList.add('is-invalid');
+                    hasError = true;
+                }
+
+                var descMsg = validateDescription(addDescInput.value, null);
+                if (descMsg) {
+                    addDescError.textContent = descMsg;
+                    addDescInput.classList.add('is-invalid');
+                    hasError = true;
+                }
+
+                if (hasError) {
+                    e.preventDefault();
+                    return false;
+                }
+                return true;
+            });
+        }
+
+        // =============================================
+        // EDIT CATEGORY MODAL
+        // =============================================
+        var editModal = document.getElementById('editTestCategoryModal');
+        if (editModal) {
+            editModal.addEventListener('show.bs.modal', function(event) {
+                var button = event.relatedTarget;
+                var id = button.getAttribute('data-id');
+                var name = button.getAttribute('data-name');
+                var description = button.getAttribute('data-description');
+
+                document.getElementById('editCategoryId').value = id;
+                document.getElementById('editCategoryName').value = name;
+                document.getElementById('editCategoryDescription').value = description || '';
+
+                document.querySelectorAll('.text-danger').forEach(function(el) {
+                    el.innerHTML = '';
+                });
+                document.querySelectorAll('.is-invalid').forEach(function(el) {
+                    el.classList.remove('is-invalid');
+                });
+            });
+        }
+
+        var editForm = document.getElementById('editCategoryForm');
+        var editNameInput = document.getElementById('editCategoryName');
+        var editNameError = document.getElementById('editCategoryNameError');
+        var editDescInput = document.getElementById('editCategoryDescription');
+        var editDescError = document.getElementById('editDescriptionError');
+
+        if (editNameInput) {
+            editNameInput.addEventListener('input', function() {
+                var currentId = document.getElementById('editCategoryId').value;
+                showFieldError(editNameInput, editNameError, validateCategoryName(editNameInput.value, currentId));
+            });
+        }
+        if (editDescInput) {
+            editDescInput.addEventListener('input', function() {
+                var currentId = document.getElementById('editCategoryId').value;
+                showFieldError(editDescInput, editDescError, validateDescription(editDescInput.value, currentId));
+            });
+        }
+
+        if (editForm) {
+            editForm.addEventListener('submit', function(e) {
+                document.querySelectorAll('.text-danger').forEach(function(el) {
+                    el.innerHTML = '';
+                });
+                document.querySelectorAll('.is-invalid').forEach(function(el) {
+                    el.classList.remove('is-invalid');
+                });
+
+                var hasError = false;
+                var currentId = document.getElementById('editCategoryId').value;
+
+                var nameMsg = validateCategoryName(editNameInput.value, currentId);
+                if (nameMsg) {
+                    editNameError.textContent = nameMsg;
+                    editNameInput.classList.add('is-invalid');
+                    hasError = true;
+                }
+
+                var descMsg = validateDescription(editDescInput.value, currentId);
+                if (descMsg) {
+                    editDescError.textContent = descMsg;
+                    editDescInput.classList.add('is-invalid');
+                    hasError = true;
+                }
+
+                if (hasError) {
+                    e.preventDefault();
+                    return false;
+                }
+                return true;
+            });
+        }
+
+        // =============================================
+        // CONFIRMATION MODAL
+        // =============================================
+        var confirmModal = document.getElementById('confirmModal');
+        var modalTitle = document.getElementById('confirmModalTitle');
+        var modalBody = document.getElementById('confirmModalBody');
+        var actionText = document.getElementById('actionText');
+        var categoryNameText = document.getElementById('categoryNameText');
+        var categoryIdInput = document.getElementById('categoryIdInput');
+        var confirmBtn = document.getElementById('confirmBtn');
+
+        if (confirmModal) {
+            confirmModal.addEventListener('show.bs.modal', function(event) {
+                var button = event.relatedTarget;
+                var id = button.getAttribute('data-id');
+                var name = button.getAttribute('data-name');
+                var action = button.getAttribute('data-action');
+
+                categoryIdInput.value = id;
+                categoryNameText.textContent = name;
+                actionText.textContent = action;
+
+                if (action === 'activate') {
+                    modalTitle.textContent = 'Restore Category';
+                    confirmBtn.textContent = 'Restore';
+                    modalBody.innerHTML = 'Are you sure you want to <strong>restore</strong> category <strong>' + name + '</strong>?';
+                } else {
+                    modalTitle.textContent = 'Deactivate Category';
+                    confirmBtn.textContent = 'Deactivate';
+                    modalBody.innerHTML = 'Are you sure you want to <strong>deactivate</strong> category <strong>' + name + '</strong>?';
+                }
+            });
+        }
+
+        // =============================================
+        // VIEW TEST TYPES MODAL
+        // =============================================
+        var viewModal = document.getElementById('viewTestTypesModal');
+        if (viewModal) {
+            viewModal.addEventListener('show.bs.modal', function(event) {
+                var button = event.relatedTarget;
+                var categoryId = button.getAttribute('data-category-id');
+                var categoryName = button.getAttribute('data-category-name');
+
+                document.getElementById('modalCategoryName').textContent = categoryName;
+
+                var list = document.getElementById('testTypesList');
+                list.innerHTML = '<div class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin me-2"></i> Loading test types...</div>';
+
+                // 👇 FIXED URL ACTION 👇
+                fetch('@Url.Action("GetTestTypesByCategory", "Manager")?categoryId=' + categoryId)
+                    .then(function(response) { return response.json(); })
+                    .then(function(data) {
+                        if (data.length === 0) {
+                            list.innerHTML = '<div class="text-center text-muted py-3"><i class="fas fa-info-circle me-2"></i> No test types found in this category.</div>';
+                            return;
+                        }
+
+                        var html = '<div class="list-group">';
+                        data.forEach(function(test, index) {
+                            var statusClass = test.isActive ? 'bg-success' : 'bg-secondary';
+                            var statusText = test.isActive ? 'Active' : 'Inactive';
+
+                            html += `
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong>${index + 1}. ${test.testName}</strong>
+                                        </div>
+                                        <span class="badge ${statusClass}">${statusText}</span>
+                                    </div>
+                                    <div class="text-muted small mt-1">
+                                        <i class="fas fa-vial me-1"></i> ${test.sampleType || 'N/A'}
+                                        <span class="mx-2">|</span>
+                                        <i class="fas fa-ruler me-1"></i> ${test.unit || 'N/A'}
+                                        <span class="mx-2">|</span>
+                                        <i class="fas fa-clock me-1"></i> ${test.turnaroundTime || 'N/A'}
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        html += '</div>';
+                        list.innerHTML = html;
+                    })
+                    .catch(function(error) {
+                        list.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i> Error loading test types.</div>';
+                        console.error('Error:', error);
+                    });
+            });
+        }
+
+        // =============================================
+        // RESET FORMS ON MODAL CLOSE
+        // =============================================
+        var addModal = document.getElementById('addTestCategoryModal');
+        if (addModal) {
+            addModal.addEventListener('hidden.bs.modal', function() {
+                document.getElementById('addCategoryForm').reset();
+                document.querySelectorAll('.text-danger').forEach(function(el) {
+                    el.innerHTML = '';
+                });
+                document.querySelectorAll('.is-invalid').forEach(function(el) {
+                    el.classList.remove('is-invalid');
+                });
+            });
+        }
+
+        var editModalClose = document.getElementById('editTestCategoryModal');
+        if (editModalClose) {
+            editModalClose.addEventListener('hidden.bs.modal', function() {
+                document.querySelectorAll('.text-danger').forEach(function(el) {
+                    el.innerHTML = '';
+                });
+                document.querySelectorAll('.is-invalid').forEach(function(el) {
+                    el.classList.remove('is-invalid');
+                });
+            });
+        }
+    });
+</script>
+
+<style>
+    .btn-group .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+        border-radius: 0.2rem;
+    }
+
+        .btn-group .btn:not(:last-child) {
+            border-radius: 0.2rem 0 0 0.2rem;
+        }
+
+        .btn-group .btn:not(:first-child) {
+            border-radius: 0 0.2rem 0.2rem 0;
+        }
+
+    .btn-group {
+        gap: 2px;
+    }
+
+    .inactive-row {
+        opacity: 0.6;
+        background-color: #f5f5f5;
+    }
+
+        .inactive-row:hover {
+            opacity: 0.8;
+            background-color: #eeeeee;
+        }
+
+    .modal-header {
+        border-radius: 8px 8px 0 0;
+    }
+
+    .modal-content {
+        border-radius: 8px;
+        border: none;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+
+    .modal-body {
+        padding: 25px;
+        font-size: 1.05rem;
+    }
+
+    .modal-footer {
+        padding: 15px 25px;
+    }
+
+    .btn {
+        padding: 8px 25px;
+        border-radius: 6px;
+    }
+
+    .btn-close-white {
+        filter: brightness(0) invert(1);
+    }
+
+    /* ============================================
+                   Test Count badge — grey pill
+                   ============================================ */
+    .badge.bg-primary.rounded-pill {
+        background-color: #6c757d !important;
+        color: #fff !important;
+        font-weight: 500 !important;
+    }
+
+    /* ============================================
+                   Page title icon — crimson
+                   ============================================ */
+    .fa-tags.text-primary {
+        color: #b02a37 !important;
+    }
+
+    /* ============================================
+                   Primary buttons (Add New Category) — crimson
+                   ============================================ */
+    .btn-primary {
+        background-color: #b02a37 !important;
+        border-color: #b02a37 !important;
+        color: #fff !important;
+    }
+
+        .btn-primary:hover,
+        .btn-primary:focus,
+        .btn-primary:active {
+            background-color: #8b1e2a !important;
+            border-color: #8b1e2a !important;
+        }
+
+    /* ============================================
+                   Field-level validation (red border + red text)
+                   ============================================ */
+    .form-control.is-invalid {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.15rem rgba(220, 53, 69, 0.15) !important;
+    }
+
+    .text-danger[id$="Error"] {
+        display: block;
+        font-size: 0.85rem;
+        margin-top: 4px;
+        min-height: 0;
+    }
+</style>

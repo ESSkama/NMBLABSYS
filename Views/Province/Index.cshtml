@@ -1,0 +1,58 @@
+@model IEnumerable<NMHL.Models.Province>
+@{
+    bool inactive = ViewBag.ShowInactive == true;
+    ViewData["Title"] = inactive ? "Inactive Provinces" : "Manage Provinces";
+}
+<partial name="_AdminConsistencyStyles" />
+<div class="subsystem-page">
+    <partial name="_AdminBackLink" />
+    <partial name="_SubsystemPageHeader" />
+    <div class="workspace-card">
+        <p>Maintain provinces used by cities and suburbs. Deactivation keeps existing patient addresses and linked locations.</p>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a asp-action="Create" class="btn btn-primary btn-sm admin-action admin-action--primary"><i class="fas fa-plus me-1" aria-hidden="true"></i>Add Province</a>
+            @if (inactive)
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm admin-action admin-action--neutral">Active Provinces</a>
+            }
+            else
+            {
+                <a asp-action="Index" asp-route-inactive="true" class="btn btn-outline-secondary btn-sm admin-action admin-action--neutral">Inactive Provinces</a>
+            }
+            <a asp-controller="Location" asp-action="Cities" class="btn btn-outline-secondary btn-sm admin-action admin-action--neutral">Manage Cities</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead><tr><th scope="col">Province</th><th scope="col">Code</th><th scope="col">Cities / Towns</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var province in Model)
+                    {
+                        <tr>
+                            <td>@province.ProvinceName</td>
+                            <td>@province.ProvinceCode</td>
+                            <td>@province.Cities.Count</td>
+                            <td><span class="badge @(province.IsActive ? "bg-success" : "bg-secondary")">@(province.IsActive ? "Active" : "Inactive")</span></td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a asp-action="Edit" asp-route-id="@province.ProvinceId" class="btn btn-sm btn-outline-secondary admin-action admin-action--edit admin-action--compact">Edit</a>
+                                    @if (province.IsActive)
+                                    {
+                                        <a asp-action="Deactivate" asp-route-id="@province.ProvinceId" class="btn btn-sm btn-outline-danger admin-action admin-action--warning admin-action--compact">Deactivate</a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-action="Reactivate" asp-route-id="@province.ProvinceId" class="btn btn-sm btn-outline-success admin-action admin-action--success admin-action--compact">Reactivate</a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="5">@(inactive ? "No inactive provinces." : "No active provinces. Add a province or reactivate an existing one.")</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,828 @@
+﻿@using NMHL.Models
+@using NMHL.Models.ViewModels
+@model AvailableTestsViewModel
+
+@{
+    ViewData["Title"] = $"Tests - Request #{Model.TestRequestId}";
+    var selectionReasons = ViewData["SelectionBlockReasons"]
+    as Dictionary<int, string?> ?? new Dictionary<int, string?>();
+
+    // Clinical information is displayed after selecting a test.
+    // Access must still be enforced by the controller.
+    var hasSelectedTest = Model.Tests.Any(t =>
+        t.IsAssignedToMe &&
+        (t.DetailStatus == TestRequestDetailStatus.InProgress ||
+         t.DetailStatus == TestRequestDetailStatus.Completed));
+}
+
+<style>
+    /* Styling is scoped to this view. */
+    .available-tests-page {
+        color: #1f2937;
+    }
+
+        /* Content panels */
+        .available-tests-page .tech-panel {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
+        }
+
+        .available-tests-page .tech-panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            background: linear-gradient( 90deg, rgba(160, 30, 45, .06), transparent );
+        }
+
+            .available-tests-page .tech-panel-header h2 {
+                margin: 0;
+                font-size: .85rem;
+                font-weight: 700;
+            }
+
+            .available-tests-page .tech-panel-header i {
+                color: #a01e2d;
+                margin-right: 6px;
+            }
+
+        .available-tests-page .tech-panel-body {
+            padding: 20px;
+            font-size: .85rem;
+        }
+
+            .available-tests-page .tech-panel-body h3 {
+                font-size: .85rem;
+                font-weight: 700;
+            }
+
+        .available-tests-page .tech-context-toggle {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #a01e2d;
+            font-size: .85rem;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .available-tests-page .tech-notes {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        /* Buttons */
+        .available-tests-page .tech-secondary,
+        .available-tests-page .tech-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            background: white;
+            color: #a01e2d;
+            font-size: .78rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+            .available-tests-page .tech-secondary:hover,
+            .available-tests-page .tech-action:hover {
+                background: #a01e2d;
+                border-color: #a01e2d;
+                color: white;
+            }
+
+        .available-tests-page .tech-action {
+            padding: 5px 10px;
+            font-size: .72rem;
+            white-space: nowrap;
+        }
+
+        /* Test table */
+        .available-tests-page .tech-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+            .available-tests-page .tech-table th {
+                padding: 10px 12px;
+                background: #f8f9fa;
+                color: #6b7280;
+                border-bottom: 1px solid #e5e7eb;
+                font-size: .68rem;
+                text-transform: uppercase;
+                letter-spacing: .5px;
+                white-space: nowrap;
+            }
+
+            .available-tests-page .tech-table td {
+                padding: 12px;
+                border-bottom: 1px solid #e5e7eb;
+                font-size: .82rem;
+                vertical-align: middle;
+            }
+
+            .available-tests-page .tech-table tr:last-child td {
+                border-bottom: 0;
+            }
+
+            .available-tests-page .tech-table tbody tr:hover {
+                background: #f8f9fa;
+            }
+
+            .available-tests-page .tech-table tbody tr.tech-overdue {
+                background: rgba(220, 38, 38, .06);
+            }
+
+        /* Status and urgency badges */
+        .available-tests-page .tech-badge {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: .68rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .available-tests-page .tech-danger {
+            background: rgba(220, 38, 38, .12);
+            color: #b91c1c;
+        }
+
+        .available-tests-page .tech-warning {
+            background: rgba(245, 158, 11, .14);
+            color: #b45309;
+        }
+
+        .available-tests-page .tech-neutral {
+            background: rgba(107, 114, 128, .12);
+            color: #6b7280;
+        }
+
+        .available-tests-page .tech-success {
+            background: rgba(5, 150, 105, .12);
+            color: #047857;
+        }
+
+        .available-tests-page .tech-accent {
+            background: rgba(160, 30, 45, .12);
+            color: #a01e2d;
+        }
+
+        .available-tests-page .alert {
+            border-radius: 12px;
+            font-size: .85rem;
+        }
+
+        /* Keyboard accessibility */
+        .available-tests-page a:focus-visible,
+        .available-tests-page button:focus-visible {
+            outline: 3px solid #a01e2d;
+            outline-offset: 3px;
+        }
+</style>
+
+<div class="container-fluid py-4 available-tests-page">
+
+    <!-- Page header pill -->
+    <h2 class="mb-0">
+        <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+        Select Tests — Request #@Model.TestRequestId
+    </h2>
+
+    <p class="text-muted small mb-3">
+        Review the request and select an available test.
+    </p>
+
+    <!-- Notifications -->
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success" role="status">
+            @successMessage
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger" role="alert">
+            @errorMessage
+        </div>
+    }
+
+    <!-- Request details -->
+    <div class="tech-panel">
+        <div class="tech-panel-header">
+            <h2>
+                <i class="fas fa-file-medical" aria-hidden="true"></i>
+                Request Details
+            </h2>
+        </div>
+
+        <div class="tech-panel-body">
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <p class="mb-2">
+                        <strong>Request Number:</strong>
+                        #@Model.TestRequestId
+                    </p>
+
+                    <p class="mb-2">
+                        <strong>Doctor:</strong>
+                        @Model.DoctorName
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Request Date:</strong>
+                        @Model.RequestDate.ToString("yyyy-MM-dd HH:mm")
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <p class="mb-2">
+                        <strong>Urgency:</strong>
+
+                        <span class="tech-badge
+                            @(Model.Urgency == TestRequestUrgency.Stat
+                                  ? "tech-danger"
+                                  : Model.Urgency == TestRequestUrgency.Urgent
+                                      ? "tech-warning"
+                                      : "tech-neutral")">
+                            @Model.Urgency
+                        </span>
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Status:</strong>
+
+                        @(Model.Status == TestRequestStatus.SamplesReceived
+                            ? "Samples Received"
+                            : Model.Status == TestRequestStatus.InProgress
+                                ? "In Progress"
+                                : Model.Status.ToString())
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Clinical information -->
+    @if (Model.CanShowPatientContext)
+    {
+        var clinicalDate = Model.ClinicalInformationRetrievedAt ?? DateTime.Now;
+
+        <div class="tech-panel">
+            <div class="tech-panel-header">
+                <h2>
+                    <button class="tech-context-toggle"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#clinicalContext"
+                            aria-expanded="true"
+                            aria-controls="clinicalContext">
+                        <i class="fas fa-notes-medical" aria-hidden="true"></i>
+                        Clinical Information and Doctor's Notes
+                    </button>
+                </h2>
+            </div>
+
+            <div class="collapse show" id="clinicalContext">
+                <div class="tech-panel-body">
+                    <p class="mb-3">
+                        <strong>Patient age:</strong>
+                        @(Model.PatientAge.HasValue
+                            ? $"{Model.PatientAge.Value} years"
+                            : "Not available")
+                    </p>
+                    <p class="text-muted mb-3">
+                        Clinical records linked to this request's patient.
+                        Current and historical entries are labelled below.
+                    </p>
+
+                    @if (Model.ClinicalInformationRetrievedAt.HasValue)
+                    {
+                        <p class="text-muted small">
+                            Retrieved:
+                            @Model.ClinicalInformationRetrievedAt.Value.ToString("yyyy-MM-dd HH:mm")
+                        </p>
+                    }
+
+                    <!-- Doctor's notes for this request -->
+                    <div class="border rounded p-3 mb-4">
+                        <h3>
+                            <i class="fas fa-user-md me-1" aria-hidden="true"></i>
+                            Doctor's Clinical Notes
+                        </h3>
+
+                        <p class="text-muted mb-2">
+                            Requesting doctor:
+                            @(string.IsNullOrWhiteSpace(Model.DoctorName)
+                                ? "Not recorded"
+                                : Model.DoctorName)
+                        </p>
+
+                        <p class="tech-notes mb-0">@(string.IsNullOrWhiteSpace(Model.ClinicalNotes) ? "No clinical notes recorded for this request." : Model.ClinicalNotes)</p>
+                    </div>
+
+                    <!-- Conditions -->
+                    <h3 class="mb-3">
+                        Medical Conditions (@Model.ConditionDetails.Count)
+                    </h3>
+
+                    @if (Model.ConditionDetails.Any())
+                    {
+                        <div class="table-responsive mb-4">
+                            <table class="tech-table"
+                                   aria-label="Patient medical conditions">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Condition</th>
+                                        <th scope="col">Diagnosis</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Discontinuation Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var condition in Model.ConditionDetails)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>@condition.ConditionName</strong>
+                                            </td>
+
+                                            <td>
+                                                <div>
+                                                    <strong>Date:</strong>
+                                                    @condition.DiagnosisDate.ToString("yyyy-MM-dd")
+                                                </div>
+                                                <div>
+                                                    <strong>Diagnosed by:</strong>
+                                                    @(string.IsNullOrWhiteSpace(condition.DiagnosedBy)
+                                                        ? "Not recorded"
+                                                        : condition.DiagnosedBy)
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <span class="tech-badge @(condition.IsCurrent ? "tech-success" : "tech-neutral")">
+                                                    @condition.StatusText
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                @if (!condition.IsCurrent)
+                                                {
+                                                    <div>
+                                                        <strong>Date:</strong>
+                                                        @(condition.DiscontinuedDate?.ToString("yyyy-MM-dd") ?? "Not recorded")
+                                                    </div>
+                                                    <div class="tech-notes"><strong>Reason:</strong> @(string.IsNullOrWhiteSpace(condition.DiscontinuedReason) ? "Not recorded" : condition.DiscontinuedReason)</div>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">Not applicable</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-4">
+                            No medical conditions recorded.
+                        </p>
+                    }
+
+                    <!-- Allergies -->
+                    <h3 class="mb-3">
+                        Allergies (@Model.AllergyDetails.Count)
+                    </h3>
+
+                    @if (Model.AllergyDetails.Any())
+                    {
+                        <div class="table-responsive mb-4">
+                            <table class="tech-table"
+                                   aria-label="Patient allergies">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Allergy</th>
+                                        <th scope="col">Severity and Reaction</th>
+                                        <th scope="col">History</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Deactivation Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var allergy in Model.AllergyDetails)
+                                    {
+                                        var severityClass =
+                                            allergy.Severity == AllergySeverity.Severe
+                                                ? "tech-danger"
+                                                : allergy.Severity == AllergySeverity.Moderate
+                                                    ? "tech-warning"
+                                                    : "tech-neutral";
+
+                                        <tr>
+                                            <td>
+                                                <strong>@allergy.AllergyName</strong>
+                                            </td>
+
+                                            <td>
+                                                <span class="tech-badge @severityClass mb-2">
+                                                    @allergy.Severity
+                                                </span>
+
+                                                <div class="tech-notes"><strong>Reaction:</strong> @(string.IsNullOrWhiteSpace(allergy.ReactionDescription) ? "Not recorded" : allergy.ReactionDescription)</div>
+                                            </td>
+
+                                            <td>
+                                                <div>
+                                                    <strong>First reaction:</strong>
+                                                    @(allergy.FirstReactionDate?.ToString("yyyy-MM-dd") ?? "Not recorded")
+                                                </div>
+                                                <div>
+                                                    <strong>Diagnosed by:</strong>
+                                                    @(string.IsNullOrWhiteSpace(allergy.DiagnosedBy)
+                                                        ? "Not recorded"
+                                                        : allergy.DiagnosedBy)
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <span class="tech-badge @(allergy.IsCurrent ? "tech-accent" : "tech-neutral")">
+                                                    @allergy.StatusText
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                @if (!allergy.IsCurrent)
+                                                {
+                                                    <div>
+                                                        <strong>Date:</strong>
+                                                        @(allergy.DeactivatedDate?.ToString("yyyy-MM-dd") ?? "Not recorded")
+                                                    </div>
+                                                    <div class="tech-notes"><strong>Reason:</strong> @(string.IsNullOrWhiteSpace(allergy.DeactivatedReason) ? "Not recorded" : allergy.DeactivatedReason)</div>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">Not applicable</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-4">
+                            No allergy records available. This does not confirm
+                            that the patient has no known allergies.
+                        </p>
+                    }
+
+                    <!-- Medications -->
+                    <h3 class="mb-3">
+                        Medications (@Model.MedicationDetails.Count)
+                    </h3>
+
+                    @if (Model.MedicationDetails.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="tech-table"
+                                   aria-label="Patient medications">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Medication</th>
+                                        <th scope="col">Dosage and Schedule</th>
+                                        <th scope="col">Treatment Dates</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Notes and Discontinuation</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var medication in Model.MedicationDetails)
+                                    {
+                                        var isCurrent = medication.IsCurrentOn(clinicalDate);
+
+                                        <tr>
+                                            <td>
+                                                <strong>@medication.MedicationName</strong>
+
+                                                <div class="mt-1">
+                                                    <strong>Prescribed by:</strong>
+                                                    @(string.IsNullOrWhiteSpace(medication.PrescribedBy)
+                                                        ? "Not recorded"
+                                                        : medication.PrescribedBy)
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div>
+                                                    <strong>Dosage:</strong>
+                                                    @(string.IsNullOrWhiteSpace(medication.Dosage)
+                                                        ? "Not recorded"
+                                                        : medication.Dosage)
+                                                </div>
+                                                <div>
+                                                    <strong>Frequency:</strong>
+                                                    @(string.IsNullOrWhiteSpace(medication.Frequency)
+                                                        ? "Not recorded"
+                                                        : medication.Frequency)
+                                                </div>
+                                                <div>
+                                                    <strong>Timing:</strong>
+                                                    @(string.IsNullOrWhiteSpace(medication.Timing)
+                                                        ? "Not recorded"
+                                                        : medication.Timing)
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div>
+                                                    <strong>Start:</strong>
+                                                    @medication.StartDate.ToString("yyyy-MM-dd")
+                                                </div>
+                                                <div>
+                                                    <strong>End:</strong>
+                                                    @(medication.EndDate?.ToString("yyyy-MM-dd") ?? "Not recorded")
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <span class="tech-badge @(isCurrent ? "tech-success" : "tech-neutral")">
+                                                    @medication.GetStatusText(clinicalDate)
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <div class="tech-notes"><strong>Notes:</strong> @(string.IsNullOrWhiteSpace(medication.Notes) ? "Not recorded" : medication.Notes)</div>
+
+                                                @if (!medication.IsActive ||
+                                                     medication.DiscontinuedDate.HasValue)
+                                                {
+                                                    <div class="mt-2">
+                                                        <strong>Discontinued:</strong>
+                                                        @(medication.DiscontinuedDate?.ToString("yyyy-MM-dd") ?? "Date not recorded")
+                                                    </div>
+
+                                                    <div class="tech-notes"><strong>Reason:</strong> @(string.IsNullOrWhiteSpace(medication.DiscontinuedReason) ? "Not recorded" : medication.DiscontinuedReason)</div>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">
+                            No medications recorded.
+                        </p>
+                    }
+
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info" role="status">
+            Clinical information becomes available after you select a test
+            on this request.
+        </div>
+    }
+
+    <!-- Available tests -->
+    <div class="tech-panel">
+        <div class="tech-panel-header">
+            <h2>
+                <i class="fas fa-flask" aria-hidden="true"></i>
+                Tests
+            </h2>
+        </div>
+
+        @if (!Model.Tests.Any())
+        {
+            <div class="tech-panel-body text-center text-muted">
+                No eligible tests are available on this request.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="tech-table" aria-label="Available tests">
+                    <thead>
+                        <tr>
+                            <th scope="col">Test</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Normal Range</th>
+                            <th scope="col">Turnaround</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Assigned To</th>
+                            <th scope="col">Expected By</th>
+                            <th scope="col" class="text-end">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var test in Model.Tests)
+                        {
+                            var completed =
+                                test.DetailStatus == TestRequestDetailStatus.Completed;
+
+                            var inProgress =
+                                test.DetailStatus == TestRequestDetailStatus.InProgress;
+
+                            var returned =
+                                test.VerificationStatus == VerificationStatus.ToBeReviewed;
+
+                            var verified =
+                                test.VerificationStatus == VerificationStatus.Verified;
+
+                            var statusClass = completed
+                                ? "tech-success"
+                                : inProgress
+                                    ? "tech-accent"
+                                    : "tech-neutral";
+
+                            var verificationClass = verified
+                                ? "tech-success"
+                                : returned
+                                    ? "tech-warning"
+                                    : "tech-accent";
+
+                            var verificationText = verified
+                                ? "Verified"
+                                : returned
+                                    ? "To Be Reviewed"
+                                    : "Awaiting Verification";
+
+                            <tr class="@(test.IsOverdue ? "tech-overdue" : "")">
+
+                                <td>@test.TestName</td>
+
+                                <td>@test.CategoryName</td>
+
+                                <td>
+                                    @test.NormalRangeMin – @test.NormalRangeMax
+                                    @test.Units
+                                </td>
+
+                                <td>@test.TurnAroundTime min</td>
+
+                                <td>
+                                    <span class="tech-badge @statusClass">
+                                        @(inProgress
+                                            ? "In Progress"
+                                            : test.DetailStatus.ToString())
+                                    </span>
+
+                                    @if (completed || returned)
+                                    {
+                                        <span class="tech-badge @verificationClass ms-1">
+                                            @verificationText
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (test.IsAssignedToMe)
+                                    {
+                                        <span class="text-success fw-bold">
+                                            You
+                                        </span>
+                                    }
+                                    else if (test.IsAssignedToOther)
+                                    {
+                                        @test.TechnicianName
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            Unassigned
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (test.ExpectedCompletion.HasValue)
+                                    {
+                                        <span class="@(test.IsOverdue ? "text-danger fw-bold" : "")">
+                                            @test.ExpectedCompletion.Value.ToString("yyyy-MM-dd HH:mm")
+
+                                            @if (test.IsOverdue)
+                                            {
+                                                <text> (overdue)</text>
+                                            }
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            Not started
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="text-end">
+                                    @* Returned results must use the revision action. *@
+                                    @if (test.IsAssignedToMe && returned)
+                                    {
+                                        <a asp-controller="Technician"
+                                           asp-action="ReviseResult"
+                                           asp-route-id="@test.TestRequestDetailId"
+                                           class="tech-action">
+                                            <i class="fas fa-pen" aria-hidden="true"></i>
+                                            Revise
+                                        </a>
+                                    }
+                                    else if (completed)
+                                    {
+                                        <span class="text-muted small">
+                                            @verificationText
+                                        </span>
+                                    }
+                                    else if (test.IsAssignedToMe &&
+                                             inProgress &&
+                                             test.VerificationStatus == VerificationStatus.Pending)
+                                    {
+                                        <a asp-controller="Technician"
+                                           asp-action="CaptureResult"
+                                           asp-route-id="@test.TestRequestDetailId"
+                                           class="tech-action">
+                                            <i class="fas fa-pen" aria-hidden="true"></i>
+                                            Capture
+                                        </a>
+                                    }
+                                    else if (test.IsAssignedToOther)
+                                    {
+                                        <span class="text-muted small">
+                                            Assigned to another technician
+                                        </span>
+                                    }
+                                    else if (!test.CanBeSelectedByMe)
+                                    {
+                                        <span class="text-muted small">
+                                            @(selectionReasons.TryGetValue(
+                                                test.TestRequestDetailId, out var selectionReason)
+                                                    ? selectionReason
+                                                    : "Not available for selection")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <form asp-controller="Technician"
+                                              asp-action="SelectTest"
+                                              method="post"
+                                              asp-antiforgery="true"
+                                              class="d-inline">
+
+                                            <input type="hidden"
+                                                   name="detailId"
+                                                   value="@test.TestRequestDetailId" />
+
+                                            <button type="submit" class="tech-action">
+                                                <i class="fas fa-play" aria-hidden="true"></i>
+                                                Select
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <!-- Return to worklist -->
+    <a asp-controller="Technician"
+       asp-action="Receive"
+       asp-route-id="@Model.TestRequestId"
+       class="tech-secondary me-2">
+        Manage samples for this request
+    </a>
+
+    <a asp-controller="Technician"
+       asp-action="Worklist"
+       class="tech-secondary">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+        Back to Worklist
+    </a>
+
+</div>

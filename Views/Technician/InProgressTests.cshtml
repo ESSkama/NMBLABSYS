@@ -1,0 +1,502 @@
+﻿@using NMHL.Models
+@using NMHL.Models.ViewModels
+@model InProgressTestsViewModel
+
+@{
+    // The controller supplies the selected due-status filter.
+    var dueState = ViewData["DueState"] as string ?? "all";
+
+    var pageTitle = dueState switch
+    {
+        "overdue" => "My Overdue Tests",
+        "nearing" => "My Tests Nearing the Limit",
+        _ => "My In Progress Tests"
+    };
+
+    var pageDescription = dueState switch
+    {
+        "overdue" => "Your active tests that have reached their expected completion time.",
+        "nearing" => "Your active tests with at least 75% of their turnaround time elapsed, but not yet overdue.",
+        _ => "Tests currently assigned to you that are awaiting results."
+    };
+
+    var hasActiveFilters =
+        Model.HasActiveFilters || dueState != "all";
+
+    ViewData["Title"] = pageTitle;
+}
+
+<style>
+    /* Styling is scoped to this view. */
+    .in-progress-page {
+        color: #1f2937;
+    }
+
+        /* Content panels */
+        .in-progress-page .tech-panel {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
+        }
+
+        .in-progress-page .tech-panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            background: linear-gradient( 90deg, rgba(160, 30, 45, .06), transparent );
+        }
+
+            .in-progress-page .tech-panel-header h2 {
+                margin: 0;
+                font-size: .85rem;
+                font-weight: 700;
+            }
+
+            .in-progress-page .tech-panel-header i {
+                color: #a01e2d;
+                margin-right: 6px;
+            }
+
+        .in-progress-page .tech-panel-body {
+            padding: 20px;
+            font-size: .85rem;
+        }
+
+        /* Filter controls */
+        .in-progress-page .form-label {
+            font-size: .78rem;
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .in-progress-page .form-control,
+        .in-progress-page .form-select {
+            border-color: #e5e7eb;
+            border-radius: 8px;
+            min-height: 40px;
+            font-size: .85rem;
+        }
+
+            .in-progress-page .form-control:focus,
+            .in-progress-page .form-select:focus {
+                border-color: #a01e2d;
+                box-shadow: 0 0 0 3px rgba(160, 30, 45, .12);
+            }
+
+        /* Buttons */
+        .in-progress-page .tech-primary,
+        .in-progress-page .tech-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 8px;
+            border: 1px solid #a01e2d;
+            font-size: .78rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .in-progress-page .tech-primary {
+            background: #a01e2d;
+            color: white;
+        }
+
+            .in-progress-page .tech-primary:hover {
+                background: #7a1522;
+                border-color: #7a1522;
+                color: white;
+            }
+
+        .in-progress-page .tech-action {
+            padding: 5px 10px;
+            background: white;
+            border-color: #e5e7eb;
+            color: #a01e2d;
+            font-size: .72rem;
+            white-space: nowrap;
+        }
+
+            .in-progress-page .tech-action:hover {
+                background: #a01e2d;
+                border-color: #a01e2d;
+                color: white;
+            }
+
+        .in-progress-page .tech-link {
+            color: #a01e2d;
+            font-size: .78rem;
+        }
+
+        /* Tests table */
+        .in-progress-page .tech-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+            .in-progress-page .tech-table th {
+                padding: 10px 12px;
+                background: #f8f9fa;
+                color: #6b7280;
+                border-bottom: 1px solid #e5e7eb;
+                font-size: .68rem;
+                text-transform: uppercase;
+                letter-spacing: .5px;
+                white-space: nowrap;
+            }
+
+            .in-progress-page .tech-table td {
+                padding: 12px;
+                border-bottom: 1px solid #e5e7eb;
+                font-size: .82rem;
+                vertical-align: middle;
+            }
+
+            .in-progress-page .tech-table tr:last-child td {
+                border-bottom: 0;
+            }
+
+            .in-progress-page .tech-table tbody tr:hover {
+                background: #f8f9fa;
+            }
+
+            /* Preserve visual warnings for turnaround times. */
+            .in-progress-page .tech-table tbody tr.tech-overdue {
+                background: rgba(220, 38, 38, .06);
+            }
+
+            .in-progress-page .tech-table tbody tr.tech-nearing {
+                background: rgba(245, 158, 11, .07);
+            }
+
+        /* Urgency and due-status badges */
+        .in-progress-page .tech-badge {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: .68rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .in-progress-page .tech-danger {
+            background: rgba(220, 38, 38, .12);
+            color: #b91c1c;
+        }
+
+        .in-progress-page .tech-warning {
+            background: rgba(245, 158, 11, .14);
+            color: #b45309;
+        }
+
+        .in-progress-page .tech-neutral {
+            background: rgba(107, 114, 128, .12);
+            color: #6b7280;
+        }
+
+        /* Empty state */
+        .in-progress-page .tech-empty {
+            padding: 32px 20px;
+            text-align: center;
+            color: #6b7280;
+            font-size: .85rem;
+        }
+
+            .in-progress-page .tech-empty i {
+                display: block;
+                color: #a01e2d;
+                opacity: .4;
+                font-size: 1.8rem;
+                margin-bottom: 12px;
+            }
+
+        /* Validation messages returned by the controller */
+        .in-progress-page .validation-summary-errors {
+            color: #b91c1c;
+            font-size: .82rem;
+        }
+
+        .in-progress-page .validation-summary-valid {
+            display: none;
+        }
+
+        /* Keyboard accessibility */
+        .in-progress-page a:focus-visible,
+        .in-progress-page button:focus-visible {
+            outline: 3px solid #a01e2d;
+            outline-offset: 3px;
+        }
+</style>
+
+<div class="container-fluid py-4 in-progress-page">
+
+    <!-- Page header pill -->
+    <h2 class="mb-0">
+        <i class="fas fa-flask" aria-hidden="true"></i>
+        @pageTitle
+    </h2>
+
+    <p class="text-muted small mb-3">@pageDescription</p>
+
+    <!-- Filters -->
+    <div class="tech-panel">
+        <div class="tech-panel-header">
+            <h2>
+                <i class="fas fa-filter" aria-hidden="true"></i>
+                Filter Tests
+            </h2>
+        </div>
+
+        <div class="tech-panel-body">
+            <form method="get"
+                  asp-controller="Technician"
+                  asp-action="InProgressTests"
+                  class="row g-3 align-items-end">
+
+                <div asp-validation-summary="All"
+                     class="col-12"
+                     role="alert"></div>
+
+                <!-- Request-number search -->
+                <div class="col-md-4">
+                    <label for="searchTerm" class="form-label">
+                        Request number
+                    </label>
+
+                    <input id="searchTerm"
+                           type="text"
+                           name="searchTerm"
+                           value="@Model.SearchTerm"
+                           class="form-control"
+                           placeholder="Enter request number, e.g. 12" />
+                </div>
+
+                <!-- Urgency filter -->
+                <div class="col-md-4">
+                    <label for="urgency" class="form-label">
+                        Urgency
+                    </label>
+
+                    <select id="urgency"
+                            name="urgency"
+                            class="form-select">
+                        <option value="">-- All --</option>
+
+                        @foreach (var opt in Model.UrgencyOptions)
+                        {
+                            <option value="@opt.Value"
+                                    selected="@(Model.Urgency?.ToString() == opt.Value)">
+                                @opt.Text
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Preserves the dashboard due-status filter -->
+                <div class="col-md-4">
+                    <label for="dueState" class="form-label">
+                        Due status
+                    </label>
+
+                    <select id="dueState"
+                            name="dueState"
+                            class="form-select">
+
+                        <option value="all"
+                                selected="@(dueState == "all")">
+                            All in progress
+                        </option>
+
+                        <option value="overdue"
+                                selected="@(dueState == "overdue")">
+                            Overdue
+                        </option>
+
+                        <option value="nearing"
+                                selected="@(dueState == "nearing")">
+                            Nearing limit
+                        </option>
+
+                    </select>
+                </div>
+
+                <!-- Request-date filters -->
+                <div class="col-md-4">
+                    <label for="fromDate" class="form-label">
+                        Request date from
+                    </label>
+
+                    <input id="fromDate"
+                           type="date"
+                           name="fromDate"
+                           value="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-4">
+                    <label for="toDate" class="form-label">
+                        Request date to
+                    </label>
+
+                    <input id="toDate"
+                           type="date"
+                           name="toDate"
+                           value="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-4 d-grid">
+                    <button type="submit" class="tech-primary">
+                        <i class="fas fa-filter" aria-hidden="true"></i>
+                        Apply filters
+                    </button>
+                </div>
+
+                <div class="col-12 d-flex flex-wrap align-items-center gap-3">
+                    @if (hasActiveFilters)
+                    {
+                        <a asp-controller="Technician"
+                           asp-action="InProgressTests"
+                           class="tech-link">
+                            <i class="fas fa-times-circle" aria-hidden="true"></i>
+                            Clear filters
+                        </a>
+                    }
+
+                    <span class="text-muted small">
+                        Showing @Model.Tests.Count result(s)
+                    </span>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Tests -->
+    <div class="tech-panel">
+        <div class="tech-panel-header">
+            <h2>
+                <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+                Tests
+            </h2>
+        </div>
+
+        @if (!Model.HasAny)
+        {
+            <div class="tech-empty">
+                <i class="fas fa-flask" aria-hidden="true"></i>
+
+                @if (hasActiveFilters)
+                {
+                    <span>No tests match your selected filters.</span>
+                }
+                else
+                {
+                    <span>You have no tests in progress.</span>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="tech-table" aria-label="@pageTitle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Request #</th>
+                            <th scope="col">Test</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Urgency</th>
+                            <th scope="col">Started</th>
+                            <th scope="col">Expected By</th>
+                            <th scope="col" class="text-end">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var test in Model.Tests)
+                        {
+                            var urgencyClass =
+                                test.Urgency == TestRequestUrgency.Stat
+                                    ? "tech-danger"
+                                    : test.Urgency == TestRequestUrgency.Urgent
+                                        ? "tech-warning"
+                                        : "tech-neutral";
+
+                            // The controller has already filtered nearing-limit rows.
+                            var rowClass = test.IsOverdue
+                                ? "tech-overdue"
+                                : dueState == "nearing"
+                                    ? "tech-nearing"
+                                    : "";
+
+                            <tr class="@rowClass">
+
+                                <td class="fw-semibold">
+                                    #@test.TestRequestId
+                                </td>
+
+                                <td>@test.TestName</td>
+
+                                <td>@test.CategoryName</td>
+
+                                <td>
+                                    <span class="tech-badge @urgencyClass">
+                                        @test.Urgency
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @(test.TestStartDate?.ToString("yyyy-MM-dd HH:mm") ?? "—")
+                                </td>
+
+                                <td>
+                                    @if (test.ExpectedCompletion.HasValue)
+                                    {
+                                        <span class="@(test.IsOverdue ? "text-danger fw-bold" : "")">
+                                            @test.ExpectedCompletion.Value.ToString("yyyy-MM-dd HH:mm")
+                                        </span>
+
+                                        @if (test.IsOverdue)
+                                        {
+                                            <span class="tech-badge tech-danger ms-1">
+                                                Overdue
+                                            </span>
+                                        }
+                                        else if (dueState == "nearing")
+                                        {
+                                            <span class="tech-badge tech-warning ms-1">
+                                                Nearing limit
+                                            </span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            Not available
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="text-end">
+                                    <a asp-controller="Technician"
+                                       asp-action="CaptureResult"
+                                       asp-route-id="@test.TestRequestDetailId"
+                                       class="tech-action">
+                                        <i class="fas fa-pen" aria-hidden="true"></i>
+                                        Capture Result
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+</div>

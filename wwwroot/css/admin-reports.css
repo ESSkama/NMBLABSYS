@@ -1,0 +1,104 @@
+﻿/* Document styles shared by preview and dedicated PDF rendering. */
+.admin-report-document {
+    font-family: Arial, sans-serif;
+    color: #1f2937;
+    background: #fff;
+    font-size: 10pt;
+    line-height: 1.45;
+    padding: 20px;
+}
+
+    .admin-report-document h1 {
+        font-size: 20pt;
+        color: #b52b49;
+        margin: 8px 0 16px;
+    }
+
+    .admin-report-document h2 {
+        font-size: 14pt;
+        color: #b52b49;
+        margin: 20px 0 8px;
+    }
+
+    .admin-report-document h3 {
+        font-size: 11pt;
+        margin: 16px 0 6px;
+    }
+
+    .admin-report-document h1, .admin-report-document h2, .admin-report-document h3 {
+        page-break-after: avoid;
+        break-after: avoid;
+    }
+
+    .admin-report-document p {
+        margin: 6px 0;
+    }
+
+    .admin-report-document .report-organisation {
+        font-size: 9pt;
+        font-weight: bold;
+    }
+
+    .admin-report-document .report-note {
+        color: #4b5563;
+        font-size: 9pt;
+    }
+
+    .admin-report-document table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+        margin-bottom: 16px;
+    }
+
+    .admin-report-document thead {
+        display: table-header-group;
+    }
+
+    .admin-report-document th {
+        background: #f3f4f6;
+        color: #1f2937;
+        text-align: left;
+        font-weight: bold;
+    }
+
+    .admin-report-document th, .admin-report-document td {
+        border: 1px solid #d1d5db;
+        padding: 7px;
+        vertical-align: top;
+        overflow-wrap: anywhere;
+        word-wrap: break-word;
+    }
+
+    .admin-report-document tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    .admin-report-document td small {
+        display: block;
+        color: #4b5563;
+        margin-top: 4px;
+        white-space: pre-wrap;
+    }
+
+    .admin-report-document .report-number {
+        text-align: right;
+    }
+
+    .admin-report-document footer {
+        margin-top: 18px;
+        border-top: 1px solid #d1d5db;
+        padding-top: 8px;
+        font-size: 8pt;
+    }
+
+@media print {
+    .admin-report-document {
+        padding: 0;
+    }
+}
+
+.admin-report-document h3 {
+    color: #b52b49;
+}

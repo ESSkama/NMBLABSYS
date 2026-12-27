@@ -1,0 +1,269 @@
+﻿@model TestTrackingDashboardViewModel
+
+@{
+    ViewData["Title"] = "Test result trends";
+}
+
+
+
+<div class="container-fluid py-4 patient-review-page pt-refresh pt-tracking">
+    <div class="page-header">
+        <div>
+            <h1 class="page-badge">
+                <i class="fas fa-chart-line"></i> Test result trends
+            </h1>
+            <p class="page-subtitle">
+                <i class="fas fa-info-circle"></i>
+                Explore results released by your doctor. Choose a test to see its recorded values over time.
+            </p>
+        </div>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div>
+                    <p class="stat-label"><i class="fas fa-flask"></i> Released results</p>
+                    <h2 class="stat-value">@Model.TotalTestsCompleted</h2>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-flask"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card pt-stat-success">
+                <div>
+                    <p class="stat-label"><i class="fas fa-check-circle"></i> Normal Results</p>
+                    <h2 class="stat-value">@Model.NormalResults</h2>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card pt-stat-warning">
+                <div>
+                    <p class="stat-label"><i class="fas fa-exclamation-triangle"></i> Abnormal Results</p>
+                    <h2 class="stat-value">@Model.AbnormalResults</h2>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div>
+                    <p class="stat-label"><i class="fas fa-tag"></i> Most Common</p>
+                    <p class="stat-value-text">@Model.MostCommonTestCategory</p>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-tag"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="master-panel">
+        <div class="master-panel-header">
+            <h2 class="master-panel-title">
+                <span class="title-icon"><i class="fas fa-fire"></i></span>
+                Your frequently tested results
+            </h2>
+        </div>
+
+        <div class="master-panel-body">
+            @if (Model.TrendingTests.Any())
+            {
+                <div class="row g-3">
+                    @foreach (var test in Model.TrendingTests)
+                    {
+                        var pillClass = test.Trend?.ToLower() switch
+                        {
+                            "up" or "increasing" or "rising" => "trend-pill-up",
+                            "down" or "decreasing" or "falling" => "trend-pill-down",
+                            "stable" or "no change" => "trend-pill-stable",
+                            _ => "trend-pill-default"
+                        };
+
+                        <div class="col-md-6 col-xl-4">
+                            <div class="trend-card">
+                                <div class="trend-card-body">
+
+                                    <div class="trend-card-header">
+                                        <div>
+                                            <a asp-action="TrackTest" asp-route-testTypeId="@test.TestTypeId"
+                                               class="trend-test-name">
+                                                @test.TestName
+                                            </a>
+                                            <div class="trend-test-category">
+                                                <i class="fas fa-tag"></i> @test.Category
+                                            </div>
+                                        </div>
+                                        <span class="trend-pill @pillClass">
+                                            <i class="fas @test.TrendIcon"></i>
+                                            @(test.TrendPercentage.HasValue ? $"{test.TrendPercentage.Value:F1}%" : "N/A")
+                                        </span>
+                                    </div>
+
+                                    <div class="trend-badges">
+                                        <span class="badge-soft badge-soft-gray">
+                                            <i class="fas fa-history"></i> @test.Frequency tests
+                                        </span>
+                                        @if (test.IsAbnormal == true)
+                                        {
+                                            <span class="badge-soft badge-soft-red">
+                                                <i class="fas fa-exclamation-triangle"></i> Abnormal
+                                            </span>
+                                        }
+                                        else if (test.IsAbnormal == false)
+                                        {
+                                            <span class="badge-soft badge-soft-green">
+                                                <i class="fas fa-check"></i> Normal
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-soft badge-soft-gray"><i class="fas fa-minus"></i> Not classified</span>
+                                        }
+                                    </div>
+
+                                    <div class="trend-meta">
+                                        <i class="fas fa-vial"></i> Latest: <strong>@test.LastResult</strong>
+                                        <br />
+                                        <i class="fas fa-ruler"></i> Range: @test.ReferenceRange
+                                    </div>
+
+                                    <a asp-action="TrackTest" asp-route-testTypeId="@test.TestTypeId"
+                                       class="btn-trend">
+                                        <i class="fas fa-chart-line"></i> View Trend
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-chart-line"></i>
+                    <h6>No completed test results available for tracking</h6>
+                    <p>Results will appear here once your tests are completed and released.</p>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="master-panel">
+        <div class="master-panel-header">
+            <h2 class="master-panel-title">
+                <span class="title-icon"><i class="fas fa-list"></i></span>
+                All Test Results Summary
+            </h2>
+            @if (Model.TestTypeSummaries.Any())
+            {
+                <span class="master-panel-count">
+                    @Model.TestTypeSummaries.Count test@(Model.TestTypeSummaries.Count == 1 ? "" : "s")
+                </span>
+            }
+        </div>
+
+        <div class="master-panel-body" style="padding: 0;">
+            @if (Model.TestTypeSummaries.Any())
+            {
+                <div class="table-responsive">
+                    <table class="summary-table" id="testSummaryTable">
+                        <thead>
+                            <tr>
+                                <th>Test Name</th>
+                                <th>Category</th>
+                                <th>Total</th>
+                                <th>Normal</th>
+                                <th>Abnormal</th>
+                                <th>Latest</th>
+                                <th>Trend</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var test in Model.TestTypeSummaries.OrderBy(t => t.TestName))
+                            {
+                                var pillClass = test.Trend?.ToLower() switch
+                                {
+                                    "up" or "increasing" or "rising" => "trend-pill-up",
+                                    "down" or "decreasing" or "falling" => "trend-pill-down",
+                                    "stable" or "no change" => "trend-pill-stable",
+                                    _ => "trend-pill-default"
+                                };
+
+                                <tr>
+                                    <td>
+                                        <span class="test-name-cell">
+                                            <i class="fas fa-vial"></i> @test.TestName
+                                        </span>
+                                    </td>
+                                    <td>@test.Category</td>
+                                    <td>
+                                        <span class="count-badge count-total">@test.TotalTests</span>
+                                    </td>
+                                    <td>
+                                        <span class="count-badge count-normal">@test.NormalCount</span>
+                                    </td>
+                                    <td>
+                                        <span class="count-badge count-abnormal">@test.AbnormalCount</span>
+                                    </td>
+                                    <td>
+                                        <span class="date-cell">@test.LastTestDate.ToString("dd MMM yyyy")</span>
+                                        <br />
+                                        <span class="ref-range">@test.ReferenceRange</span>
+                                    </td>
+                                    <td>
+                                        <span class="trend-pill @pillClass">
+                                            <i class="fas fa-chart-line"></i> @test.Trend
+                                        </span>
+                                        <br />
+                                        <span class="ref-range">@(test.TrendPercentage.HasValue ? $"{test.TrendPercentage.Value:F1}%" : "N/A")</span>
+                                    </td>
+                                    <td>
+                                        <a asp-action="TrackTest" asp-route-testTypeId="@test.TestTypeId"
+                                           class="btn-table-action">
+                                            <i class="fas fa-chart-line"></i> Track
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-flask"></i>
+                    <h6>No test results found</h6>
+                    <p>Completed results appear here after your doctor releases them.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            if ($.fn.DataTable && $('#testSummaryTable').length > 0) {
+                $('#testSummaryTable').DataTable({
+                    "pageLength": 25,
+                    "order": [[0, "asc"]],
+                    "language": {
+                        "search": "",
+                        "searchPlaceholder": "Search tests..."
+                    }
+                });
+            }
+        });
+    </script>
+}

@@ -1,0 +1,124 @@
+@model NMHL.Models.ViewModels.DoctorClinicalEntryRowsViewModel
+@{
+    // Doctor-attributed entries share the same card and controls as legacy patient records.
+    // The controller already filters Model.Page.ClinicalEntries to the doctor's permitted data.
+    var category = Model.RecordType;
+    var myRecords = Model.Page.ClinicalEntries.Where(e => e.RecordType == category).ToList();
+}
+                @foreach (var entry in myRecords)
+                {
+                    <details class="history-item clinical-record">
+                        <summary>
+                            <span class="record-main">
+                                <span class="record-heading-line">
+                                    <span class="record-name">@entry.ItemName</span>
+                                    <button type="button" class="catalogue-info-trigger"
+                                            aria-label="More information about this @category.ToLowerInvariant()"
+                                            title="More information about this @category.ToLowerInvariant()"
+                                            data-bs-content="@(entry.CatalogueDescription ?? "No catalogue description available.")">
+                                        <i class="fas fa-info-circle" aria-hidden="true"></i>
+                                    </button>
+                                </span>
+                                <span class="record-subtitle d-block">
+                                    @entry.Category · @entry.DoctorName · @entry.EffectiveDate.ToString("dd MMM yyyy")
+                                </span>
+                            </span>
+                            <span class="record-side">
+                                @if (category == "Allergy" && !string.IsNullOrWhiteSpace(entry.Severity))
+                                { <span class="severity-badge">@entry.Severity</span> }
+                                @if (entry.IsCompleted)
+                                { <span class="status-badge status-inactive">Completed</span> }
+                                else if (!entry.IsActive)
+                                { <span class="status-badge status-inactive">@(category == "Medication" ? "Discontinued" : "Inactive")</span> }
+                                <i class="fas fa-chevron-down record-chevron" aria-hidden="true"></i>
+                            </span>
+                        </summary>
+                        <div class="record-expanded">
+                            <div class="row g-3">
+                                @if (category == "Condition")
+                                {
+                                    <div class="col-md-6"><div class="info-label">Diagnosis Date</div><div class="record-detail-value">@entry.EffectiveDate.ToString("dd MMM yyyy")</div></div>
+                                    <div class="col-md-6"><div class="info-label">Recorded By</div><div class="record-detail-value">@entry.DoctorName</div></div>
+                                }
+                                else if (category == "Allergy")
+                                {
+                                    <div class="col-md-6"><div class="info-label">First Reaction Date</div><div class="record-detail-value">@(entry.FirstReactionDate?.ToString("dd MMM yyyy") ?? "Not recorded")</div></div>
+                                    <div class="col-md-6"><div class="info-label">Diagnosed By</div><div class="record-detail-value">@entry.DoctorName</div></div>
+                                    <div class="col-12"><div class="info-label">Reaction Description</div><div class="record-detail-value">@(entry.ReactionDescription ?? "Not recorded")</div></div>
+                                }
+                                else
+                                {
+                                    <div class="col-md-6"><div class="info-label">Dosage &amp; Frequency</div><div class="record-detail-value">@entry.Dosage · @entry.Frequency</div></div>
+                                    <div class="col-md-6"><div class="info-label">Timing</div><div class="record-detail-value">@entry.Timing</div></div>
+                                    <div class="col-md-6"><div class="info-label">Start Date</div><div class="record-detail-value">@(entry.StartDate?.ToString("dd MMM yyyy") ?? "Not recorded")</div></div>
+                                    <div class="col-md-6"><div class="info-label">End Date</div><div class="record-detail-value">@(entry.EndDate?.ToString("dd MMM yyyy") ?? "Ongoing")</div></div>
+                                }
+                                @if (category != "Allergy")
+                                {
+                                    <div class="col-12"><div class="info-label">@(category == "Medication" ? "Doctor's Notes" : "Clinical Notes")</div><div class="record-detail-value">@(entry.Notes ?? "No additional notes recorded.")</div></div>
+                                }
+                            </div>
+                            <div class="record-actions" style="justify-content:space-between;gap:.5rem;flex-wrap:wrap">
+                                <button type="button" class="clinical-action-btn" data-own-history="@entry.Id" data-own-name="@entry.ItemName">
+                                    <i class="fas fa-history" aria-hidden="true"></i> View History
+                                </button>
+                                @if (entry.IsOwnEntry)
+                                {
+                                    <a asp-controller="Doctor" asp-action="EditDoctorClinicalEntry"
+                                       asp-route-entryId="@entry.Id" class="clinical-action-btn"
+                                       title="Edit the information you recorded">
+                                        <i class="fas fa-pen" aria-hidden="true"></i> Edit
+                                    </a>
+                                }
+                                @if (entry.IsOwnEntry || Model.Page.CanViewPreviousMedicalHistory)
+                                {
+                                    if (entry.IsActive && !entry.IsCompleted)
+                                    {
+                                        <button type="button" class="clinical-action-btn is-danger"
+                                                data-clinical-dialog-open="own-status-@entry.Id">
+                                            <i class="fas fa-ban" aria-hidden="true"></i>
+                                            @(category == "Medication" ? "Discontinue" : "Deactivate")
+                                        </button>
+                                    }
+                                    else if (category != "Medication")
+                                    {
+                                        <button type="button" class="clinical-action-btn is-primary"
+                                                data-clinical-dialog-open="own-status-@entry.Id">
+                                            <i class="fas fa-rotate" aria-hidden="true"></i> Reactivate
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="Doctor" asp-action="AddMedication"
+                                           asp-route-patientId="@Model.Page.Patient.PatientId"
+                                           asp-route-restartEntryId="@entry.Id"
+                                           class="clinical-action-btn is-primary">
+                                            <i class="fas fa-rotate" aria-hidden="true"></i> Restart Medication
+                                        </a>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </details>
+                    @if (entry.IsOwnEntry || Model.Page.CanViewPreviousMedicalHistory)
+                    {
+                        <dialog id="own-status-@entry.Id" class="clinical-dialog">
+                            <form asp-controller="Doctor" asp-action="ChangeOwnClinicalEntry" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="entryId" value="@entry.Id" />
+                                <input type="hidden" name="action" value="@(entry.IsActive ? "Deactivate" : "Reactivate")" />
+                                <div class="clinical-dialog-heading"><h5>@(entry.IsActive ? (category == "Medication" ? "Discontinue" : "Deactivate") : "Reactivate") @entry.ItemName</h5>
+                                    <button type="button" class="clinical-dialog-close" data-clinical-dialog-close aria-label="Close">×</button>
+                                </div>
+                                <div class="clinical-dialog-content">
+                                    <label class="clinical-reason-label" for="own-reason-@entry.Id">Clinical reason *</label>
+                                    <textarea class="form-control clinical-reason-input" id="own-reason-@entry.Id" name="reason" required maxlength="1000"></textarea>
+                                </div>
+                                <div class="clinical-dialog-footer">
+                                    <button type="button" class="clinical-action-btn" data-clinical-dialog-close>Cancel</button>
+                                    <button type="submit" class="clinical-action-btn is-primary">Confirm</button>
+                                </div>
+                            </form>
+                        </dialog>
+                    }
+                }

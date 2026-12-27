@@ -1,0 +1,643 @@
+﻿/* ============================================================
+   Consent subsystem stylesheet
+   Loaded by Views/Consent/*.cshtml via:
+     <link rel="stylesheet" href="~/css/consent-reference.css" />
+   Scoped under .consent-restored
+   ============================================================ */
+
+.consent-restored {
+    --hematology-red: #8B0000;
+    --hematology-red-light: #A31F34;
+    --hematology-red-glow: rgba(163, 31, 52, .12);
+    --card-white: #ffffff;
+    --border-light: #e2e8f0;
+    --background-gray: #F8FAFC;
+    --text-dark: #1f2937;
+    --text-muted: #4b5563;
+    --state-success: #059669;
+    --state-success-bg: #D1FAE5;
+    --state-warn: #D97706;
+    --state-warn-bg: #FEF3C7;
+    --state-danger: #DC2626;
+    --state-danger-bg: #FEE2E2;
+    --state-info: #3B82F6;
+    color: var(--text-dark);
+}
+
+    .consent-restored .consent-card {
+        background: #fff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 20px !important;
+        overflow: hidden !important;
+        margin-bottom: 24px !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,.04) !important;
+    }
+
+    .consent-restored .card-header-custom,
+    .consent-restored header.card-header-custom {
+        background: #fff !important;
+        background-image: none !important;
+        color: #1f2937 !important;
+        padding: 16px 24px !important;
+        border-bottom: 2px solid #A31F34 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        flex-wrap: wrap !important;
+        gap: 12px !important;
+    }
+
+        .consent-restored .card-header-custom h4 {
+            margin: 0 !important;
+            font-size: 1rem !important;
+            font-weight: 600 !important;
+            color: #1f2937 !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+        }
+
+            .consent-restored .card-header-custom h4 i {
+                color: #A31F34 !important;
+            }
+
+    .consent-restored .btn-add {
+        background: #fff !important;
+        border: 1px solid #e2e8f0 !important;
+        color: #A31F34 !important;
+        padding: 6px 14px !important;
+        min-height: 36px !important;
+        border-radius: 8px !important;
+        font-size: .78rem !important;
+        font-weight: 600 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        text-decoration: none !important;
+        cursor: pointer !important;
+        transition: all .2s !important;
+    }
+
+        .consent-restored .btn-add:hover {
+            background: #A31F34 !important;
+            color: #fff !important;
+            border-color: #A31F34 !important;
+        }
+
+    .consent-restored .card-body {
+        padding: 24px !important;
+    }
+
+    .consent-restored .alert-info-custom {
+        background: #F8E9EE !important;
+        border-left: 3px solid #A31F34 !important;
+        padding: 14px 16px !important;
+        border-radius: 10px !important;
+        margin-bottom: 20px !important;
+        font-size: .85rem !important;
+        color: #571026 !important;
+    }
+
+        .consent-restored .alert-info-custom i {
+            color: #A31F34 !important;
+        }
+
+    .consent-restored .alert-warning-custom {
+        background: #FEF3C7 !important;
+        border-left: 3px solid #D97706 !important;
+        padding: 12px 16px !important;
+        border-radius: 10px !important;
+        margin-bottom: 20px !important;
+        font-size: .85rem !important;
+        color: #92400E !important;
+    }
+
+    .consent-restored .table-custom {
+        width: 100% !important;
+        border-collapse: collapse !important;
+    }
+
+        .consent-restored .table-custom thead th {
+            background: #F8FAFC !important;
+            padding: 14px 16px !important;
+            font-size: .7rem !important;
+            font-weight: 600 !important;
+            text-transform: uppercase !important;
+            letter-spacing: .5px !important;
+            color: #4b5563 !important;
+            text-align: left !important;
+            border-bottom: 2px solid #A31F34 !important;
+            white-space: nowrap !important;
+        }
+
+        .consent-restored .table-custom tbody td {
+            padding: 16px !important;
+            font-size: .85rem !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            vertical-align: middle !important;
+            color: #1f2937 !important;
+        }
+
+        .consent-restored .table-custom tbody tr:hover {
+            background: #FAF7F8 !important;
+        }
+
+    .consent-restored .consent-divider td {
+        background: #F8FAFC !important;
+        color: #A31F34 !important;
+        font-weight: 700 !important;
+        font-size: .8rem !important;
+        padding: 10px 16px !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+    .consent-restored .consent-doctor {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        min-width: 180px !important;
+    }
+
+    .consent-restored .consent-avatar {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 36px !important;
+        height: 36px !important;
+        flex-shrink: 0 !important;
+        border-radius: 50% !important;
+        background: rgba(163,31,52,.12) !important;
+        color: #A31F34 !important;
+    }
+
+    .consent-restored .consent-doctor strong {
+        color: #1f2937 !important;
+        font-weight: 600 !important;
+    }
+
+    .consent-restored .consent-doctor small,
+    .consent-restored .consent-muted {
+        display: block !important;
+        margin-top: 4px !important;
+        color: #4b5563 !important;
+        font-size: .75rem !important;
+    }
+
+    .consent-restored .badge-request {
+        background: #F8E9EE !important;
+        color: #A31F34 !important;
+        padding: 4px 10px !important;
+        border-radius: 20px !important;
+        font-size: .7rem !important;
+        font-weight: 600 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        margin: 2px !important;
+        cursor: pointer !important;
+        border: 0 !important;
+        transition: all .2s !important;
+    }
+
+        .consent-restored .badge-request:hover {
+            background: #A31F34 !important;
+            color: #fff !important;
+        }
+
+    .consent-restored .badge-status-active,
+    .consent-restored .badge-status-partial,
+    .consent-restored .badge-status-revoked {
+        display: inline-block !important;
+        padding: 5px 12px !important;
+        border-radius: 20px !important;
+        font-size: .72rem !important;
+        font-weight: 700 !important;
+    }
+
+    .consent-restored .badge-status-active {
+        background: #D1FAE5 !important;
+        color: #059669 !important;
+    }
+
+    .consent-restored .badge-status-partial {
+        background: #FEF3C7 !important;
+        color: #D97706 !important;
+    }
+
+    .consent-restored .badge-status-revoked {
+        background: #FEE2E2 !important;
+        color: #DC2626 !important;
+    }
+
+    .consent-restored .permission-badge {
+        font-size: .65rem !important;
+        padding: 2px 8px !important;
+        border-radius: 10px !important;
+        margin-left: 6px !important;
+    }
+
+    .consent-restored .permission-full {
+        background: #D1FAE5 !important;
+        color: #059669 !important;
+    }
+
+    .consent-restored .permission-partial {
+        background: #FEF3C7 !important;
+        color: #D97706 !important;
+    }
+
+    .consent-restored .btn-manage,
+    .consent-restored .btn-revoke,
+    .consent-restored .btn-regrant {
+        background: none !important;
+        border: 1px solid #e2e8f0 !important;
+        padding: 5px 10px !important;
+        min-height: 34px !important;
+        border-radius: 6px !important;
+        font-size: .72rem !important;
+        font-weight: 600 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        text-decoration: none !important;
+        cursor: pointer !important;
+        transition: all .2s !important;
+    }
+
+    .consent-restored .btn-manage {
+        color: #3B82F6 !important;
+    }
+
+    .consent-restored .btn-revoke {
+        color: #DC2626 !important;
+    }
+
+    .consent-restored .btn-regrant {
+        color: #059669 !important;
+    }
+
+    .consent-restored .btn-manage:hover {
+        background: #3B82F6 !important;
+        color: #fff !important;
+        border-color: #3B82F6 !important;
+    }
+
+    .consent-restored .btn-revoke:hover {
+        background: #DC2626 !important;
+        color: #fff !important;
+        border-color: #DC2626 !important;
+    }
+
+    .consent-restored .btn-regrant:hover {
+        background: #059669 !important;
+        color: #fff !important;
+        border-color: #059669 !important;
+    }
+
+    .consent-restored .consent-actions {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 6px !important;
+    }
+
+    .consent-restored .consent-history {
+        color: #A31F34 !important;
+        font-size: .75rem !important;
+        text-decoration: underline !important;
+    }
+
+    .consent-restored .modal-header-custom,
+    .consent-restored .consent-modal-heading {
+        background: linear-gradient(135deg, #A31F34 0%, #8B0000 100%) !important;
+        background-image: linear-gradient(135deg, #A31F34 0%, #8B0000 100%) !important;
+        padding: 16px 20px !important;
+        color: #fff !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+        border: none !important;
+    }
+
+        .consent-restored .modal-header-custom h5,
+        .consent-restored .modal-header-custom h2,
+        .consent-restored .consent-modal-heading h1,
+        .consent-restored .consent-modal-heading h2 {
+            color: #fff !important;
+            font-size: 1rem !important;
+            font-weight: 600 !important;
+            margin: 0 !important;
+            flex: 1 !important;
+        }
+
+        .consent-restored .consent-modal-heading .btn-close,
+        .consent-restored .modal-header-custom .btn-close {
+            order: -1 !important;
+            filter: invert(1) brightness(2) !important;
+            opacity: .9 !important;
+            margin: 0 !important;
+            padding: 6px !important;
+        }
+
+        .consent-restored .modal-header-custom.revoke-heading,
+        .consent-restored .revoke-heading {
+            background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%) !important;
+            background-image: linear-gradient(135deg, #DC2626 0%, #991B1B 100%) !important;
+        }
+
+    .consent-restored .modal-footer-custom {
+        padding: 16px 20px !important;
+        border-top: 1px solid #e2e8f0 !important;
+        display: flex !important;
+        justify-content: flex-end !important;
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+    }
+
+    .consent-restored .modal-body {
+        padding: 20px !important;
+    }
+
+    .consent-restored .form-label-custom {
+        display: block !important;
+        font-size: .72rem !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        letter-spacing: .5px !important;
+        color: #4b5563 !important;
+        margin-bottom: 8px !important;
+    }
+
+    .consent-restored .form-control-custom,
+    .consent-restored select.form-control-custom {
+        background: #F8FAFC !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 10px !important;
+        padding: 10px 12px !important;
+        font-size: .88rem !important;
+        color: #1f2937 !important;
+        width: 100% !important;
+        min-height: 40px !important;
+    }
+
+        .consent-restored .form-control-custom:focus {
+            border-color: #A31F34 !important;
+            outline: none !important;
+            box-shadow: 0 0 0 2px rgba(163,31,52,.12) !important;
+        }
+
+    .consent-restored .selection-scroll,
+    .consent-restored .checkbox-group {
+        max-height: 400px !important;
+        overflow-y: auto !important;
+        border: 1px solid #e2e8f0 !important;
+        background: #F8FAFC !important;
+        padding: 16px !important;
+        border-radius: 12px !important;
+    }
+
+    .consent-restored .consent-request-group {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 10px !important;
+        padding: 14px !important;
+        margin: 0 0 16px !important;
+        background: #fff !important;
+    }
+
+        .consent-restored .consent-request-group legend,
+        .consent-restored .consent-request-group h3 {
+            font-size: .9rem !important;
+            font-weight: 700 !important;
+            color: #1f2937 !important;
+            padding: 0 6px !important;
+        }
+
+    .consent-restored .consent-select-all {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        padding: 8px 10px !important;
+        margin-bottom: 10px !important;
+        background: #F8E9EE !important;
+        border-radius: 6px !important;
+        font-size: .85rem !important;
+        font-weight: 600 !important;
+        cursor: pointer !important;
+    }
+
+    .consent-restored .test-type-item {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        margin-left: 8px !important;
+        padding: 8px 10px !important;
+        border-bottom: 1px solid #f3f4f6 !important;
+        font-size: .82rem !important;
+        color: #1f2937 !important;
+        cursor: pointer !important;
+    }
+
+        .consent-restored .test-type-item:last-child {
+            border-bottom: none !important;
+        }
+
+    .consent-restored input[type="checkbox"] {
+        accent-color: #A31F34 !important;
+        width: 16px !important;
+        height: 16px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .consent-restored .btn-primary-custom {
+        background: #A31F34 !important;
+        color: #fff !important;
+        padding: 9px 20px !important;
+        border: none !important;
+        border-radius: 8px !important;
+        font-size: .85rem !important;
+        font-weight: 600 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        cursor: pointer !important;
+        transition: all .2s !important;
+        min-height: 40px !important;
+    }
+
+        .consent-restored .btn-primary-custom:hover:not(:disabled) {
+            background: #8B0000 !important;
+        }
+
+        .consent-restored .btn-primary-custom:disabled {
+            opacity: .5 !important;
+            cursor: not-allowed !important;
+        }
+
+    .consent-restored .btn-secondary-custom {
+        background: #F8FAFC !important;
+        color: #1f2937 !important;
+        padding: 9px 20px !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 8px !important;
+        font-size: .85rem !important;
+        font-weight: 500 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        text-decoration: none !important;
+        cursor: pointer !important;
+        transition: all .2s !important;
+        min-height: 40px !important;
+    }
+
+        .consent-restored .btn-secondary-custom:hover {
+            background: #e2e8f0 !important;
+            color: #1f2937 !important;
+        }
+
+    .consent-restored .empty-row td {
+        text-align: center !important;
+        padding: 40px 24px !important;
+        color: #4b5563 !important;
+    }
+
+        .consent-restored .empty-row td > i {
+            display: block !important;
+            font-size: 2.5rem !important;
+            margin-bottom: 10px !important;
+            opacity: 1 !important;
+            color: #b52b49 !important;
+        }
+
+    .consent-restored .patient-rights-note {
+        background: #F8FAFC !important;
+        padding: 14px 16px !important;
+        border-radius: 10px !important;
+        margin: 20px 0 12px !important;
+        font-size: .78rem !important;
+        color: #4b5563 !important;
+        text-align: center !important;
+    }
+
+    .consent-restored .revoke-modal-icon,
+    .consent-restored .consent-revoke-icon {
+        text-align: center !important;
+        font-size: 3rem !important;
+        color: #DC2626 !important;
+        margin: 12px 0 !important;
+    }
+
+    .consent-restored .revoke-body {
+        text-align: center !important;
+        padding: 24px !important;
+    }
+
+    .consent-restored .test-list-preview {
+        background: #F8FAFC !important;
+        border-radius: 8px !important;
+        padding: 12px !important;
+        margin-top: 12px !important;
+        max-height: 200px !important;
+        overflow-y: auto !important;
+        text-align: left !important;
+    }
+
+    .consent-restored .test-preview-item {
+        font-size: .75rem !important;
+        padding: 6px 0 !important;
+        color: #1f2937 !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+        .consent-restored .test-preview-item:last-child {
+            border-bottom: none !important;
+        }
+
+        .consent-restored .test-preview-item i {
+            color: #A31F34 !important;
+            margin-right: 8px !important;
+        }
+
+    .consent-restored .history-log {
+        font-size: .72rem !important;
+        color: #4b5563 !important;
+        margin-top: 12px !important;
+        padding: 10px 12px !important;
+        background: #F8FAFC !important;
+        border-radius: 8px !important;
+    }
+
+    .consent-restored .doctor-name-highlight {
+        color: #A31F34 !important;
+        font-weight: 700 !important;
+        font-size: 1.25rem !important;
+    }
+
+    .consent-restored :is(a,button,input,select,textarea):focus-visible {
+        outline: 2px solid #A31F34 !important;
+        outline-offset: 3px !important;
+    }
+
+@media (max-width: 600px) {
+    .consent-restored .card-header-custom,
+    .consent-restored .card-body,
+    .consent-restored .modal-header-custom,
+    .consent-restored .modal-body,
+    .consent-restored .modal-footer-custom {
+        padding: 16px !important;
+    }
+
+    .consent-restored .consent-actions {
+        min-width: 150px !important;
+    }
+}
+
+/* Match shared-theme specificity so compact consent actions win the cascade. */
+body.patient-theme .app-content .consent-restored .btn-add,
+body.patient-theme .consent-restored .modal-footer-custom .btn-primary-custom {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 34px !important;
+    padding: 6px 12px !important;
+    gap: 6px !important;
+    font-size: .8125rem !important;
+    line-height: 1.4 !important;
+    background: #b52b49 !important;
+    border: 1px solid #b52b49 !important;
+    color: #fff !important;
+}
+
+body.patient-theme .consent-restored :is(.btn-add,.btn-primary-custom,.btn-secondary-custom,.btn-manage,.btn-revoke,.btn-regrant) i {
+    display: inline-block !important;
+    font-size: 1em !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+    color: inherit !important;
+    opacity: 1 !important;
+}
+
+body.patient-theme .app-content .consent-restored .btn-add:hover {
+    background: #94223b !important;
+    border-color: #94223b !important;
+}
+
+body.patient-theme .consent-restored .btn-manage {
+    color: #1d4ed8 !important;
+}
+
+body.patient-theme .consent-restored .btn-regrant {
+    color: #166534 !important;
+}
+
+body.patient-theme .consent-restored .btn-revoke {
+    color: #991b1b !important;
+}
+
+body.patient-theme .consent-restored :is(.btn-manage,.btn-regrant,.btn-revoke):hover {
+    color: #fff !important;
+}

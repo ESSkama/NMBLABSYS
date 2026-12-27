@@ -1,0 +1,118 @@
+﻿@model NMHL.Models.ViewModels.PatientRequestProgressViewModel
+@using NMHL.Models
+@using NMHL.Models.ViewModels
+@{
+    ViewData["Title"] = "Test progress";
+    var nowUtc = DateTime.UtcNow;
+    var available = Model.Tests.Count(t => t.CanView);
+    var completed = Model.Tests.Count(t => t.Status == TestRequestDetailStatus.Completed);
+}
+<link rel="stylesheet" href="~/css/patient-results.css" asp-append-version="true" />
+<div class="hlab-results">
+    <header class="hr-heading">
+        <div><h1><span class="hr-title-icon"><i class="fas fa-tasks" aria-hidden="true"></i></span>Test progress</h1><p class="hr-muted">Request @Model.RequestNumber</p></div>
+        <a asp-controller="Patient" asp-action="TestResults" class="hr-button"><i class="fas fa-arrow-left" aria-hidden="true"></i>Back to test requests</a>
+    </header>
+    <dl class="hr-summary">
+        <div><dt>Request status</dt><dd><span class="hr-badge hr-state-@Model.Status">@PatientRequestProgressViewModel.RequestLabel(Model.Status)</span></dd></div>
+        <div><dt>Tests completed</dt><dd>@completed / @Model.Tests.Count</dd></div>
+        <div><dt>Results available</dt><dd>@available / @Model.Tests.Count</dd></div>
+    </dl>
+    @if (Model.Status == TestRequestStatus.Cancelled)
+    {
+        <div class="hr-note" role="status">
+            <strong>Request cancelled</strong><p>@(string.IsNullOrWhiteSpace(Model.CancelReason) ? "No reason recorded." : Model.CancelReason)</p>
+            @if (Model.DateCancelled.HasValue)
+            {
+                <p>Cancelled on @Model.DateCancelled.Value.ToString("dd MMM yyyy HH:mm")</p>
+            }
+        </div>
+    }
+    <section class="hr-panel" aria-labelledby="test-progress-title">
+        <div class="hr-panel-head"><h2 id="test-progress-title"><i class="fas fa-vials" aria-hidden="true"></i> Progress by test type</h2><span class="hr-badge">@Model.Tests.Count tests</span></div>
+        <div class="hr-panel-body"><p class="hr-muted">Results, interpretations, graphs and PDFs become available only after your doctor releases each completed test.</p></div>
+        <div class="table-responsive">
+            <table class="hr-table">
+                <thead><tr><th scope="col">Test type</th><th scope="col">Test progress</th><th scope="col">Result access</th></tr></thead>
+                <tbody>
+                    @foreach (var test in Model.Tests)
+                    {
+                        var progressStyle = test.CanView ? "ReleasedbyDoctor" : test.Status.ToString();
+                        <tr>
+                            <td><strong>@test.TestName</strong></td>
+                            <td><span class="hr-badge hr-state-@progressStyle">@test.ProgressLabel</span></td>
+                            <td>
+                                @if (test.CanView)
+                                {
+                                    <a asp-controller="Patient" asp-action="Interpretation" asp-route-id="@test.DetailId" class="hr-button"><i class="fas fa-book-medical" aria-hidden="true"></i>View interpretation</a>
+                                }
+                                else
+                                {
+
+                                    <span class="hr-muted">@(Model.Status == TestRequestStatus.Cancelled ? "Request cancelled" : test.Status != TestRequestDetailStatus.Completed ? "Test not completed" : "Awaiting doctor release")</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (!Model.Tests.Any())
+        {
+            <div class="hr-empty"><i class="fas fa-vial" aria-hidden="true"></i>No test types are recorded for this request.</div>
+        }
+    </section>
+    @if (Model.Appointments.Any())
+    {
+        <section class="hr-panel" id="appointments" aria-labelledby="appointments-title">
+            <div class="hr-panel-head"><h2 id="appointments-title"><i class="fas fa-calendar-alt" aria-hidden="true"></i> Follow-up appointments</h2></div>
+            <div class="hr-panel-body">
+                <p class="hr-muted">Your doctor has requested a follow-up. An appointment does not release your test results.</p>
+                @foreach (var appointment in Model.Appointments)
+                {
+                    var hasFutureOptions = appointment.Options.Any(o => o.StartUtc > nowUtc);
+                    <article class="hr-appointment">
+                        <div class="hr-heading"><h3>Dr @appointment.Doctor.FirstName @appointment.Doctor.LastName</h3><span class="hr-badge hr-state-@appointment.Status">@appointment.Status</span></div>
+                        @if (!string.IsNullOrWhiteSpace(appointment.PatientMessage))
+                        {
+                            <div class="hr-note"><strong>Message from your doctor</strong><p>@appointment.PatientMessage</p></div>
+                        }
+                        @if (appointment.Status == ConsultationStatus.Confirmed && appointment.ConfirmedStartUtc.HasValue)
+                        {
+                            <p><strong>Confirmed:</strong> @ConsultationTime.Display(appointment.ConfirmedStartUtc.Value)</p>
+                        }
+                        @if (appointment.Status == ConsultationStatus.Pending && appointment.Doctor.IsActive && Model.Status != TestRequestStatus.Cancelled)
+                        {
+                            @if (!hasFutureOptions)
+                            {
+                                <p role="status" class="hr-note">All offered dates have passed. Contact your doctor for new dates, or decline this offer below.</p>
+                            }
+                            <form asp-controller="Appointments" asp-action="Confirm" method="post">
+                                <input type="hidden" name="id" value="@appointment.ConsultationRequestId" />
+                                <fieldset>
+                                    <legend>Choose a date offered by your doctor</legend>
+                                    @foreach (var option in appointment.Options.OrderBy(o => o.StartUtc))
+                                    {
+                                        <label class="hr-option"><input type="radio" name="optionId" value="@option.ConsultationOptionId" required disabled="@(option.StartUtc <= nowUtc)" /><span>@ConsultationTime.Display(option.StartUtc) @(option.StartUtc <= nowUtc ? "(past)" : "")</span></label>
+                                    }
+                                </fieldset>
+                                <button type="submit" class="hr-button pt-button-success" disabled="@(!hasFutureOptions)">Confirm chosen date</button>
+                            </form>
+                            <form asp-controller="Appointments" asp-action="Decline" method="post" class="mt-2"><input type="hidden" name="id" value="@appointment.ConsultationRequestId" /><button type="submit" class="hr-button pt-button-warning">None of these dates suit me</button></form>
+                        }
+                        else if (appointment.Status == ConsultationStatus.Pending)
+                        {
+
+                            <p class="hr-muted">This offer cannot be confirmed because the request was cancelled or the doctor is inactive.</p>
+                        }
+                    </article>
+                }
+                <a asp-controller="Appointments" asp-action="Index" class="hr-button">Manage appointments</a>
+            </div>
+        </section>
+    }
+    @if (available > 0)
+    {
+        <a asp-controller="Patient" asp-action="ViewTestResult" asp-route-id="@Model.RequestId" class="hr-button hr-button-primary"><i class="fas fa-file-medical-alt" aria-hidden="true"></i>View released results</a>
+    }
+</div>

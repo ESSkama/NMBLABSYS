@@ -1,0 +1,35 @@
+﻿@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string? backAction = null;
+    string? label = null;
+
+    // Only the separate catalogue LIST views have this Back button.
+    // Create/edit forms, confirmation pages and Manage pages render nothing.
+    if (controller == "Admin")
+    {
+        switch (action)
+        {
+            case "Conditions":
+                backAction = "ManageConditions";
+                label = "Back to Manage Conditions";
+                break;
+            case "Allergies":
+                backAction = "ManageAllergies";
+                label = "Back to Manage Allergies";
+                break;
+            case "Medications":
+                backAction = "ManageMedications";
+                label = "Back to Manage Medications";
+                break;
+        }
+    }
+}
+@if (backAction != null)
+{
+    <nav class="mb-3" aria-label="Back navigation">
+        <a asp-controller="Admin" asp-action="@backAction" class="btn btn-outline-secondary btn-sm admin-action admin-action--neutral">
+            <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>@label
+        </a>
+    </nav>
+}

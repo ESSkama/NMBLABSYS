@@ -1,0 +1,1243 @@
+﻿@using Microsoft.EntityFrameworkCore
+@inject NMHL.Data.ApplicationDbContext PatientShellDb
+@{
+    var adminGivenName = User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value?.Trim() ?? "";
+    var adminSurname = User.FindFirst(System.Security.Claims.ClaimTypes.Surname)?.Value?.Trim() ?? "";
+    var hasAdminName = User.IsInRole("Admin") && adminGivenName.Length > 0 && adminSurname.Length > 0;
+    var adminFullName = hasAdminName ? adminGivenName + " " + adminSurname : User.Identity?.Name;
+    var adminInitials = hasAdminName ? (adminGivenName.Substring(0, 1) + adminSurname.Substring(0, 1)).ToUpperInvariant() : "AD";
+
+    // 👇 ADDED MANAGER VARIABLES 👇
+    var managerGivenName = User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value?.Trim() ?? "";
+    var managerSurname = User.FindFirst(System.Security.Claims.ClaimTypes.Surname)?.Value?.Trim() ?? "";
+    var hasManagerName = User.IsInRole("Manager") && managerGivenName.Length > 0 && managerSurname.Length > 0;
+    var managerFullName = hasManagerName ? managerGivenName + " " + managerSurname : User.Identity?.Name;
+    var managerInitials = hasManagerName ? (managerGivenName.Substring(0, 1) + managerSurname.Substring(0, 1)).ToUpperInvariant() : "MA";
+    // 👆 END ADDITION 👆
+
+    var patientInitials = "P";
+    var patientHasAppointments = false;
+
+    if (User.IsInRole("Patient"))
+    {
+        var patientUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        var patientShell = await PatientShellDb.Patients.AsNoTracking()
+            .Where(p => p.IdentityUserId == patientUserId)
+            .Select(p => new
+            {
+                p.FirstName,
+                p.LastName,
+                HasAppointments = PatientShellDb.ConsultationRequests.Any(a =>
+                    a.TestRequest.PatientId == p.PatientId && a.DoctorId == a.TestRequest.DoctorId)
+            }).FirstOrDefaultAsync();
+
+        if (patientShell != null)
+        {
+            var first = patientShell.FirstName?.Trim() ?? "";
+            var last = patientShell.LastName?.Trim() ?? "";
+
+            patientInitials = ((first.Length > 0 ? System.Globalization.StringInfo.GetNextTextElement(first) : "")
+                + (last.Length > 0 ? System.Globalization.StringInfo.GetNextTextElement(last) : "")).ToUpperInvariant();
+
+            if (patientInitials.Length == 0) patientInitials = "P";
+
+            patientHasAppointments = patientShell.HasAppointments;
+        }
+    }
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - HemaLab</title>
+
+    <meta name="theme-color" content="#b52b49" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+          crossorigin="anonymous"
+          referrerpolicy="no-referrer" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet" />
+
+    <style>
+        :root {
+            /* Brand */
+            --brand: #b52b49;
+            --brand-dark: #94223b;
+            --brand-soft: rgba(181, 43, 73, 0.08);
+            --brand-border: rgba(181, 43, 73, 0.18);
+
+            /* Neutrals */
+            --surface: #ffffff;
+            --surface-alt: #f7f8fa;
+            --surface-sunken: #eef1f5;
+            --border: #e2e6ec;
+            --border-strong: #d0d6de;
+            --text: #1c2531;
+            --text-soft: #4a5568;
+            --text-muted: #7a8699;
+
+            /* Semantic */
+            --success: #1f7a44;
+            --success-bg: #edf7f0;
+            --warning: #b06a00;
+            --warning-bg: #fdf6e6;
+            --danger: #b4233f;
+            --danger-bg: #fdf0f2;
+
+            /* Sidebar */
+            --sidebar-bg: #1c2531;
+            --sidebar-hover: #26303f;
+            --sidebar-active: #2f3a4d;
+            --sidebar-text: #b9c2cf;
+            --sidebar-text-hover: #ffffff;
+            --sidebar-section: #6b7688;
+            --sidebar-border: #26303f;
+
+            /* Layout */
+            --sidebar-w: 240px;
+            --topbar-h: 60px;
+            --radius: 8px;
+            --radius-sm: 6px;
+            --shadow-sm: 0 1px 2px rgba(28, 37, 49, 0.04);
+            --shadow: 0 2px 8px rgba(28, 37, 49, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            min-height: 100%;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text);
+            background: var(--surface-alt);
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        :focus-visible {
+            outline: 3px solid rgba(181, 43, 73, 0.4);
+            outline-offset: 2px;
+        }
+
+        /* ============================================
+           AUTHENTICATED SHELL
+        ============================================ */
+
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .app-sidebar {
+            width: var(--sidebar-w);
+            background: var(--sidebar-bg);
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #3a4557 transparent;
+        }
+
+        .app-sidebar::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .app-sidebar::-webkit-scrollbar-thumb {
+            background: #3a4557;
+            border-radius: 3px;
+        }
+
+        .app-sidebar-brand {
+            padding: 20px 20px 18px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            border-bottom: 1px solid var(--sidebar-border);
+        }
+
+        .app-brand-mark {
+            width: 36px;
+            height: 36px;
+            background: var(--brand);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .app-brand-text h5 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.2px;
+            line-height: 1.2;
+        }
+
+        .app-brand-text h5 span {
+            color: #d99aab;
+        }
+
+        .app-brand-text small {
+            display: block;
+            margin-top: 2px;
+            color: var(--sidebar-text);
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        .app-nav-section {
+            padding: 20px 20px 6px;
+            font-size: 10.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--sidebar-section);
+        }
+
+        .app-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 8px 20px;
+            color: var(--sidebar-text);
+            font-size: 13px;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+            transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+        }
+
+        .app-nav-link i {
+            width: 16px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--sidebar-section);
+            transition: color 0.12s ease;
+        }
+
+        .app-nav-link:hover {
+            background: var(--sidebar-hover);
+            color: var(--sidebar-text-hover);
+        }
+
+        .app-nav-link:hover i {
+            color: var(--sidebar-text-hover);
+        }
+
+        .app-nav-link.active {
+            background: var(--sidebar-active);
+            color: #ffffff;
+            border-left-color: var(--brand);
+        }
+
+        .app-nav-link.active i {
+            color: #d99aab;
+        }
+
+        .app-logout-form {
+            margin: 0;
+        }
+
+        .app-logout-btn {
+            width: 100%;
+            padding: 8px 20px;
+            background: none;
+            border: 0;
+            border-left: 3px solid transparent;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            color: var(--sidebar-text);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.12s ease, color 0.12s ease;
+        }
+
+        .app-logout-btn:hover {
+            background: var(--sidebar-hover);
+            color: var(--sidebar-text-hover);
+        }
+
+        .app-logout-btn i {
+            width: 16px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--sidebar-section);
+        }
+
+        .app-logout-btn:hover i {
+            color: var(--sidebar-text-hover);
+        }
+
+        /* Main */
+        .app-main {
+            flex: 1;
+            margin-left: var(--sidebar-w);
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .app-topbar {
+            height: var(--topbar-h);
+            padding: 0 28px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+        }
+
+        .app-page-title {
+            display: inline-block;
+            padding: 6px 16px;
+            background: #fbe9ec;
+            color: #b52b49;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ============================================
+           Global page heading — pink pill
+           Same size as the topbar pill
+        ============================================ */
+        .app-content h2.mb-0,
+        .app-content h3.mb-0,
+        .app-content h4.mb-0,
+        .app-content h5.mb-0 {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: #fbe9ec;
+            color: #b52b49 !important;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            margin-bottom: 18px !important;
+        }
+
+        .app-content h2.mb-0 i,
+        .app-content h3.mb-0 i,
+        .app-content h4.mb-0 i,
+        .app-content h5.mb-0 i {
+            color: #b52b49 !important;
+            margin: 0 !important;
+            font-size: 13px;
+        }
+
+        .app-topbar-user {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .app-user-info {
+            text-align: right;
+            line-height: 1.3;
+        }
+
+        .app-user-name {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .app-user-role {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .app-user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #b52b49 !important;
+            border: 1px solid #b52b49 !important;
+            color: #ffffff !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 12px;
+            flex-shrink: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            opacity: 1 !important;
+        }
+
+        .app-logout-topbar {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-soft);
+            border-radius: var(--radius);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: border-color 0.12s ease, color 0.12s ease;
+        }
+
+        .app-logout-topbar:hover {
+            border-color: var(--border-strong);
+            color: var(--text);
+        }
+
+        .app-logout-topbar i {
+            font-size: 11px;
+        }
+
+        .app-content {
+            flex: 1;
+            padding: 26px 28px;
+        }
+
+        .app-footer {
+            padding: 14px 28px;
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-muted);
+            font-size: 11.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .app-footer a {
+            color: var(--text-soft);
+        }
+
+        .app-footer a:hover {
+            color: var(--brand);
+        }
+
+        .app-footer .footer-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* ============================================
+           PUBLIC SHELL
+        ============================================ */
+
+        .public-header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 900;
+        }
+
+        .public-header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 28px;
+            height: 62px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .public-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.3px;
+        }
+
+        .public-brand .brand-mark {
+            width: 32px;
+            height: 32px;
+            background: var(--brand);
+            border-radius: var(--radius);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 14px;
+        }
+
+        .public-brand span {
+            color: var(--brand);
+        }
+
+        .public-nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: var(--radius);
+            color: var(--text-soft);
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.12s ease, color 0.12s ease;
+        }
+
+        .public-nav-link:hover {
+            background: var(--surface-alt);
+            color: var(--text);
+        }
+
+        .public-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 28px;
+        }
+
+        .public-footer {
+            margin-top: 48px;
+            padding: 20px 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 11.5px;
+        }
+
+        .public-footer .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .public-footer a {
+            color: var(--text-soft);
+        }
+
+        .public-footer a:hover {
+            color: var(--brand);
+        }
+
+        .public-footer .footer-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* ============================================
+           TOASTS
+        ============================================ */
+
+        .app-toast-container {
+            position: fixed;
+            top: calc(var(--topbar-h) + 14px);
+            right: 20px;
+            z-index: 9999;
+            min-width: 280px;
+            max-width: 400px;
+        }
+
+        .app-toast {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: 0 8px 24px rgba(28, 37, 49, 0.08);
+            overflow: hidden;
+            animation: slideInRight 0.3s ease;
+        }
+
+        .app-toast .toast-header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .app-toast .toast-body {
+            padding: 12px 14px;
+            font-size: 13px;
+            color: var(--text);
+        }
+
+        .app-toast.toast-success {
+            border-left: 3px solid var(--brand);
+        }
+
+        .app-toast.toast-success .toast-header i {
+            color: #ffffff;
+        }
+
+        .app-toast.toast-danger {
+            border-left: 3px solid var(--danger);
+        }
+
+        .app-toast.toast-danger .toast-header i {
+            color: var(--danger);
+        }
+
+        @@keyframes slideInRight {
+            from {
+                transform: translateX(110%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* ============================================
+           RESPONSIVE
+        ============================================ */
+
+        @@media (max-width: 991px) {
+            :root {
+                --sidebar-w: 208px;
+            }
+
+            .app-user-info {
+                display: none;
+            }
+        }
+
+        @@media (max-width: 767px) {
+            .app-content {
+                padding: 18px 16px;
+            }
+
+            .app-topbar {
+                padding: 0 16px;
+            }
+
+            .app-footer {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+
+            .public-header-inner {
+                padding: 0 20px;
+            }
+        }
+
+        @@media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+    </style>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <link rel="stylesheet" href="~/css/admin-theme.css" asp-append-version="true" />
+    }
+    @if (User.IsInRole("Patient"))
+    {
+        <link rel="stylesheet" href="~/css/patient-theme.css" asp-append-version="true" />
+    }
+    @if (User.IsInRole("Admin") || User.IsInRole("Patient"))
+    {
+        <link rel="stylesheet" href="~/css/subsystem-ui.css" asp-append-version="true" />
+    }
+    @if (User.IsInRole("Patient"))
+    {
+        <link rel="stylesheet" href="~/css/patient-shared-shell.css" asp-append-version="true" />
+    }
+
+    <link rel="stylesheet" href="~/css/brand-glow.css" asp-append-version="true" />
+
+    @if (User.IsInRole("Admin"))
+    {
+        <link rel="stylesheet" href="~/css/admin-consistency.css" asp-append-version="true" />
+    }
+
+    @* Popup colour changes apply only to technician accounts. *@
+    @if (User.IsInRole("Technician"))
+    {
+        <style>
+            /* Green success popups */
+            #successToast {
+                background: #eaf4ed !important;
+                border: 1px solid #b8d8c2 !important;
+                border-left: 4px solid #28734b !important;
+            }
+
+            #successToast .toast-header {
+                background: #28734b !important;
+                color: #fff !important;
+                border-bottom: none !important;
+            }
+
+            #successToast .toast-header i {
+                color: #fff !important;
+            }
+
+            #successToast .toast-body {
+                background: #eaf4ed !important;
+                color: #205d3d !important;
+            }
+
+            /* Red error popups */
+            #errorToast {
+                background: #faecec !important;
+                border: 1px solid #e6bcbc !important;
+                border-left: 4px solid #b02a37 !important;
+            }
+
+            #errorToast .toast-header {
+                background: #b02a37 !important;
+                color: #fff !important;
+                border-bottom: none !important;
+            }
+
+            #errorToast .toast-header i {
+                color: #fff !important;
+            }
+
+            #errorToast .toast-header .btn-close {
+                filter: brightness(0) invert(1);
+            }
+
+            #errorToast .toast-body {
+                background: #faecec !important;
+                color: #922e2e !important;
+            }
+        </style>
+    }
+
+@* Doctor accounts: green success popups *@
+@if (User.IsInRole("Doctor"))
+{
+    <style>
+        #successToast {
+            background: #eaf4ed !important;
+            border: 1px solid #b8d8c2 !important;
+            border-left: 4px solid #28734b !important;
+        }
+
+        #successToast .toast-header {
+            background: #28734b !important;
+            color: #fff !important;
+            border-bottom: none !important;
+        }
+
+        #successToast .toast-header i {
+            color: #fff !important;
+        }
+
+        #successToast .toast-body {
+            background: #eaf4ed !important;
+            color: #205d3d !important;
+        }
+    </style>
+}
+</head>
+<body class="@(User.IsInRole("Admin") ? "admin-theme" : "") @(User.IsInRole("Patient") ? "patient-theme" : "")">
+
+    @if (User.Identity.IsAuthenticated)
+    {
+        <!-- ============================================
+             AUTHENTICATED SHELL
+        ============================================ -->
+        <div class="app-shell">
+
+            <aside class="app-sidebar">
+
+                <div class="app-sidebar-brand">
+                    <div class="app-brand-mark">
+                        <i class="fas fa-droplet"></i>
+                    </div>
+                    <div class="app-brand-text">
+                        <h5>Hema<span>Lab</span></h5>
+                        <small>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <text>Admin Portal</text>
+                            }
+                            else if (User.IsInRole("Manager"))
+                            {
+                                <text>Manager Portal</text>
+                            }
+                            else if (User.IsInRole("Doctor"))
+                            {
+                                <text>Doctor Portal</text>
+                            }
+                            else if (User.IsInRole("Technician"))
+                            {
+                                <text>Technician Portal</text>
+                            }
+                            else if (User.IsInRole("Patient"))
+                            {
+                                <text>Patient Portal</text>
+                            }
+                        </small>
+                    </div>
+                </div>
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <div class="app-nav-section">Overview</div>
+                    <a asp-controller="Admin" asp-action="Dashboard" class="app-nav-link">
+                        <i class="fas fa-chart-pie"></i> Dashboard
+                    </a>
+
+                    <div class="app-nav-section">Health Data</div>
+                    <a asp-controller="Admin" asp-action="ManageConditions" class="app-nav-link">
+                        <i class="fas fa-notes-medical"></i> Medical Conditions
+                    </a>
+                    <a asp-controller="Admin" asp-action="ManageAllergies" class="app-nav-link">
+                        <i class="fas fa-allergies"></i> Allergies
+                    </a>
+                    <a asp-controller="Admin" asp-action="ManageMedications" class="app-nav-link">
+                        <i class="fas fa-pills"></i> Medications
+                    </a>
+
+                    <a asp-controller="Reports" asp-action="Admin" class="app-nav-link">
+                        <i class="fas fa-file-pdf"></i> Catalogue Reports
+                    </a>
+
+                    <div class="app-nav-section">Location</div>
+                    <a asp-controller="Province" asp-action="Index" class="app-nav-link">
+                        <i class="fas fa-map" aria-hidden="true"></i> Manage Provinces
+                    </a>
+                    <a asp-controller="Location" asp-action="Cities" class="app-nav-link">
+                        <i class="fas fa-city"></i> Manage Cities
+                    </a>
+                    <a asp-controller="Location" asp-action="Index" class="app-nav-link">
+                        <i class="fas fa-map-pin"></i> Manage Suburbs
+                    </a>
+
+                    <div class="app-nav-section">Account</div>
+                    <a asp-controller="Admin" asp-action="Profile" class="app-nav-link">
+                        <i class="fas fa-user-shield"></i> Profile
+                    </a>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="app-logout-form">
+                        <button type="submit" class="app-logout-btn">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </form>
+                }
+
+                @if (User.IsInRole("Manager"))
+                {
+                    <div class="app-nav-section">Overview</div>
+                    <a asp-controller="Manager" asp-action="Dashboard" class="app-nav-link">
+                        <i class="fas fa-chart-pie"></i> Dashboard
+                    </a>
+
+                    <div class="app-nav-section">Test Catalogue</div>
+                    <a asp-controller="Manager" asp-action="TestCategories" class="app-nav-link">
+                        <i class="fas fa-tags"></i> Test Categories
+                    </a>
+                    <a asp-controller="Manager" asp-action="SampleTypes" class="app-nav-link">
+                        <i class="fas fa-vial"></i> Sample Types
+                    </a>
+                    <a asp-controller="Manager" asp-action="TestTypes" class="app-nav-link">
+                        <i class="fas fa-flask"></i> Test Types
+                    </a>
+
+                    <div class="app-nav-section">Inventory</div>
+                    <a asp-controller="Manager" asp-action="Consumables" class="app-nav-link">
+                        <i class="fas fa-boxes"></i> Consumables
+                    </a>
+                    <a asp-controller="Manager" asp-action="Suppliers" class="app-nav-link">
+                        <i class="fas fa-truck"></i> Suppliers
+                    </a>
+                    <a asp-controller="Manager" asp-action="Orders" class="app-nav-link">
+                        <i class="fas fa-shopping-cart"></i> Orders
+                    </a>
+
+                    <div class="app-nav-section">User Management</div>
+                    <a asp-controller="Manager" asp-action="ManageDoctors" class="app-nav-link">
+                        <i class="fas fa-user-md"></i> Manage Doctors
+                    </a>
+                    <a asp-controller="Manager" asp-action="ManageTechnicians" class="app-nav-link">
+                        <i class="fas fa-microscope"></i> Manage Technicians
+                    </a>
+                    <a asp-controller="Manager" asp-action="Reports" class="app-nav-link">
+                        <i class="fas fa-file-alt"></i> Reports
+                    </a>
+
+                    <div class="app-nav-section">Account</div>
+                    <a asp-controller="Manager" asp-action="Profile" class="app-nav-link">
+                        <i class="fas fa-user-circle"></i> Profile
+                    </a>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="app-logout-form">
+                        <button type="submit" class="app-logout-btn">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </form>
+                }
+
+                @if (User.IsInRole("Doctor"))
+                {
+                    <div class="app-nav-section">Overview</div>
+                    <a asp-controller="Doctor" asp-action="Dashboard" class="app-nav-link">
+                        <i class="fas fa-chart-pie"></i> Dashboard
+                    </a>
+
+                    <div class="app-nav-section">Patients</div>
+                    <a asp-controller="Doctor" asp-action="Patients" class="app-nav-link">
+                        <i class="fas fa-address-book"></i> Patients
+                    </a>
+                    <a asp-controller="Doctor" asp-action="TestRequests" class="app-nav-link">
+                        <i class="fas fa-user-plus"></i> Test Requests
+                    </a>
+
+                    <div class="app-nav-section">Actions</div>
+                   @*  <a asp-controller="Doctor" asp-action="CreateTestRequest" class="app-nav-link">
+                        <i class="fas fa-flask"></i> Create Test Request
+                    </a> *@
+                    <a asp-controller="Doctor" asp-action="Results" class="app-nav-link">
+                        <i class="fas fa-microscope"></i> Results
+                    </a>
+                    <a asp-controller="Doctor" asp-action="Alerts" class="app-nav-link">
+                        <i class="fas fa-exclamation-triangle"></i> Alerts
+                    </a>
+                    <a asp-controller="Doctor" asp-action="Reports" class="app-nav-link">
+                        <i class="fas fa-file-pdf"></i> Reports
+                    </a>
+                    @* <a asp-controller="Appointments" asp-action="Index" class="app-nav-link"><i class="fas fa-calendar-alt"></i> Appointments</a>
+                    <a asp-controller="SharedResults" asp-action="Index" class="app-nav-link"><i class="fas fa-share-alt"></i> Shared Test Results</a> *@
+
+                    <div class="app-nav-section">Account</div>
+                    <a asp-controller="Account" asp-action="Profile" class="app-nav-link">
+                        <i class="fas fa-user-circle"></i> Profile
+                    </a>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="app-logout-form">
+                        <button type="submit" class="app-logout-btn">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </form>
+                }
+
+                @if (User.IsInRole("Technician"))
+                {
+                    <div class="app-nav-section">Overview</div>
+                    <a asp-controller="Technician" asp-action="Dashboard" class="app-nav-link">
+                        <i class="fas fa-chart-bar"></i> Dashboard
+                    </a>
+
+                    <div class="app-nav-section">Worklist</div>
+                    <a asp-controller="Technician" asp-action="PendingSamples" class="app-nav-link">
+                        <i class="fas fa-vial-circle-check"></i> Receive Samples
+                    </a>
+                    <a asp-controller="Technician" asp-action="Worklist" class="app-nav-link">
+                        <i class="fas fa-clipboard-list"></i> My Worklist
+                    </a>
+                    <a asp-controller="Technician" asp-action="InProgressTests" class="app-nav-link">
+                        <i class="fas fa-pen-to-square"></i> In Progress Tests
+                    </a>
+                    <a asp-controller="Technician" asp-action="PendingVerifications" class="app-nav-link">
+                        <i class="fas fa-check-double"></i> Pending Verifications
+                    </a>
+                    <a asp-controller="Technician" asp-action="ToBeReviewed" class="app-nav-link">
+                        <i class="fas fa-undo"></i> To Be Reviewed
+                    </a>
+
+                    <div class="app-nav-section">Reports</div>
+                    <a asp-controller="Technician" asp-action="Reports" class="app-nav-link">
+                        <i class="fas fa-file-pdf"></i> Completed Tests Report
+                    </a>
+
+                    <div class="app-nav-section">Account</div>
+                    <a asp-controller="Technician" asp-action="Profile" class="app-nav-link">
+                        <i class="fas fa-user-circle"></i> Profile
+                    </a>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="app-logout-form">
+                        <button type="submit" class="app-logout-btn">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </form>
+                }
+
+                @if (User.IsInRole("Patient"))
+                {
+                    <div class="app-nav-section">Overview</div>
+                    <a asp-controller="Patient" asp-action="Dashboard" class="app-nav-link">
+                        <i class="fas fa-chart-pie"></i> Dashboard
+                    </a>
+
+                    <div class="app-nav-section">My Health</div>
+                    <a asp-controller="Patient" asp-action="TestResults" class="app-nav-link">
+                        <i class="fas fa-flask"></i> Test Results
+                    </a>
+                    <a asp-controller="PatientMedical" asp-action="Index" class="app-nav-link">
+                        <i class="fas fa-file-medical"></i> My Medical Records
+                    </a>
+                    <a asp-controller="Consent" asp-action="Index" class="app-nav-link">
+                        <i class="fas fa-shield-alt"></i> Consent Management
+                    </a>
+                    <a asp-controller="Reports" asp-action="Patient" class="app-nav-link">
+                        <i class="fas fa-file-pdf"></i> My Reports
+                    </a>
+
+                    @if (patientHasAppointments)
+                    {
+                        <a asp-controller="Appointments" asp-action="Index" class="app-nav-link">
+                            <i class="fas fa-calendar-alt"></i> Appointments
+                        </a>
+                    }
+
+                    <a asp-controller="TestTracking" asp-action="Index" class="app-nav-link">
+                        <i class="fas fa-chart-line"></i> Track Test Results
+                    </a>
+
+                    <div class="app-nav-section">Account</div>
+                    <a asp-controller="Patient" asp-action="EditProfile" class="app-nav-link">
+                        <i class="fas fa-user-edit"></i> Profile
+                    </a>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="app-logout-form">
+                        <button type="submit" class="app-logout-btn">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </form>
+                }
+            </aside>
+
+            <div class="app-main">
+
+                <div class="app-topbar">
+                    <div class="app-page-title">
+                        @(ViewData["Title"] ?? "Dashboard")
+                    </div>
+
+                    <div class="app-topbar-user">
+                        <div class="app-user-info">
+                            <!-- 👇 UPDATED FOR MANAGER 👇 -->
+                            <div class="app-user-name">
+                                @(User.IsInRole("Admin") ? adminFullName : User.IsInRole("Manager") ? managerFullName : User.Identity?.Name)
+                            </div>
+                            <div class="app-user-role">
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <text>Administrator</text>
+                                }
+                                else if (User.IsInRole("Manager"))
+                                {
+                                    <text>Laboratory Manager</text>
+                                }
+                                else if (User.IsInRole("Doctor"))
+                                {
+                                    <text>Doctor</text>
+                                }
+                                else if (User.IsInRole("Technician"))
+                                {
+                                    <text>Lab Technician</text>
+                                }
+                                else if (User.IsInRole("Patient"))
+                                {
+                                    <text>Patient</text>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="app-user-avatar">
+                            <!-- 👇 UPDATED FOR MANAGER 👇 -->
+                            @(User.IsInRole("Admin") ? adminInitials : User.IsInRole("Manager") ? managerInitials : User.IsInRole("Patient") ? patientInitials : User.Identity.Name?.Length >= 2 ? User.Identity.Name.Substring(0, 2) : "U")
+                        </div>
+
+                        <form asp-controller="Account" asp-action="Logout" method="post" style="margin:0;">
+                            <button type="submit" class="app-logout-topbar">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <main class="app-content">
+                    @RenderBody()
+                </main>
+
+                <footer class="app-footer">
+                    <div>
+                        &copy; @DateTime.Now.Year HemaLab &mdash; Nelson Mandela Bay Haematology Diagnostic Laboratories &middot;
+                        <a asp-controller="Home" asp-action="Privacy">Privacy Policy</a>
+                    </div>
+                    <div class="footer-meta">
+                        <i class="fas fa-clock"></i>
+                        @DateTime.Now.ToString("dd MMM yyyy HH:mm")
+                    </div>
+                </footer>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- ============================================
+             PUBLIC SHELL
+        ============================================ -->
+        <header class="public-header">
+            <div class="public-header-inner">
+
+                <a asp-controller="Home" asp-action="Index" class="public-brand">
+                    <span class="brand-mark">
+                        <i class="fas fa-droplet"></i>
+                    </span>
+                    Hema<span>Lab</span>
+                </a>
+
+                <div class="d-flex align-items-center gap-1">
+                    <a asp-controller="Account" asp-action="Login" class="public-nav-link">
+                        <i class="fas fa-sign-in-alt"></i> Sign in
+                    </a>
+                    <a asp-controller="Account" asp-action="Register" class="public-nav-link">
+                        <i class="fas fa-user-plus"></i> Register
+                    </a>
+                </div>
+
+            </div>
+        </header>
+
+        <div class="public-content">
+            <main role="main" class="py-4">
+                @RenderBody()
+            </main>
+        </div>
+
+        <footer class="public-footer">
+            <div class="container">
+                <div>
+                    &copy; @DateTime.Now.Year HemaLab &mdash; Nelson Mandela Bay Haematology Diagnostic Laboratories &middot;
+                    <a asp-controller="Home" asp-action="Privacy">Privacy Policy</a>
+                </div>
+                <div class="footer-meta">
+                    <i class="fas fa-clock"></i>
+                    @DateTime.Now.ToString("dd MMM yyyy HH:mm")
+                </div>
+            </div>
+        </footer>
+    }
+
+    <!-- ============================================
+         TOASTS
+    ============================================ -->
+    <div class="app-toast-container">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="toast app-toast toast-success show"
+                 role="alert"
+                 aria-live="assertive"
+                 aria-atomic="true"
+                 id="successToast">
+                <div class="toast-header" style="background: #b02a37; color: white; border-bottom: none;">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong class="me-auto">Success</strong>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+                <div class="toast-body">
+                    @TempData["SuccessMessage"]
+                </div>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="toast app-toast toast-danger show"
+                 role="alert"
+                 aria-live="assertive"
+                 aria-atomic="true"
+                 id="errorToast">
+                <div class="toast-header">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong class="me-auto">Error</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+                <div class="toast-body">
+                    @TempData["ErrorMessage"]
+                </div>
+            </div>
+        }
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            var successToast = document.getElementById('successToast');
+            if (successToast) {
+                setTimeout(function () {
+                    bootstrap.Toast.getOrCreateInstance(successToast).hide();
+                }, 5000);
+            }
+
+            var errorToast = document.getElementById('errorToast');
+            if (errorToast) {
+                setTimeout(function () {
+                    bootstrap.Toast.getOrCreateInstance(errorToast).hide();
+                }, 6000);
+            }
+
+            var currentPath = window.location.pathname.toLowerCase();
+            document.querySelectorAll('.app-nav-link').forEach(function (link) {
+                var href = link.getAttribute('href');
+                if (href && currentPath.startsWith(href.toLowerCase())) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+    @if (User.IsInRole("Admin"))
+    {
+        <script src="~/js/admin-validation.js" asp-append-version="true"></script>
+    }
+    @if (User.IsInRole("Patient"))
+    {
+        <link rel="stylesheet" href="~/css/patient-consistency.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/css/patient-focused-refresh.css" asp-append-version="true" />
+        <script src="~/js/patient-profile-validation.js" asp-append-version="true"></script>
+    }
+</body>
+</html>

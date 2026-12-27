@@ -1,0 +1,30 @@
+﻿@model NMHL.Models.ViewModels.CityViewModel
+<partial name="_AdminConsistencyStyles" />
+@{
+    ViewData["Title"] = "Add City / Town";
+}
+<div class="subsystem-page">
+    <partial name="_AdminBackLink" />
+    <partial name="_SubsystemPageHeader" />
+    <div class="workspace-card workspace-form">
+        <p>Add a city or town in South Africa.</p>
+        <form asp-action="CreateCity" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="CityName" class="form-label"></label>
+                <input asp-for="CityName" class="form-control" placeholder="e.g. Jeffreys Bay" maxlength="100" />
+                <span asp-validation-for="CityName" class="text-danger"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="ProvinceId" class="form-label"></label>
+                <select asp-for="ProvinceId" asp-items="ViewBag.Provinces" class="form-control" required><option value="">Select a province</option></select>
+                <span asp-validation-for="ProvinceId" class="text-danger"></span>
+            </div>
+            <button class="btn btn-primary admin-action admin-action--primary" type="submit">Save City / Town</button>
+            <a asp-action="Cities" class="btn btn-outline-secondary admin-action admin-action--neutral">Cancel</a>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

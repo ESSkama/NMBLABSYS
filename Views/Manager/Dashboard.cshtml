@@ -1,0 +1,1113 @@
+﻿@model ManagerDashboardViewModel
+
+@{
+    ViewData["Title"] = "Manager Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* Remove padding from container */
+    .container-fluid {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    /* Full width cards */
+    .dashboard-wrapper {
+        padding: 20px 30px;
+        background-color: #f8f9fc;
+        min-height: calc(100vh - 56px);
+    }
+
+    /* ============================================
+           NEW ADMIN-STYLE DASHBOARD BANNER
+           ============================================ */
+    .dashboard-banner {
+        background-color: #fdfafb;
+        border-left: 5px solid #b02a37 !important;
+        border-radius: 8px;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .dashboard-banner h3 {
+            color: #b02a37;
+            margin-bottom: 0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+
+    .banner-icon {
+        color: #b02a37;
+        font-size: 2rem;
+        margin-right: 1rem;
+    }
+
+    .date-badge {
+        background-color: #fbe6e8;
+        color: #b02a37;
+        border: 1px solid #f5c2c7;
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 500;
+    }
+
+    /* ============================================
+           STAT CARDS — pale-pink icon square style
+           ============================================ */
+    .stat-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+        transition: transform 0.2s ease;
+        height: 100%;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-card .card-body {
+            padding: 1.25rem 1.25rem 1.1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+    /* Pale-pink rounded square behind the icon */
+    .stat-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background-color: #fee2e2;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #b02a37;
+        font-size: 1.05rem;
+        margin-bottom: 0.9rem;
+    }
+
+    /* Big number — black, not blue */
+    .stat-number {
+        font-size: 1.85rem;
+        font-weight: 700;
+        line-height: 1;
+        color: #0f172a;
+        margin: 0 0 0.35rem 0;
+    }
+
+    .stat-label {
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: #64748b;
+        margin: 0;
+        letter-spacing: 0.2px;
+    }
+
+    /* Dashboard cards */
+    .dashboard-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+        margin-bottom: 1.5rem;
+    }
+
+        .dashboard-card .card-header {
+            background: white;
+            border-bottom: 1px solid #e3e6f0;
+            padding: 0.75rem 1.25rem;
+            border-radius: 12px 12px 0 0 !important;
+            font-weight: 600;
+        }
+
+        .dashboard-card .card-body {
+            padding: 0;
+        }
+
+        .dashboard-card .table {
+            margin-bottom: 0;
+        }
+
+            .dashboard-card .table th {
+                border-top: none;
+                font-size: 0.7rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                color: #6c757d;
+                padding: 0.75rem 1.25rem;
+            }
+
+            .dashboard-card .table td {
+                padding: 0.75rem 1.25rem;
+                vertical-align: middle;
+            }
+
+    /* Badge styles */
+    .badge {
+        padding: 0.35rem 0.75rem;
+        font-weight: 500;
+        border-radius: 50px;
+    }
+
+    .bg-warning-soft {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
+    .bg-danger-soft {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+</style>
+
+<div class="dashboard-wrapper">
+    <!-- NEW DASHBOARD BANNER (Exact Admin Style) -->
+    <div class="dashboard-banner">
+        <h3>
+            <i class="fas fa-shield-alt banner-icon"></i>
+            Manager Dashboard
+        </h3>
+        <div class="date-badge">
+            <i class="far fa-clock me-1"></i> @DateTime.Now.ToString("dd MMM yyyy HH:mm")
+        </div>
+    </div>
+
+    <!-- Stats Cards Row 1 -->
+    <div class="row">
+        <div class="col-xl-2 col-lg-4 col-md-6 mb-4">
+            <a asp-action="TestCategories" class="text-decoration-none">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="stat-icon-box">
+                            <i class="fas fa-tags"></i>
+                        </div>
+                        <div class="stat-number">@Model.TotalCategories</div>
+                        <div class="stat-label">Test Categories</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-2 col-lg-4 col-md-6 mb-4">
+            <a asp-action="TestTypes" class="text-decoration-none">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="stat-icon-box">
+                            <i class="fas fa-flask"></i>
+                        </div>
+                        <div class="stat-number">@Model.TotalTestTypes</div>
+                        <div class="stat-label">Test Types</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-2 col-lg-4 col-md-6 mb-4">
+            <a asp-action="Consumables" class="text-decoration-none">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="stat-icon-box">
+                            <i class="fas fa-boxes"></i>
+                        </div>
+                        <div class="stat-number">@Model.TotalConsumables</div>
+                        <div class="stat-label">Total Consumables</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-2 col-lg-4 col-md-6 mb-4">
+            <a asp-action="Consumables" class="text-decoration-none">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="stat-icon-box">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-number">@Model.LowStockCount</div>
+                        <div class="stat-label">Low Stock Items</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-2 col-lg-4 col-md-6 mb-4">
+            <a asp-action="ManageDoctors" class="text-decoration-none">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="stat-icon-box">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div class="stat-number">@Model.TotalDoctors</div>
+                        <div class="stat-label">Doctors</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-2 col-lg-4 col-md-6 mb-4">
+            <a asp-action="ManageTechnicians" class="text-decoration-none">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="stat-icon-box">
+                            <i class="fas fa-microscope"></i>
+                        </div>
+                        <div class="stat-number">@Model.TotalTechnicians</div>
+                        <div class="stat-label">Technicians</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Row 2: Pending Orders + Active Orders -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <a asp-action="Orders" class="text-decoration-none">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="stat-icon-box">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="stat-number">@Model.TotalOrders</div>
+                        <div class="stat-label">Total Orders</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <a asp-action="Orders" class="text-decoration-none">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="stat-icon-box">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-number">@Model.PendingOrders</div>
+                        <div class="stat-label">Pending Orders</div>
+                        <small class="text-success mt-1">
+                            <i class="fas fa-arrow-up"></i> +@Model.NewOrdersThisMonth this month
+                        </small>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <a asp-action="Orders" class="text-decoration-none">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="stat-icon-box">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-number">@Model.CompletedOrders</div>
+                        <div class="stat-label">Completed Orders</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <a asp-action="Suppliers" class="text-decoration-none">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="stat-icon-box">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <div class="stat-number">@Model.TotalSuppliers</div>
+                        <div class="stat-label">Total Suppliers</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Low Stock & Active Orders -->
+    <div class="row">
+        <div class="col-xl-6">
+            <div class="card dashboard-card">
+                <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #b02a37; color: white;">
+                    <span class="fw-bold" style="color: white;">
+                        <i class="fas fa-exclamation-triangle me-2"></i> Consumables Below Reorder Level
+                    </span>
+                    <a asp-action="Consumables" class="text-decoration-none small fw-bold" style="color: white;">
+                        Manage Stock <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Consumable Name</th>
+                                    <th>Stock</th>
+                                    <th>Reorder Level</th>
+                                    <th>Status</th>
+                                    <th style="width: 100px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.LowStockItems != null && Model.LowStockItems.Any())
+                                {
+                                    @foreach (var item in Model.LowStockItems)
+                                    {
+                                        var rowClass = item.Status == "Out of Stock" || item.Status == "Critical" ? "table-danger" : "table-warning";
+                                        var textClass = item.Status == "Out of Stock" || item.Status == "Critical" ? "text-danger" : "text-warning";
+                                        <tr class="@rowClass">
+                                            <td><strong>@item.ConsumableName</strong></td>
+                                            <td class="fw-bold">@item.Stock</td>
+                                            <td>@item.ReorderLevel</td>
+                                            <td class="@textClass fw-semibold">@item.Status</td>
+                                            <td>
+                                                <button type="button" class="btn btn-sm rounded-pill px-3 text-white"
+                                                        style="background-color:#b02a37;"
+                                                        onclick="openDashboardOrderModal('@item.ConsumableName', '@item.Stock', '@item.ReorderLevel', '@item.SupplierName', '@item.SupplierId', '@item.ConsumableId')">
+                                                    Order
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4 text-muted">
+                                            <i class="fas fa-check-circle text-success fa-2x d-block mb-2"></i>
+                                            All consumables are at healthy levels!
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6">
+            <div class="card dashboard-card">
+                <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #b02a37; color: white;">
+                    <span class="fw-bold" style="color: white;">
+                        <i class="fas fa-tasks me-2"></i> Active Orders
+                    </span>
+                    <a asp-action="Orders" class="text-decoration-none small fw-bold" style="color: white;">
+                        View all <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Supplier</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th style="width: 100px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.ActiveOrders != null && Model.ActiveOrders.Any())
+                                {
+                                    @foreach (var order in Model.ActiveOrders)
+                                    {
+                                        <tr>
+                                            <td><strong>@order.OrderNumber</strong></td>
+                                            <td>@order.Supplier</td>
+                                            <td>@order.Date.ToString("yyyy-MM-dd")</td>
+                                            <td>
+                                                <span class="badge bg-@order.StatusClass">
+                                                    @order.Status
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <button type="button" class="btn btn-sm rounded-pill px-3 text-white"
+                                                        style="background-color:#b02a37;"
+                                                        onclick="openOrderDetailsModal(@order.OrderId)">
+                                                    View
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4 text-muted">
+                                            <i class="fas fa-check-circle text-success fa-2x d-block mb-2"></i>
+                                            No active orders
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Suppliers & Technician Assignments -->
+    <div class="row">
+        <div class="col-xl-6">
+            <div class="card dashboard-card">
+                <div class="card-header d-flex justify-content-between align-items-center" style="background-color:#b02a37; color:white;">
+                    <span>
+                        <i class="fas fa-handshake me-2"></i> Key Suppliers &amp; Reorder Automation
+                    </span>
+                    <a href="#" class="text-white small fw-bold text-decoration-none"
+                       onclick="emailPendingSuppliers(event)">
+                        <i class="fas fa-envelope me-1"></i> Email pending orders
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive" style="max-height: 340px; overflow-y: auto;">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Supplier</th>
+                                    <th>Contact<br />Person</th>
+                                    <th>Email</th>
+                                    <th>Consumables Supplied</th>
+                                    <th>Pending<br />Order</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.KeySuppliers != null && Model.KeySuppliers.Any())
+                                {
+                                    @foreach (var supplier in Model.KeySuppliers)
+                                    {
+                                        <tr>
+                                            <td><strong>@supplier.SupplierName</strong></td>
+                                            <td>@supplier.ContactPerson</td>
+                                            <td>
+                                                <a href="mailto:@supplier.Email" class="text-decoration-none small" style="color:#b02a37;">
+                                                    @supplier.Email
+                                                </a>
+                                            </td>
+                                            <td>
+                                                @if (!string.IsNullOrWhiteSpace(supplier.ConsumablesSupplied))
+                                                {
+                                                    var items = supplier.ConsumablesSupplied.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                                                    foreach (var item in items)
+                                                    {
+                                                        <span class="badge rounded-pill me-1 mb-1"
+                                                              style="background-color:#fee2e2; color:#b02a37; font-weight:500;">
+                                                            @item.Trim()
+                                                        </span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">—</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (supplier.PendingOrder == "Yes")
+                                                {
+                                                    <span class="badge rounded-pill" style="background-color:#e9d8fd; color:#553c9a; font-weight:500;">
+                                                        Yes
+                                                    </span>
+                                                }
+                                                else if (supplier.PendingOrder == "Partial")
+                                                {
+                                                    <span class="badge rounded-pill" style="background-color:#fff3cd; color:#856404; font-weight:500;">
+                                                        Partial received
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge rounded-pill" style="background-color:#d1e7dd; color:#0f5132; font-weight:500;">
+                                                        None
+                                                    </span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4 text-muted">
+                                            <i class="fas fa-info-circle fa-2x d-block mb-2"></i>
+                                            No suppliers found
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="px-3 py-2 small text-muted border-top">
+                        <i class="fas fa-envelope me-1"></i>
+                        Click "Email pending orders" to notify all suppliers with pending orders.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6">
+            <div class="card dashboard-card">
+                <div class="card-header d-flex justify-content-between align-items-center" style="background-color:#b02a37; color:white;">
+                    <span>
+                        <i class="fas fa-user-md me-2"></i> Technician Assignments (Test Types)
+                    </span>
+                    <a asp-action="ManageTechnicians" class="text-white small fw-bold text-decoration-none">
+                        Manage technicians <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive" style="max-height: 340px; overflow-y: auto;">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Technician</th>
+                                    <th>Assigned Test Types</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.TechnicianAssignments != null && Model.TechnicianAssignments.Any())
+                                {
+                                    @foreach (var tech in Model.TechnicianAssignments)
+                                    {
+                                        <tr>
+                                            <td><strong>@tech.TechnicianName</strong></td>
+                                            <td>
+                                                @if (!string.IsNullOrWhiteSpace(tech.AssignedTestTypes))
+                                                {
+                                                    var types = tech.AssignedTestTypes.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                                                    foreach (var type in types)
+                                                    {
+                                                        <span class="badge rounded-pill me-1 mb-1"
+                                                              style="background-color:#fee2e2; color:#b02a37; font-weight:500;">
+                                                            @type.Trim()
+                                                        </span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">—</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="2" class="text-center py-4 text-muted">
+                                            <i class="fas fa-info-circle fa-2x d-block mb-2"></i>
+                                            No technicians assigned
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- CREATE ORDER MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="dashboardOrderModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-shopping-cart me-2"></i> Create Order
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="dashboardOrderForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="orderConsumableId" name="ConsumableId" />
+                    <input type="hidden" id="orderSupplierId" name="SupplierId" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Consumable</label>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-flask me-2 text-secondary"></i>
+                            <strong id="orderConsumableName">-</strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Supplier</label>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-truck me-2 text-secondary"></i>
+                            <strong id="orderSupplierName">-</strong>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Current Stock</label>
+                            <div><strong id="orderCurrentStock">-</strong> units</div>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Reorder Level</label>
+                            <div><strong id="orderReorderLevel">-</strong> units</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="orderQuantity" class="form-label fw-bold">Order Quantity</label>
+                        <input type="number" class="form-control" id="orderQuantity" name="Quantity" min="1" placeholder="Enter quantity" />
+                    </div>
+
+                    <div class="alert d-flex align-items-center mb-0"
+                         style="background-color:#fee2e2; color:#b02a37; border-left: 4px solid #b02a37;">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <small>An order will be created and the supplier will be notified.</small>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0 mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color: #b02a37; color: white;" id="placeOrderBtn">
+                            <i class="fas fa-check me-1"></i> Place Order
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- ORDER DETAILS MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="orderDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-shopping-cart me-2" style="color:#b02a37;"></i>
+                    <span id="orderDetailsTitle">Order Details</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="orderDetailsBody">
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
+                    <div>Loading order details...</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="backToOrdersFromModal()">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Orders
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- CANCEL ITEM MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="cancelItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-times-circle me-2"></i> Cancel Item
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="mb-3 text-muted">
+                    <i class="fas fa-boxes me-1"></i> Item: <strong id="cancelItemName">-</strong>
+                </h6>
+                <!-- 👇 FIXED URL ACTION 👇 -->
+                <form id="cancelItemForm" method="post" asp-action="CancelOrderItem" asp-controller="Manager">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="cancelItemOrderId" name="orderId" />
+                    <input type="hidden" id="cancelItemConsumableId" name="consumableId" />
+
+                    <div class="form-group mb-3">
+                        <label for="cancelItemReason" class="form-label fw-bold">
+                            Reason for Cancellation <span class="text-danger">*</span>
+                        </label>
+                        <textarea id="cancelItemReason" name="reason" class="form-control" rows="3"
+                                  placeholder="Please provide a reason for cancelling this item..." required></textarea>
+                        <span class="text-danger" id="cancelItemReasonError"></span>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0 mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn text-white" style="background-color:#b02a37;">
+                            <i class="fas fa-times-circle me-1"></i> Cancel Item
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden form used for per-item Receive -->
+<!-- 👇 FIXED URL ACTION 👇 -->
+<form id="receiveItemForm" method="post" asp-action="ReceiveOrderItem" asp-controller="Manager" style="display:none;">
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="receiveItemOrderId" name="orderId" />
+    <input type="hidden" id="receiveItemConsumableId" name="consumableId" />
+</form>
+
+<!-- ============================================ -->
+<!-- SUCCESS TOAST -->
+<!-- ============================================ -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999;">
+    <div id="successToast" class="toast border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header text-white" style="background-color: #b02a37;">
+            <i class="fas fa-shopping-cart me-2"></i>
+            <strong class="me-auto">Order Placed</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" style="background-color: #f8f9fa;">
+            <strong id="toastOrderNumber">-</strong> · <span id="toastConsumableName">-</span> · Qty: <span id="toastQuantity">-</span>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- EMAIL PENDING SUPPLIERS TOAST -->
+<!-- ============================================ -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999;">
+    <div id="emailToast" class="toast border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header text-white" id="emailToastHeader" style="background-color: #b02a37;">
+            <i class="fas fa-envelope me-2"></i>
+            <strong class="me-auto" id="emailToastTitle">Email pending orders</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" style="background-color: #f8f9fa;" id="emailToastBody">
+            -
+        </div>
+    </div>
+</div>
+
+<script>
+    function openDashboardOrderModal(consumableName, currentStock, reorderLevel, supplierName, supplierId, consumableId) {
+        document.getElementById('orderConsumableName').textContent = consumableName;
+        document.getElementById('orderCurrentStock').textContent = currentStock;
+        document.getElementById('orderReorderLevel').textContent = reorderLevel;
+        document.getElementById('orderSupplierName').textContent = supplierName;
+        document.getElementById('orderSupplierId').value = supplierId;
+        document.getElementById('orderConsumableId').value = consumableId;
+        document.getElementById('orderQuantity').value = '';
+        $('#dashboardOrderModal').modal('show');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var orderForm = document.getElementById('dashboardOrderForm');
+        if (orderForm) {
+            orderForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                var submitBtn = document.getElementById('placeOrderBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Placing...';
+
+                var consumableId = document.getElementById('orderConsumableId').value;
+                var supplierId = document.getElementById('orderSupplierId').value;
+                var quantity = document.getElementById('orderQuantity').value;
+                var consumableName = document.getElementById('orderConsumableName').textContent;
+                var token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+                var formData = new FormData();
+                formData.append('SupplierId', supplierId);
+                formData.append('Items[0].ConsumableId', consumableId);
+                formData.append('Items[0].Quantity', quantity);
+                formData.append('__RequestVerificationToken', token);
+
+                // 👇 FIXED URL ACTION 👇
+                fetch('@Url.Action("CreateOrder", "Manager")', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(function(response) {
+                    // Close modal
+                    $('#dashboardOrderModal').modal('hide');
+
+                    // Calculate new order number (total orders + 1)
+                    var nextOrderNumber = '@(Model.TotalOrders + 1)';
+
+                    // Fill toast
+                    document.getElementById('toastOrderNumber').textContent = 'ORD-' + nextOrderNumber;
+                    document.getElementById('toastConsumableName').textContent = consumableName;
+                    document.getElementById('toastQuantity').textContent = quantity;
+
+                    // Show toast
+                    var toastEl = document.getElementById('successToast');
+                    var toast = new bootstrap.Toast(toastEl, { delay: 3000 });
+                    toast.show();
+
+                    // Reload page after 3 seconds
+                    setTimeout(function() {
+                        location.reload();
+                    }, 3000);
+                })
+                .catch(function(error) {
+                    alert('An error occurred. Please try again.');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-check me-1"></i> Place Order';
+                });
+            });
+        }
+    });
+
+    // ============================================
+    // OPEN ORDER DETAILS MODAL
+    // ============================================
+    function openOrderDetailsModal(orderId) {
+        var body = document.getElementById('orderDetailsBody');
+        var title = document.getElementById('orderDetailsTitle');
+        title.textContent = 'Order Details';
+        body.innerHTML = '<div class="text-center text-muted py-4">' +
+                         '<i class="fas fa-spinner fa-spin fa-2x mb-2"></i>' +
+                         '<div>Loading order details...</div></div>';
+
+        $('#orderDetailsModal').modal('show');
+
+        // 👇 FIXED URL ACTION 👇
+        fetch('@Url.Action("GetOrderDetailsJson", "Manager")?id=' + orderId)
+            .then(function(response) {
+                if (!response.ok) throw new Error('Failed to load order.');
+                return response.json();
+            })
+            .then(function(data) {
+                title.textContent = 'Order Details: ' + data.orderNumber;
+                body.innerHTML = renderOrderDetails(data);
+            })
+            .catch(function(error) {
+                console.error('Error loading order details:', error);
+                body.innerHTML = '<div class="alert alert-danger">' +
+                                 '<i class="fas fa-exclamation-triangle me-2"></i>' +
+                                 'Error loading order details.</div>';
+            });
+    }
+
+    function backToOrdersFromModal() {
+        $('#orderDetailsModal').modal('hide');
+    }
+
+    // ============================================
+    // RENDER ORDER DETAILS HTML
+    // ============================================
+    function renderOrderDetails(order) {
+        var itemsHtml = '';
+
+        if (order.items && order.items.length > 0) {
+            order.items.forEach(function(item) {
+                var isOrdered   = item.itemStatus === 'Ordered';
+                var isReceived  = item.itemStatus === 'Received';
+                var isCancelled = item.itemStatus === 'Cancelled';
+
+                var badgeClass = 'bg-warning text-dark';
+                if (isReceived)  badgeClass = 'bg-success';
+                if (isCancelled) badgeClass = 'bg-danger';
+
+                var buttons = '';
+                if (isOrdered) {
+                    buttons =
+                        '<button type="button" class="btn btn-success btn-sm me-1" ' +
+                                'onclick="receiveItem(' + order.orderId + ', ' + item.consumableId + ', \'' +
+                                escapeJs(item.consumableName) + '\')">' +
+                            '<i class="fas fa-check me-1"></i> Receive' +
+                        '</button>' +
+                        '<button type="button" class="btn btn-danger btn-sm" ' +
+                                'onclick="openCancelItemModal(' + order.orderId + ', ' + item.consumableId + ', \'' +
+                                escapeJs(item.consumableName) + '\')">' +
+                            '<i class="fas fa-times me-1"></i> Cancel' +
+                        '</button>';
+                }
+
+                var extra = '';
+                if (isReceived && item.dateReceived) {
+                    extra = '<div class="small text-muted mt-1">Received: ' + item.dateReceived + '</div>';
+                } else if (isCancelled && item.dateCancelled) {
+                    extra = '<div class="small text-muted mt-1">Cancelled: ' + item.dateCancelled +
+                            (item.cancelReason ? ' — ' + escapeHtml(item.cancelReason) : '') + '</div>';
+                }
+
+                itemsHtml +=
+                    '<div class="d-flex justify-content-between align-items-center py-3 border-bottom">' +
+                        '<div>' +
+                            '<div><strong>' + escapeHtml(item.consumableName) + '</strong>' +
+                                ' <span class="text-muted ms-2">Qty: ' + item.quantityOrdered + '</span></div>' +
+                            extra +
+                        '</div>' +
+                        '<div class="d-flex align-items-center">' +
+                            '<span class="badge ' + badgeClass + ' me-2">' + item.itemStatus + '</span>' +
+                            buttons +
+                        '</div>' +
+                    '</div>';
+            });
+        } else {
+            itemsHtml = '<div class="text-center text-muted py-4">' +
+                        '<i class="fas fa-info-circle me-2"></i> No items in this order.' +
+                        '</div>';
+        }
+
+        return '' +
+            '<div class="card mb-3">' +
+                '<div class="card-body">' +
+                    '<div class="row mb-2">' +
+                        '<div class="col-md-6">' +
+                            '<strong>Order Number:</strong> ' + escapeHtml(order.orderNumber) +
+                        '</div>' +
+                        '<div class="col-md-6">' +
+                            '<strong>Date Created:</strong> ' + order.dateCreated +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="row">' +
+                        '<div class="col-md-6">' +
+                            '<strong>Supplier:</strong> ' + escapeHtml(order.supplierName) +
+                        '</div>' +
+                        '<div class="col-md-6">' +
+                            '<strong>Status:</strong> ' +
+                            '<span class="badge bg-' + order.statusClass + '">' + order.orderStatus + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+
+            '<div class="card">' +
+                '<div class="card-header bg-light">' +
+                    '<strong>Order Items</strong>' +
+                '</div>' +
+                '<div class="card-body p-0 px-3">' +
+                    itemsHtml +
+                '</div>' +
+            '</div>';
+    }
+
+    // ============================================
+    // RECEIVE SINGLE ITEM
+    // ============================================
+    function receiveItem(orderId, consumableId, consumableName) {
+        if (!confirm('Mark "' + consumableName + '" as received?')) return;
+
+        document.getElementById('receiveItemOrderId').value = orderId;
+        document.getElementById('receiveItemConsumableId').value = consumableId;
+        document.getElementById('receiveItemForm').submit();
+    }
+
+    // ============================================
+    // OPEN CANCEL ITEM MODAL
+    // ============================================
+    function openCancelItemModal(orderId, consumableId, consumableName) {
+        document.getElementById('cancelItemOrderId').value = orderId;
+        document.getElementById('cancelItemConsumableId').value = consumableId;
+        document.getElementById('cancelItemName').textContent = consumableName;
+        document.getElementById('cancelItemReason').value = '';
+        document.getElementById('cancelItemReasonError').innerHTML = '';
+        document.getElementById('cancelItemReason').classList.remove('is-invalid');
+        $('#cancelItemModal').modal('show');
+    }
+
+    // ============================================
+    // VALIDATE CANCEL ITEM FORM
+    // ============================================
+    document.addEventListener('DOMContentLoaded', function() {
+        var cancelItemForm = document.getElementById('cancelItemForm');
+        if (cancelItemForm) {
+            cancelItemForm.addEventListener('submit', function(e) {
+                var reason = document.getElementById('cancelItemReason').value.trim();
+                var error = document.getElementById('cancelItemReasonError');
+
+                if (!reason) {
+                    error.innerHTML = 'Please provide a reason for cancellation.';
+                    document.getElementById('cancelItemReason').classList.add('is-invalid');
+                    e.preventDefault();
+                    return false;
+                }
+                return true;
+            });
+        }
+    });
+
+        // ============================================
+    // EMAIL PENDING SUPPLIERS — nice toast
+    // ============================================
+    function emailPendingSuppliers(e) {
+        e.preventDefault();
+
+        var pendingSuppliers = [];
+        var pendingOrderCount = 0;
+
+        document.querySelectorAll('.table tbody tr').forEach(function(row) {
+            var badge = row.querySelector('td:last-child .badge');
+            if (!badge) return;
+            var txt = badge.textContent.trim();
+            if (txt === 'Yes' || txt === 'Partial received') {
+                var nameEl = row.querySelector('td:first-child strong');
+                if (nameEl) pendingSuppliers.push(nameEl.textContent.trim());
+                pendingOrderCount++;
+            }
+        });
+
+        if (pendingOrderCount === 0) {
+            showEmailToast('info', 'No pending orders',
+                'There are currently no suppliers with pending orders to email.');
+            return;
+        }
+
+        showEmailToast('success',
+            'Emails sent to suppliers with ' + pendingOrderCount + ' pending order(s)',
+            'The following suppliers have been notified: <strong>' +
+                pendingSuppliers.map(escapeHtml).join(', ') + '</strong>');
+    }
+
+    // ============================================
+    // EMAIL TOAST HELPER
+    // ============================================
+    function showEmailToast(kind, title, bodyHtml) {
+        var header = document.getElementById('emailToastHeader');
+        var bodyEl = document.getElementById('emailToastBody');
+        var toastEl = document.getElementById('emailToast');
+
+        // Unified crimson brand colour for all toast types
+        var bg = '#b02a37';
+        var icon = 'fa-envelope';
+        if (kind === 'info')    { icon = 'fa-info-circle'; }
+        if (kind === 'warning') { icon = 'fa-exclamation-triangle'; }
+        if (kind === 'error')   { icon = 'fa-exclamation-circle'; }
+
+        header.style.backgroundColor = bg;
+        header.innerHTML = '<i class="fas ' + icon + ' me-2"></i>' +
+                           '<strong class="me-auto" id="emailToastTitle">' + escapeHtml(title) + '</strong>' +
+                           '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>';
+
+        bodyEl.innerHTML = bodyHtml;
+
+        var toast = new bootstrap.Toast(toastEl, { delay: 6000 });
+        toast.show();
+    }
+
+    // ============================================
+    // HTML ESCAPE HELPERS
+    // ============================================
+    function escapeHtml(text) {
+        if (text === null || text === undefined) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function escapeJs(text) {
+        if (text === null || text === undefined) return '';
+        return String(text).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+</script>

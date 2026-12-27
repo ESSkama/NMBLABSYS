@@ -1,0 +1,633 @@
+﻿@model IEnumerable<NMHL.Models.ViewModels.DoctorResultListViewModel>
+
+@using NMHL.Models
+
+@{
+    ViewData["Title"] = "Test Results";
+}
+
+<style>
+    :root {
+        --crimson: #a01e2d;
+        --crimson-dark: #7a1522;
+        --crimson-light: #c93044;
+        --crimson-soft: rgba(160, 30, 45, 0.07);
+        --crimson-border: rgba(160, 30, 45, 0.18);
+        --border: #e5e7eb;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+    }
+
+    .results-page {
+        padding-top: 1.5rem;
+        padding-bottom: 2.5rem;
+    }
+
+    /* ============================================ */
+    /* HEADER                                       */
+    /* ============================================ */
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.4rem;
+    }
+
+    .page-title {
+        margin: 0;
+        color: var(--text-dark);
+        font-size: 1.3rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+        .page-title i {
+            color: var(--crimson);
+        }
+
+    .page-subtitle {
+        margin: 5px 0 0;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+    }
+
+    .btn-requests {
+        background: white;
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 13px;
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .btn-requests:hover {
+            color: var(--crimson);
+            border-color: var(--crimson-border);
+            background: var(--crimson-soft);
+        }
+
+    /* ============================================ */
+    /* SUMMARY                                      */
+    /* ============================================ */
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(180px, 1fr));
+        gap: 12px;
+        margin-bottom: 1.2rem;
+    }
+
+    .summary-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .summary-label {
+        color: var(--text-muted);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .summary-value {
+        margin-top: 4px;
+        color: var(--text-dark);
+        font-size: 1.35rem;
+        font-weight: 700;
+    }
+
+        .summary-value.abnormal {
+            color: var(--crimson);
+        }
+
+    /* ============================================ */
+    /* SEARCH                                       */
+    /* ============================================ */
+
+    .filter-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .form-control {
+        border-radius: 8px;
+        font-size: 0.8rem;
+    }
+
+    .btn-search {
+        background: linear-gradient( 135deg, var(--crimson-dark), var(--crimson-light) );
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .btn-clear {
+        background: white;
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 14px;
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    /* ============================================ */
+    /* TABLE                                        */
+    /* ============================================ */
+
+    .table-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .results-table {
+        margin: 0;
+    }
+
+        .results-table th {
+            background: #f9fafb;
+            color: var(--text-muted);
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 10px;
+            white-space: nowrap;
+        }
+
+        .results-table td {
+            color: var(--text-dark);
+            font-size: 0.78rem;
+            vertical-align: middle;
+            padding: 11px 10px;
+        }
+
+    .request-number {
+        color: var(--crimson);
+        font-weight: 700;
+    }
+
+    /* ============================================ */
+    /* BADGES                                       */
+    /* ============================================ */
+
+    .badge-soft {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 8px;
+        border-radius: 20px;
+        font-size: 0.67rem;
+        font-weight: 700;
+    }
+
+    .badge-complete {
+        background: #d1e7dd;
+        color: #0f5132;
+    }
+
+    .badge-pending {
+        background: #fff3cd;
+        color: #664d03;
+    }
+
+    .badge-released {
+        background: #cff4fc;
+        color: #055160;
+    }
+
+    .progress-text {
+        color: var(--text-muted);
+        font-size: 0.7rem;
+        margin-top: 3px;
+    }
+
+    .btn-view {
+        color: var(--crimson);
+        border: 1px solid var(--crimson-border);
+        border-radius: 7px;
+        padding: 5px 9px;
+        text-decoration: none;
+        font-size: 0.72rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .btn-view:hover {
+            color: white;
+            background: var(--crimson);
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--text-muted);
+    }
+
+    @@media (max-width: 768px) {
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+
+@{
+    var totalRequests =
+        Model.Count();
+
+    var readyForReview =
+        Model.Count(r =>
+            r.AllVerified &&
+            !r.IsReleased);
+
+    var abnormalRequests =
+        Model.Count(r =>
+            r.AbnormalResults > 0);
+}
+
+
+<div class="container-fluid results-page">
+
+    <!-- ============================================ -->
+    <!-- MESSAGES                                     -->
+    <!-- ============================================ -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+
+            <i class="fas fa-check-circle me-2"></i>
+
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    @if (TempData["WarningMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show">
+
+            <i class="fas fa-exclamation-triangle me-2"></i>
+
+            @TempData["WarningMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- ============================================ -->
+    <!-- HEADER                                       -->
+    <!-- ============================================ -->
+
+    <div class="page-header">
+
+        <div>
+
+            <h4 class="page-title">
+
+                <i class="fas fa-microscope"></i>
+
+                Test Results
+
+            </h4>
+
+            <p class="page-subtitle">
+                Review completed, verified results, including partially completed requests.
+            </p>
+
+        </div>
+
+
+        <a asp-controller="Doctor"
+           asp-action="TestRequests"
+           class="btn-requests">
+
+            <i class="fas fa-vials"></i>
+
+            Test Requests
+
+        </a>
+
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- SUMMARY                                      -->
+    <!-- ============================================ -->
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Requests with Results
+            </div>
+
+            <div class="summary-value">
+                @totalRequests
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Ready for Review
+            </div>
+
+            <div class="summary-value">
+                @readyForReview
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Requests With Abnormal Results
+            </div>
+
+            <div class="summary-value abnormal">
+                @abnormalRequests
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- SEARCH                                       -->
+    <!-- ============================================ -->
+
+    <div class="filter-card">
+
+        <form asp-controller="Doctor"
+              asp-action="Results"
+              method="get">
+
+            <div class="row g-2">
+
+                <div class="col-md-9">
+
+                    <input type="text"
+                           name="search"
+                           value="@ViewBag.Search"
+                           class="form-control"
+                           placeholder="Search request number, patient name or SA ID..." />
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <div class="d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn-search flex-fill">
+
+                            <i class="fas fa-search me-1"></i>
+
+                            Search
+
+                        </button>
+
+
+                        <a asp-controller="Doctor"
+                           asp-action="Results"
+                           class="btn-clear">
+
+                            Clear
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- RESULTS TABLE                                -->
+    <!-- ============================================ -->
+
+    <div class="table-card">
+
+        <div class="table-responsive">
+
+            <table class="table results-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Request</th>
+                        <th>Date</th>
+                        <th>Patient</th>
+                        <th>Urgency</th>
+                        <th>Verification</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <td>
+
+                                    <span class="request-number">
+                                        @item.RequestNumber
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    @item.RequestDate.ToString(
+                                        "dd MMM yyyy HH:mm")
+
+                                </td>
+
+
+                                <td>
+
+                                    <strong>
+                                        @item.PatientName
+                                    </strong>
+
+                                    <div class="progress-text">
+                                        @item.PatientIDNumber
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+                                    @item.Urgency
+                                </td>
+
+
+                                <td>
+
+                                    @if (item.AllVerified)
+                                    {
+                                        <span class="badge-soft badge-complete">
+
+                                            <i class="fas fa-check-circle"></i>
+
+                                            All Verified
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-soft badge-pending">
+
+                                            <i class="fas fa-clock"></i>
+
+                                            Partially Verified
+
+                                        </span>
+                                    }
+
+
+                                    <div class="progress-text">
+
+                                        @item.VerifiedTests /
+                                        @item.TotalTests verified
+
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+
+                                    @if (item.IsReleased)
+                                    {
+                                        <span class="badge-soft badge-released">
+
+                                            <i class="fas fa-paper-plane"></i>
+
+                                            Released
+
+                                        </span>
+                                    }
+                                    else if (item.IsPartiallyReleased)
+                                    {
+                                        <span class="badge-soft badge-pending">Partially Released</span>
+                                        <div class="progress-text">@item.ReleasedTests / @item.TotalTests released</div>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-soft badge-pending">
+                                            @item.Status
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                <td>
+
+                                    <a asp-controller="Doctor"
+                                       asp-action="ResultDetails"
+                                       asp-route-id="@item.TestRequestId"
+                                       class="btn-view">
+
+                                        <i class="fas fa-eye"></i>
+
+                                        View Results
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+
+                            <td colspan="7">
+
+                                <div class="empty-state">
+
+                                    <i class="fas fa-microscope fa-3x mb-3"></i>
+
+                                    <h6>
+                                        No completed and verified results found
+                                    </h6>
+
+                                    <p class="mb-0">
+                                        Requests appear here once at least one test
+                                        has been completed and verified.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

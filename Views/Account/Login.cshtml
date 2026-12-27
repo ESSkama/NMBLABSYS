@@ -1,0 +1,1450 @@
+﻿@using NMHL.Models.ViewModels
+@model LoginViewModel
+
+@{
+    ViewData["Title"] = "Sign In";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Sign In | HemaLab</title>
+
+    <meta name="description"
+          content="Sign in to HemaLab." />
+
+    <meta name="theme-color" content="#4a0c1f" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet" />
+
+    <style>
+        :root {
+            /* Brand */
+            --crimson: #b52b49;
+            --crimson-dark: #94223b;
+            --crimson-deep: #4a0c1f;
+            --crimson-tint: rgba(181, 43, 73, 0.12);
+            --crimson-tint-soft: rgba(181, 43, 73, 0.06);
+            --crimson-tint-border: rgba(181, 43, 73, 0.15);
+            --crimson-focus: rgba(227, 93, 108, 0.55);
+            /* Neutrals */
+            --bone-cream: #faf7f5;
+            --navy: #0f172a;
+            --text: #1e293b;
+            --text-soft: #475569;
+            --muted: #64748b;
+            --placeholder: #94a3b8;
+            --border: #e2e8f0;
+            --border-hover: #cbd5e1;
+            --hairline: rgba(181, 43, 73, 0.12);
+            /* Semantic */
+            --state-success: #059669;
+            --state-success-dark: #047857;
+            --state-danger: #b91c1c;
+            --state-danger-light: #dc2626;
+            --state-warning: #b45309;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+            margin: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--text);
+            background: var(--bone-cream);
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--crimson-focus);
+            outline-offset: 3px;
+        }
+
+        /* =========================================================
+                                       AUTH SHELL
+                                    ========================================================== */
+
+        .auth-shell {
+            min-height: 100vh;
+            width: 100%;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            overflow: hidden;
+        }
+
+        /* =========================================================
+                                       LEFT PANEL
+                                    ========================================================== */
+
+        .auth-left {
+            position: relative;
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px;
+            color: white;
+            background: radial-gradient( circle at 28% 26%, #94223b 0%, #4a0c1f 50%, #1a0408 100% );
+        }
+
+            .auth-left::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: linear-gradient( 90deg, rgba(255,255,255,0.025) 1px, transparent 1px ), linear-gradient( rgba(255,255,255,0.025) 1px, transparent 1px );
+                background-size: 74px 74px;
+                opacity: 0.35;
+                mask-image: linear-gradient( 90deg, black, transparent 85% );
+                -webkit-mask-image: linear-gradient( 90deg, black, transparent 85% );
+            }
+
+        /* =========================================================
+                                       FLOATING ELEMENTS
+                                    ========================================================== */
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            background: radial-gradient( circle at 32% 28%, rgba(227,93,108,0.18), rgba(181, 43, 73,0.05) );
+            border: 1px solid rgba(227,93,108,0.08);
+            filter: blur(3px);
+            animation: floatBubble 14s ease-in-out infinite;
+        }
+
+            .bubble.b1 {
+                width: 250px;
+                height: 250px;
+                top: -50px;
+                left: -65px;
+            }
+
+            .bubble.b2 {
+                width: 100px;
+                height: 100px;
+                top: 17%;
+                right: 14%;
+                animation-delay: 2s;
+            }
+
+            .bubble.b3 {
+                width: 62px;
+                height: 62px;
+                top: 57%;
+                left: 11%;
+                animation-delay: 4s;
+            }
+
+            .bubble.b4 {
+                width: 190px;
+                height: 190px;
+                bottom: -50px;
+                right: 4%;
+                animation-delay: 1s;
+            }
+
+            .bubble.b5 {
+                width: 42px;
+                height: 42px;
+                top: 42%;
+                right: 8%;
+                animation-delay: 3s;
+            }
+
+            .bubble.b6 {
+                width: 125px;
+                height: 125px;
+                bottom: 26%;
+                left: 39%;
+                animation-delay: 5s;
+            }
+
+        @@keyframes floatBubble {
+            0%,
+            100% {
+                transform: translate3d(0, 0, 0);
+            }
+
+            50% {
+                transform: translate3d(12px, -20px, 0);
+            }
+        }
+
+        /* =========================================================
+                                       LEFT CONTENT
+                                    ========================================================== */
+
+        .auth-left-inner {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 520px;
+            text-align: center;
+        }
+
+        .auth-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            color: rgba(255,255,255,0.62);
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 1.9px;
+            text-transform: uppercase;
+        }
+
+            .auth-eyebrow::before,
+            .auth-eyebrow::after {
+                content: '';
+                width: 24px;
+                height: 1px;
+                background: rgba(227,93,108,0.55);
+            }
+
+        /* =========================================================
+                                       HERO ICON
+                                    ========================================================== */
+
+        .auth-hero-icon-wrap {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-hero-icon-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 1px solid rgba(227,93,108,0.38);
+            animation: ringPulse 3.5s ease-in-out infinite;
+        }
+
+            .auth-hero-icon-ring.r2 {
+                inset: -20px;
+                border-color: rgba(227,93,108,0.16);
+                animation-delay: 0.6s;
+            }
+
+        @@keyframes ringPulse {
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.05);
+                opacity: 0.55;
+            }
+        }
+
+        .auth-hero-icon {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e35d6c;
+            background: radial-gradient( circle at 35% 30%, rgba(227,93,108,0.22), rgba(120,20,32,0.42) );
+            border: 2px solid rgba(227,93,108,0.46);
+            box-shadow: 0 0 50px rgba(227,93,108,0.22), inset 0 0 30px rgba(227,93,108,0.10);
+            animation: iconFloat 5s ease-in-out infinite;
+        }
+
+        @@keyframes iconFloat {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-7px);
+            }
+        }
+
+        .auth-hero-icon i {
+            font-size: 58px;
+            filter: drop-shadow( 0 0 8px rgba(227,93,108,0.55) );
+            animation: iconGlow 3.2s ease-in-out infinite;
+        }
+
+        @@keyframes iconGlow {
+            0%,
+            100% {
+                filter: drop-shadow( 0 0 5px rgba(227,93,108,0.45) );
+            }
+
+            50% {
+                filter: drop-shadow( 0 0 17px rgba(227,93,108,0.95) );
+            }
+        }
+
+        /* =========================================================
+                                       BRANDING
+                                    ========================================================== */
+
+        .auth-brand {
+            margin: 0;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 56px;
+            line-height: 1;
+            font-weight: 600;
+            letter-spacing: -1px;
+            color: white;
+        }
+
+            .auth-brand span {
+                color: #e35d6c;
+            }
+
+        .auth-tagline {
+            max-width: 430px;
+            margin: 17px auto 0;
+            color: rgba(255,255,255,0.72);
+            font-size: 15px;
+            line-height: 1.7;
+            font-weight: 300;
+        }
+
+        .auth-laboratory {
+            margin-top: 14px;
+            color: rgba(255,255,255,0.47);
+            font-size: 11.5px;
+            line-height: 1.6;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        /* =========================================================
+                                       QUALITY BADGE
+                                    ========================================================== */
+
+        .auth-quality {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+            padding: 9px 18px;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 100px;
+            background: rgba(255,255,255,0.035);
+            color: rgba(255,255,255,0.68);
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 1.15px;
+            text-transform: uppercase;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+            .auth-quality i {
+                color: #e35d6c;
+                font-size: 10.5px;
+            }
+
+        /* =========================================================
+                                       RIGHT PANEL
+                                    ========================================================== */
+
+        .auth-right {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 60px;
+            background: white;
+            overflow-y: auto;
+        }
+
+        .auth-form-wrap {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        /* =========================================================
+                                       FORM HEADER
+                                    ========================================================== */
+
+        .auth-form-logo {
+            width: 62px;
+            height: 62px;
+            margin: 0 auto 19px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            background: linear-gradient( 135deg, var(--crimson) 0%, var(--crimson-dark) 100% );
+            box-shadow: 0 10px 25px rgba(181, 43, 73,0.24);
+        }
+
+            .auth-form-logo i {
+                font-size: 25px;
+            }
+
+        .auth-form-title {
+            margin: 0 0 6px;
+            text-align: center;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 39px;
+            line-height: 1;
+            font-weight: 600;
+            letter-spacing: -0.6px;
+            color: var(--navy);
+        }
+
+        .auth-form-sub {
+            margin: 0 0 30px;
+            color: var(--muted);
+            text-align: center;
+            font-size: 12.8px;
+            line-height: 1.6;
+        }
+
+        /* =========================================================
+                                       ALERTS
+                                    ========================================================== */
+
+        .auth-alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding: 12px 15px;
+            border: 0;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+            .auth-alert i {
+                flex-shrink: 0;
+                margin-top: 2px;
+            }
+
+        .auth-alert-success {
+            background: #ecfdf5;
+            color: var(--state-success-dark);
+            border-left: 4px solid var(--state-success);
+        }
+
+        .auth-alert-warning {
+            background: #fffbeb;
+            color: var(--state-warning);
+            border-left: 4px solid var(--state-warning);
+        }
+
+        .auth-alert-danger {
+            background: #fef2f2;
+            color: #991b1b;
+            border-left: 4px solid var(--state-danger-light);
+        }
+
+        /* =========================================================
+                                       FORM
+                                    ========================================================== */
+
+        .auth-field-group {
+            margin-bottom: 18px;
+        }
+
+        .auth-label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--text-soft);
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.85px;
+            text-transform: uppercase;
+        }
+
+        .auth-input-wrap {
+            position: relative;
+        }
+
+        .field-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--placeholder);
+            font-size: 13px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .auth-input {
+            width: 100%;
+            padding: 13px 44px 13px 42px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            background: #fbfcfe;
+            color: var(--text);
+            font-size: 13.5px;
+            line-height: 1.4;
+            outline: none;
+            transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+        }
+
+            .auth-input::placeholder {
+                color: #a0aec0;
+            }
+
+            .auth-input:hover {
+                border-color: var(--border-hover);
+            }
+
+            .auth-input:focus {
+                border-color: var(--crimson);
+                background: white;
+                box-shadow: 0 0 0 3px rgba(181, 43, 73,0.09);
+            }
+
+            .auth-input.input-validation-error {
+                border-color: var(--state-danger-light);
+            }
+
+        .auth-eye-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            width: 32px;
+            height: 32px;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            background: transparent;
+            color: var(--placeholder);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: color 0.15s ease, background 0.15s ease;
+        }
+
+            .auth-eye-btn:hover {
+                color: var(--crimson);
+                background: var(--crimson-tint-soft);
+            }
+
+        /* =========================================================
+                                       VALIDATION
+                                    ========================================================== */
+
+        .field-validation-error,
+        .text-danger {
+            display: block;
+            margin-top: 6px;
+            color: var(--state-danger) !important;
+            font-size: 11.5px;
+            line-height: 1.45;
+        }
+
+        .auth-validation-summary {
+            margin-bottom: 16px;
+        }
+
+            .auth-validation-summary ul {
+                margin: 0;
+                padding-left: 18px;
+            }
+
+        /* =========================================================
+                                       FORM OPTIONS
+                                    ========================================================== */
+
+        .auth-row-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 2px;
+            margin-bottom: 21px;
+        }
+
+        .auth-checkbox {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-soft);
+            font-size: 12.5px;
+            cursor: pointer;
+        }
+
+            .auth-checkbox input {
+                width: 14px;
+                height: 14px;
+                margin: 0;
+                accent-color: var(--crimson);
+                cursor: pointer;
+            }
+
+        .auth-forgot {
+            color: var(--crimson);
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+            .auth-forgot:hover {
+                color: var(--crimson-dark);
+                text-decoration: underline;
+            }
+
+        /* =========================================================
+                                       SUBMIT
+                                    ========================================================== */
+
+        .auth-submit {
+            width: 100%;
+            min-height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 13px 18px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient( 135deg, var(--crimson) 0%, var(--crimson-dark) 100% );
+            color: white;
+            font-size: 13.5px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(181, 43, 73,0.20);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+
+            .auth-submit:hover {
+                background: linear-gradient( 135deg, var(--crimson-dark) 0%, var(--crimson-deep) 100% );
+                transform: translateY(-1px);
+                box-shadow: 0 12px 25px rgba(181, 43, 73,0.28);
+            }
+
+            .auth-submit:active {
+                transform: translateY(0);
+            }
+
+        /* =========================================================
+                                       REGISTER
+                                    ========================================================== */
+
+        .auth-register-block {
+            margin-top: 23px;
+            padding-top: 21px;
+            border-top: 1px solid #edf0f3;
+            text-align: center;
+        }
+
+        .auth-divider {
+            color: var(--muted);
+            font-size: 12.5px;
+            line-height: 1.6;
+        }
+
+        .auth-register {
+            color: var(--crimson);
+            font-weight: 700;
+        }
+
+            .auth-register:hover {
+                color: var(--crimson-dark);
+                text-decoration: underline;
+            }
+
+        .auth-register-hint {
+            margin-top: 5px;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        /* =========================================================
+                                       TRUST ITEMS
+                                    ========================================================== */
+
+        .auth-trust {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 17px;
+            margin-top: 28px;
+            color: #94a3b8;
+            font-size: 10.5px;
+        }
+
+            .auth-trust span {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+            }
+
+            .auth-trust i {
+                color: #cbd5e1;
+                font-size: 10px;
+            }
+
+        /* =========================================================
+                                       RETURN HOME
+                                    ========================================================== */
+
+        .auth-home-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            margin-top: 24px;
+            color: #94a3b8;
+            font-size: 11.5px;
+            font-weight: 500;
+            transition: color 0.15s ease;
+        }
+
+            .auth-home-link:hover {
+                color: var(--crimson);
+            }
+
+            .auth-home-link i {
+                font-size: 10px;
+            }
+
+        /* =========================================================
+                                       TOASTS
+                                    ========================================================== */
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            width: min( calc(100vw - 40px), 430px );
+        }
+
+        .toast-custom {
+            width: 100%;
+            border: 0;
+            border-radius: 11px;
+            overflow: hidden;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+        }
+
+            .toast-custom .toast-header {
+                border: 0;
+                color: white;
+                padding: 10px 13px;
+            }
+
+            .toast-custom .toast-header-success {
+                background: var(--state-success);
+            }
+
+            .toast-custom .toast-header-danger {
+                background: var(--state-danger-light);
+            }
+
+            .toast-custom .toast-header .btn-close {
+                filter: brightness(0) invert(1);
+            }
+
+            .toast-custom .toast-body {
+                padding: 14px 17px;
+                background: white;
+                color: var(--text-soft);
+                font-size: 12.5px;
+                line-height: 1.55;
+            }
+
+        /* =========================================================
+                                       RESPONSIVE
+                                    ========================================================== */
+
+        @@media (max-width: 1050px) {
+
+            .auth-shell {
+                grid-template-columns: 0.9fr 1.1fr;
+            }
+
+            .auth-left {
+                padding: 45px;
+            }
+
+            .auth-right {
+                padding: 45px;
+            }
+
+            .auth-brand {
+                font-size: 48px;
+            }
+
+            .auth-hero-icon-wrap {
+                width: 155px;
+                height: 155px;
+            }
+
+            .auth-hero-icon {
+                width: 120px;
+                height: 120px;
+            }
+
+                .auth-hero-icon i {
+                    font-size: 50px;
+                }
+        }
+
+        @@media (max-width: 850px) {
+
+            .auth-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-left {
+                min-height: auto;
+                padding: 60px 30px 55px;
+            }
+
+            .auth-left-inner {
+                max-width: 650px;
+            }
+
+            .auth-hero-icon-wrap {
+                margin-bottom: 28px;
+            }
+
+            .auth-brand {
+                font-size: 48px;
+            }
+
+            .auth-right {
+                min-height: auto;
+                padding: 55px 30px 65px;
+            }
+        }
+
+        @@media (max-width: 560px) {
+
+            .auth-left {
+                padding: 50px 20px 44px;
+            }
+
+            .auth-right {
+                padding: 42px 20px 55px;
+            }
+
+            .auth-hero-icon-wrap {
+                width: 130px;
+                height: 130px;
+                margin-bottom: 25px;
+            }
+
+            .auth-hero-icon-ring.r2 {
+                inset: -12px;
+            }
+
+            .auth-hero-icon {
+                width: 100px;
+                height: 100px;
+            }
+
+                .auth-hero-icon i {
+                    font-size: 42px;
+                }
+
+            .auth-brand {
+                font-size: 43px;
+            }
+
+            .auth-tagline {
+                font-size: 13.5px;
+            }
+
+            .auth-laboratory {
+                font-size: 10px;
+            }
+
+            .auth-quality {
+                font-size: 9.5px;
+            }
+
+            .auth-form-logo {
+                width: 56px;
+                height: 56px;
+            }
+
+            .auth-form-title {
+                font-size: 34px;
+            }
+
+            .auth-row-between {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 11px;
+            }
+
+            .auth-forgot {
+                align-self: flex-end;
+            }
+        }
+
+        @@media (max-width: 380px) {
+
+            .auth-brand {
+                font-size: 39px;
+            }
+
+            .auth-form-title {
+                font-size: 31px;
+            }
+
+            .auth-trust {
+                gap: 11px 14px;
+            }
+        }
+
+        /* =========================================================
+                                       REDUCED MOTION
+                                    ========================================================== */
+
+        @@media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="auth-shell">
+
+        <!-- =====================================================
+             LEFT BRAND PANEL
+        ====================================================== -->
+
+        <section class="auth-left"
+                 aria-label="HemaLab">
+
+            <div class="bubble b1"></div>
+            <div class="bubble b2"></div>
+            <div class="bubble b3"></div>
+            <div class="bubble b4"></div>
+            <div class="bubble b5"></div>
+            <div class="bubble b6"></div>
+
+            <div class="auth-left-inner">
+
+                <div class="auth-eyebrow">
+                    HemaLab
+                </div>
+
+                <div class="auth-hero-icon-wrap"
+                     aria-hidden="true">
+
+                    <div class="auth-hero-icon-ring"></div>
+
+                    <div class="auth-hero-icon-ring r2"></div>
+
+                    <div class="auth-hero-icon">
+
+                        <i class="fas fa-microscope"></i>
+
+                    </div>
+
+                </div>
+
+                <h1 class="auth-brand">
+                    Hema<span>Lab</span>
+                </h1>
+
+                <p class="auth-tagline">
+                    Secure access to your laboratory
+                    system.
+                </p>
+
+                <p class="auth-laboratory">
+                    Nelson Mandela Bay Haematology
+                    Diagnostic Laboratories
+                </p>
+
+                <div class="auth-quality">
+
+                    <i class="fas fa-certificate"></i>
+
+                    ISO 15189:2022
+
+                    <i class="fas fa-certificate"></i>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- =====================================================
+             RIGHT LOGIN PANEL
+        ====================================================== -->
+
+        <main class="auth-right">
+
+            <div class="auth-form-wrap">
+
+                <div class="auth-form-logo"
+                     aria-hidden="true">
+
+                    <i class="fas fa-droplet"></i>
+
+                </div>
+
+                <h2 class="auth-form-title">
+                    Sign in
+                </h2>
+
+                <p class="auth-form-sub">
+                    Access your HemaLab account
+                </p>
+
+                <!-- SUCCESS MESSAGE -->
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    var message = TempData["SuccessMessage"];
+
+                    TempData.Remove("SuccessMessage");
+
+                    <div class="auth-alert auth-alert-success"
+                         role="alert">
+
+                        <i class="fas fa-circle-check"></i>
+
+                        <div>
+                            @message
+                        </div>
+
+                    </div>
+                }
+
+                @* <!-- FIRST LOGIN MESSAGE -->
+
+                @if (TempData["MustChangePassword"] != null)
+                {
+                    <div class="auth-alert auth-alert-warning"
+                         role="alert">
+
+                        <i class="fas fa-triangle-exclamation"></i>
+
+                        <div>
+                            You must change your password on first login.
+                        </div>
+
+                    </div>
+                } *@
+
+                <form asp-action="Login"
+                      asp-route-returnUrl="@ViewData["ReturnUrl"]"
+                      method="post">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger auth-validation-summary">
+                    </div>
+
+                    <!-- EMAIL -->
+
+                    <div class="auth-field-group">
+
+                        <label asp-for="Email"
+                               class="auth-label">
+                            Email Address
+                        </label>
+
+                        <div class="auth-input-wrap">
+
+                            <i class="fas fa-envelope field-icon"
+                               aria-hidden="true"></i>
+
+                            <input asp-for="Email"
+                                   class="auth-input"
+                                   placeholder="Enter your email address"
+                                   autocomplete="username"
+                                   inputmode="email"
+                                   autocapitalize="none" />
+
+                        </div>
+
+                        <span asp-validation-for="Email"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- PASSWORD -->
+
+                    <div class="auth-field-group">
+
+                        <label asp-for="Password"
+                               class="auth-label">
+                            Password
+                        </label>
+
+                        <div class="auth-input-wrap">
+
+                            <i class="fas fa-lock field-icon"
+                               aria-hidden="true"></i>
+
+                            <input asp-for="Password"
+                                   class="auth-input"
+                                   id="password"
+                                   placeholder="Enter your password"
+                                   autocomplete="current-password" />
+
+                            <button type="button"
+                                    class="auth-eye-btn"
+                                    id="togglePasswordButton"
+                                    aria-label="Show password"
+                                    aria-pressed="false">
+
+                                <i id="eyeIcon"
+                                   class="fas fa-eye"
+                                   aria-hidden="true"></i>
+
+                            </button>
+
+                        </div>
+
+                        <span asp-validation-for="Password"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- OPTIONS -->
+
+                    <div class="auth-row-between">
+
+                        <label class="auth-checkbox">
+
+                            <input asp-for="RememberMe" />
+
+                            <span>
+                                Remember me
+                            </span>
+
+                        </label>
+
+                        <a asp-action="ForgotPassword"
+                           class="auth-forgot">
+                            Forgot password?
+                        </a>
+
+                    </div>
+
+                    <!-- SIGN IN -->
+
+                    <button type="submit"
+                            class="auth-submit">
+
+                        <i class="fas fa-right-to-bracket"
+                           aria-hidden="true"></i>
+
+                        Sign In
+
+                    </button>
+
+                </form>
+
+                <!-- REGISTER -->
+
+                <div class="auth-register-block">
+
+                    <div class="auth-divider">
+
+                        Don't have an account?
+
+                        <a asp-action="Register"
+                           class="auth-register">
+                            Create an Account
+                        </a>
+
+                    </div>
+
+                    <div class="auth-register-hint">
+                        New account registration is available where applicable.
+                    </div>
+
+                </div>
+
+                <!-- TRUST -->
+
+                <div class="auth-trust">
+
+                    <span>
+                        <i class="fas fa-lock"></i>
+                        Secure access
+                    </span>
+
+                    <span>
+                        <i class="fas fa-shield-halved"></i>
+                        Protected account
+                    </span>
+
+                    <span>
+                        <i class="fas fa-envelope"></i>
+                        Email username
+                    </span>
+
+                </div>
+
+                <!-- HOME -->
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="auth-home-link">
+
+                    <i class="fas fa-arrow-left"
+                       aria-hidden="true"></i>
+
+                    Back to HemaLab
+
+                </a>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- =========================================================
+         TOASTS
+    ========================================================== -->
+
+    <div class="toast-container">
+
+        @if (TempData["SuccessToast"] != null)
+        {
+            <div class="toast toast-custom show"
+                 role="alert"
+                 aria-live="assertive"
+                 aria-atomic="true"
+                 id="successToast">
+
+                <div class="toast-header toast-header-success">
+
+                    <i class="fas fa-circle-check me-2"></i>
+
+                    <strong class="me-auto">
+                        Notification
+                    </strong>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="toast"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="toast-body">
+                    @TempData["SuccessToast"]
+                </div>
+
+            </div>
+        }
+
+        @if (TempData["ErrorToast"] != null)
+        {
+            <div class="toast toast-custom show"
+                 role="alert"
+                 aria-live="assertive"
+                 aria-atomic="true"
+                 id="errorToast">
+
+                <div class="toast-header toast-header-danger">
+
+                    <i class="fas fa-circle-exclamation me-2"></i>
+
+                    <strong class="me-auto">
+                        Error
+                    </strong>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="toast"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="toast-body">
+                    @TempData["ErrorToast"]
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+    <!-- =========================================================
+         SCRIPTS
+    ========================================================== -->
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+
+        (function () {
+
+        /* =====================================================
+        PASSWORD VISIBILITY
+        ====================================================== */
+
+        var passwordInput =
+        document.getElementById("password");
+
+        var toggleButton =
+        document.getElementById("togglePasswordButton");
+
+        var eyeIcon =
+        document.getElementById("eyeIcon");
+
+        if (
+        passwordInput &&
+        toggleButton &&
+        eyeIcon
+        ) {
+
+        toggleButton.addEventListener(
+        "click",
+        function () {
+
+        var isPassword =
+        passwordInput.type === "password";
+
+        passwordInput.type =
+        isPassword
+        ? "text"
+        : "password";
+
+        eyeIcon.className =
+        isPassword
+        ? "fas fa-eye-slash"
+        : "fas fa-eye";
+
+        toggleButton.setAttribute(
+        "aria-label",
+        isPassword
+        ? "Hide password"
+        : "Show password"
+        );
+
+        toggleButton.setAttribute(
+        "aria-pressed",
+        isPassword
+        ? "true"
+        : "false"
+        );
+
+        }
+        );
+
+        }
+
+        /* =====================================================
+        TOASTS
+        ====================================================== */
+
+        var successToast =
+        document.getElementById(
+        "successToast"
+        );
+
+        if (successToast) {
+
+        setTimeout(
+        function () {
+
+        var toast =
+        bootstrap.Toast.getOrCreateInstance(
+        successToast
+        );
+
+        toast.hide();
+
+        },
+        5000
+        );
+
+        }
+
+        var errorToast =
+        document.getElementById(
+        "errorToast"
+        );
+
+        if (errorToast) {
+
+        setTimeout(
+        function () {
+
+        var toast =
+        bootstrap.Toast.getOrCreateInstance(
+        errorToast
+        );
+
+        toast.hide();
+
+        },
+        6000
+        );
+
+        }
+
+        })();
+
+    </script>
+
+</body>
+</html>

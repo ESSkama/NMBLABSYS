@@ -1,0 +1,186 @@
+﻿@model NMHL.Models.CategoryMedication
+<partial name="_AdminConsistencyStyles" />
+
+@{
+    ViewData["Title"] = "Add Medication Category";
+}
+
+<style>
+    :root {
+        --crimson: #b52b49;
+        --crimson-dark: #94223b;
+        --crimson-light: #c93044;
+        --crimson-tint: rgba(181, 43, 73, 0.12);
+        --crimson-tint-soft: rgba(181, 43, 73, 0.06);
+        --crimson-tint-border: rgba(181, 43, 73, 0.15);
+        --card-white: #ffffff;
+        --border-light: #e5e7eb;
+        --background-gray: #f8f9fa;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        --state-danger: #b91c1c;
+    }
+
+    .form-card {
+        background: var(--card-white);
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+        overflow: hidden;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .card-header-custom {
+        background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson-light) 100%);
+        padding: 20px 28px;
+    }
+
+        .card-header-custom h4 {
+            color: white;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+    .card-body-custom {
+        padding: 28px;
+    }
+
+    .form-label-custom {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+        letter-spacing: 0.5px;
+        display: block;
+    }
+
+    .form-control-custom {
+        background: var(--background-gray);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 0.9rem;
+        width: 100%;
+        transition: all 0.2s;
+    }
+
+        .form-control-custom:focus {
+            border-color: var(--crimson);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(181, 43, 73, 0.1);
+            background: white;
+        }
+
+    .validation-message {
+        color: var(--state-danger);
+        font-size: 0.75rem;
+        margin-top: 4px;
+        display: block;
+    }
+
+    .form-check-input:checked {
+        background-color: var(--crimson);
+        border-color: var(--crimson);
+    }
+
+    .form-check-label {
+        font-size: 0.85rem;
+        color: var(--text-dark);
+        cursor: pointer;
+    }
+
+    .btn-crimson-custom {
+        background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson-light) 100%);
+        color: white;
+        padding: 10px 24px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 2px 6px rgba(181, 43, 73, 0.25);
+    }
+
+        .btn-crimson-custom:hover {
+            background: linear-gradient(135deg, #4a0c1f 0%, var(--crimson-dark) 100%);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(181, 43, 73, 0.35);
+        }
+
+    .btn-secondary-custom {
+        background: var(--background-gray);
+        color: var(--text-dark);
+        padding: 10px 24px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        border: 1px solid var(--border-light);
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-secondary-custom:hover {
+            background: var(--border-light);
+            color: var(--text-dark);
+        }
+</style>
+
+<div class="container-fluid py-4">
+    <partial name="_AdminBackLink" />
+    <div class="form-card shadow-sm">
+        <div class="card-header-custom">
+            <h4>
+                <i class="fas fa-plus-circle"></i>
+                Add Medication Category
+            </h4>
+        </div>
+
+        <div class="card-body-custom">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="validation-message mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="CategoryName" class="form-label-custom">
+                        Category Name <span class="text-danger">*</span>
+                    </label>
+                    <input asp-for="CategoryName" class="form-control-custom"
+                           placeholder="e.g., Antibiotic, Analgesic, Antihypertensive" maxlength="50" />
+                    <span asp-validation-for="CategoryName" class="validation-message"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label-custom">Description <span class="text-danger">*</span></label>
+                    <textarea asp-for="Description" class="form-control-custom" rows="3"
+                              placeholder="Brief description of this category..." maxlength="200" required data-val="true" data-val-required="Description is required."></textarea>
+                    <span asp-validation-for="Description" class="validation-message"></span>
+                </div>
+
+                <p class="mb-3 text-muted">New categories are active when created.</p>
+
+                <div class="d-flex justify-content-between pt-3 border-top">
+                    <a asp-action="Index" class="btn-secondary-custom admin-action admin-action--neutral">
+                        <i class="fas fa-arrow-left"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn-crimson-custom admin-action admin-action--primary">
+                        <i class="fas fa-save"></i> Save Category
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

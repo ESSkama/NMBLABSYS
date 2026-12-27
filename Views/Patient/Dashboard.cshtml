@@ -1,0 +1,353 @@
+﻿@model PatientDashboardViewModel
+
+@{
+    ViewData["Title"] = "Patient Dashboard";
+}
+
+
+
+<div class="container-fluid py-4 patient-review-page pt-refresh pt-dashboard">
+    <div class="welcome-banner">
+        <div class="welcome-content">
+            <div class="welcome-greeting">
+                <div class="welcome-avatar">
+                    <i class="fas fa-user-injured"></i>
+                </div>
+                <div>
+                    <h1 class="welcome-title">Welcome back, @Model.Patient.FullName</h1>
+                    <p class="welcome-meta">Your health information, results and care — in one place.</p>
+                </div>
+            </div>
+            <div class="welcome-account-link">
+                <i class="fas fa-user-cog"></i>
+                Manage account:
+                <a asp-action="EditProfile">Edit profile</a>
+                <span class="divider">·</span>
+                <a asp-controller="Account" asp-action="ChangePassword">Change password</a>
+            </div>
+        </div>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <a asp-controller="PatientMedical" asp-action="Index" asp-route-section="conditions"
+               class="stat-card">
+                <div class="stat-card-inner">
+                    <div>
+                        <p class="stat-label">
+                            <i class="fas fa-notes-medical"></i> Conditions
+                        </p>
+                        <h2 class="stat-value">@Model.ConditionCount</h2>
+                        <p class="stat-sub">
+                            <i class="fas fa-check-circle stat-active"></i>
+                            <strong class="stat-active">@Model.ActiveConditions</strong> active
+                        </p>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-notes-medical"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <a asp-controller="PatientMedical" asp-action="Index" asp-route-section="allergies"
+               class="stat-card">
+                <div class="stat-card-inner">
+                    <div>
+                        <p class="stat-label">
+                            <i class="fas fa-allergies"></i> Allergies
+                        </p>
+                        <h2 class="stat-value">@Model.AllergyCount</h2>
+                        <p class="stat-sub">
+                            <i class="fas fa-check-circle stat-active"></i>
+                            <strong class="stat-active">@Model.ActiveAllergies</strong> active
+                        </p>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-allergies"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <a asp-controller="PatientMedical" asp-action="Index" asp-route-section="medications"
+               class="stat-card">
+                <div class="stat-card-inner">
+                    <div>
+                        <p class="stat-label">
+                            <i class="fas fa-pills"></i> Medications
+                        </p>
+                        <h2 class="stat-value">@Model.MedicationCount</h2>
+                        <p class="stat-sub">
+                            <i class="fas fa-check-circle stat-active"></i>
+                            <strong class="stat-active">@Model.ActiveMedications</strong> active
+                        </p>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-pills"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <a asp-action="TestResults" class="stat-card">
+                <div class="stat-card-inner">
+                    <div>
+                        <p class="stat-label">
+                            <i class="fas fa-flask"></i> Test Requests
+                        </p>
+                        <h2 class="stat-value">@Model.TestRequestCount</h2>
+                        <p class="stat-sub">
+                            <i class="fas fa-clock stat-pending"></i>
+                            <strong class="stat-pending">@Model.PendingTestRequests</strong> pending
+                        </p>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+    <div class="quick-actions">
+        <p class="quick-actions-label">
+            <i class="fas fa-bolt"></i> Quick Actions
+        </p>
+        <div class="quick-actions-buttons">
+            <a asp-controller="PatientMedical" asp-action="Index" class="btn-quick">
+                <i class="fas fa-file-medical"></i> My Medical History
+            </a>
+            <a asp-action="TestResults" class="btn-quick">
+                <i class="fas fa-flask"></i> View Test Results
+            </a>
+            <a asp-controller="TestTracking" asp-action="Index" class="btn-quick">
+                <i class="fas fa-chart-line"></i> Track Test Trends
+            </a>
+            <a asp-controller="Consent" asp-action="Index" class="btn-quick">
+                <i class="fas fa-user-shield"></i> Manage Consent
+            </a>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <div class="recent-panel">
+                <div class="recent-panel-header">
+                    <h2 class="recent-panel-title">
+                        <i class="fas fa-flask"></i> Recent Test Requests
+                    </h2>
+                    <a asp-action="TestResults" class="btn-view-all">
+                        View All
+                    </a>
+                </div>
+                <div class="recent-panel-body">
+                    @if (Model.RecentTestRequests != null && Model.RecentTestRequests.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="test-table">
+                                <thead>
+                                    <tr>
+                                        <th>Request Date</th>
+                                        <th>Doctor</th>
+                                        <th>Tests</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var request in Model.RecentTestRequests.Take(5))
+                                    {
+                                        var statusClass = request.Status?.Replace(" ", "").ToLowerInvariant() switch
+                                        {
+                                            "submitted" => "badge-status-submitted",
+                                            "samplesreceived" => "badge-status-samplesreceived",
+                                            "inprogress" => "badge-status-inprogress",
+                                            "completed" => "badge-status-completed",
+                                            "releasedbydoctor" => "badge-status-releasedbydoctor",
+                                            "cancelled" => "badge-status-cancelled",
+                                            _ => "badge-inactive"
+                                        };
+                                        <tr>
+                                            <td>@request.RequestDateFormatted</td>
+                                            <td>@request.DoctorName</td>
+                                            <td>@request.TestCount test@(request.TestCount == 1 ? "" : "s")</td>
+                                            <td>
+                                                <span class="status-badge @statusClass">
+                                                    @request.Status
+                                                </span>
+                                            </td>
+                                            <td class="text-end">
+                                                <a asp-action="TestProgress" asp-route-id="@request.TestRequestId"
+                                                   class="btn-table-action">
+                                                    <i class="fas fa-eye"></i> View
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state-small">
+                            <i class="fas fa-flask"></i>
+                            <p>No test requests found</p>
+                            <small>Your doctor will create test requests when needed.</small>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="recent-panel">
+                <div class="recent-panel-header">
+                    <h2 class="recent-panel-title">
+                        <i class="fas fa-notes-medical"></i> Recent Conditions
+                    </h2>
+                    <a asp-controller="PatientMedical" asp-action="Index" asp-route-section="conditions"
+                       class="btn-view-all">
+                        View All
+                    </a>
+                </div>
+                <div class="recent-panel-body">
+                    @if (Model.RecentConditions != null && Model.RecentConditions.Any())
+                    {
+                        <ul class="recent-list">
+                            @foreach (var condition in Model.RecentConditions.Take(3))
+                            {
+                                <li class="recent-item">
+                                    <div class="recent-item-top">
+                                        <p class="recent-item-name">@condition.ConditionName</p>
+                                        @if (condition.IsActive)
+                                        {
+                                            <span class="status-badge badge-active">
+                                                <i class="fas fa-check-circle"></i> Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="status-badge badge-inactive">
+                                                <i class="fas fa-circle"></i> Inactive
+                                            </span>
+                                        }
+                                    </div>
+                                    <div class="recent-item-meta">
+                                        <i class="fas fa-calendar-alt"></i> @condition.DiagnosisDateFormatted
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <div class="empty-state-small">
+                            <i class="fas fa-notes-medical"></i>
+                            <p>No conditions recorded</p>
+                            <small>Add conditions in My Medical History.</small>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="recent-panel">
+                <div class="recent-panel-header">
+                    <h2 class="recent-panel-title">
+                        <i class="fas fa-allergies"></i> Recent Allergies
+                    </h2>
+                    <a asp-controller="PatientMedical" asp-action="Index" asp-route-section="allergies"
+                       class="btn-view-all">
+                        View All
+                    </a>
+                </div>
+                <div class="recent-panel-body">
+                    @if (Model.RecentAllergies != null && Model.RecentAllergies.Any())
+                    {
+                        <ul class="recent-list">
+                            @foreach (var allergy in Model.RecentAllergies.Take(3))
+                            {
+                                var severityClass = allergy.SeverityDisplay?.ToLower() switch
+                                {
+                                    "mild" => "badge-severity-mild",
+                                    "moderate" => "badge-severity-moderate",
+                                    "severe" => "badge-severity-severe",
+                                    _ => "badge-severity-unknown"
+                                };
+                                <li class="recent-item">
+                                    <div class="recent-item-top">
+                                        <p class="recent-item-name">@allergy.AllergyName</p>
+                                        <span class="status-badge @severityClass">
+                                            <i class="fas fa-exclamation-triangle"></i> @allergy.SeverityDisplay
+                                        </span>
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(allergy.ReactionDescription))
+                                    {
+                                        <div class="recent-item-meta">
+                                            <i class="fas fa-comment-medical"></i>
+                                            @(allergy.ReactionDescription.Length > 50
+                                                                            ? allergy.ReactionDescription.Substring(0, 50) + "…"
+                                                                            : allergy.ReactionDescription)
+                            </div>
+                                                        }
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <div class="empty-state-small">
+                            <i class="fas fa-allergies"></i>
+                            <p>No allergies recorded</p>
+                            <small>Add allergies in My Medical History.</small>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="recent-panel">
+                <div class="recent-panel-header">
+                    <h2 class="recent-panel-title">
+                        <i class="fas fa-pills"></i> Current Medications
+                    </h2>
+                    <a asp-controller="PatientMedical" asp-action="Index" asp-route-section="medications"
+                       class="btn-view-all">
+                        View All
+                    </a>
+                </div>
+                <div class="recent-panel-body">
+                    @if (Model.CurrentMedications != null && Model.CurrentMedications.Any())
+                    {
+                        <ul class="recent-list">
+                            @foreach (var medication in Model.CurrentMedications.Take(3))
+                            {
+                                <li class="recent-item">
+                                    <div class="recent-item-top">
+                                        <p class="recent-item-name">@medication.MedicationName</p>
+                                        <span class="status-badge badge-active">
+                                            <i class="fas fa-check-circle"></i> Active
+                                        </span>
+                                    </div>
+                                    <div class="recent-item-meta">
+                                        <i class="fas fa-prescription"></i>
+                                        @medication.Dosage · @medication.Frequency
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <div class="empty-state-small">
+                            <i class="fas fa-pills"></i>
+                            <p>No medications recorded</p>
+                            <small>Record prescribed medication in My Medical History.</small>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

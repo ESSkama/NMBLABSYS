@@ -1,0 +1,163 @@
+﻿@model NMHL.Models.ViewModels.EditTechnicianViewModel
+
+@{
+    ViewData["Title"] = "Edit Technician";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">
+                        <i class="fas fa-microscope text-warning me-2"></i> Edit Technician
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="EditTechnician" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <input type="hidden" asp-for="TechnicianId" />
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="FirstName" class="form-label fw-bold">
+                                        First Name <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="FirstName" class="form-control" />
+                                    <span asp-validation-for="FirstName" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="LastName" class="form-label fw-bold">
+                                        Last Name <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="LastName" class="form-control" />
+                                    <span asp-validation-for="LastName" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Email" class="form-label fw-bold">
+                                Email <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="PhoneNumber" class="form-label fw-bold">
+                                        Contact Number <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="PhoneNumber" class="form-control" />
+                                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="IDNumber" class="form-label fw-bold">
+                                        ID Number <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="IDNumber" class="form-control" />
+                                    <span asp-validation-for="IDNumber" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="EmployeeNumber" class="form-label fw-bold">
+                                Employee Number <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="EmployeeNumber" class="form-control" />
+                            <span asp-validation-for="EmployeeNumber" class="text-danger"></span>
+                        </div>
+
+                        <!-- Active Status - Readonly/Display only -->
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Status</label>
+                            <div>
+                                @if (Model.IsActive)
+                                {
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check-circle me-1"></i> Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-times-circle me-1"></i> Inactive
+                                    </span>
+                                }
+                            </div>
+                            <small class="text-muted">Status can only be changed using Activate/Deactivate buttons.</small>
+                        </div>
+
+                        <!-- Test Types -->
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Assigned Test Types</label>
+                            <div class="mt-2" id="testTypesContainer">
+                                @if (ViewBag.TestTypes != null && ((List<TestType>)ViewBag.TestTypes).Any())
+                                {
+                                    <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" id="selectAllTests" />
+                                        <label class="form-check-label" for="selectAllTests">Select All</label>
+                                    </div>
+                                    <div class="mt-2">
+                                        @foreach (var testType in ViewBag.TestTypes as List<TestType>)
+                                        {
+                                            var isChecked = Model.SelectedTestTypeIds != null && Model.SelectedTestTypeIds.Contains(testType.TestTypeId);
+                                            <div class="form-check">
+                                                <input type="checkbox" class="form-check-input test-checkbox" 
+                                                       name="SelectedTestTypeIds" value="@testType.TestTypeId" 
+                                                       id="test_@testType.TestTypeId"
+                                                       @(isChecked ? "checked" : "") />
+                                                <label class="form-check-label" for="test_@testType.TestTypeId">
+                                                    @testType.TestName
+                                                </label>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="text-muted">No test types available.</p>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save me-1"></i> Update Technician
+                            </button>
+                            <a asp-action="ManageTechnicians" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Select All functionality
+            const selectAllTests = document.getElementById('selectAllTests');
+            if (selectAllTests) {
+                selectAllTests.addEventListener('change', function() {
+                    var checkboxes = document.querySelectorAll('.test-checkbox');
+                    checkboxes.forEach(function(cb) {
+                        cb.checked = selectAllTests.checked;
+                    });
+                });
+            }
+        });
+    </script>
+}

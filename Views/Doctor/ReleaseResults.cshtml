@@ -1,0 +1,326 @@
+﻿@model NMHL.Models.ViewModels.DoctorReleaseResultsViewModel
+
+@{
+    ViewData["Title"] = "Release Test Results";
+    var selectedIds = Model.SelectedDetailIds ?? new List<int>();
+    var availableTests = Model.AvailableTests ?? new List<NMHL.Models.TestRequestDetail>();
+}
+
+<style>
+    :root {
+        --crimson: #a01e2d;
+        --crimson-dark: #7a1522;
+        --crimson-light: #c93044;
+        --crimson-soft: rgba(160, 30, 45, 0.07);
+        --crimson-border: rgba(160, 30, 45, 0.18);
+        --border: #e5e7eb;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+    }
+
+    .release-page { padding-top: 1.5rem; padding-bottom: 2.5rem; }
+    .release-page .page-header {
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 1rem; flex-wrap: wrap; margin-bottom: 1.4rem;
+    }
+    .release-page .page-title {
+        font-size: 1.3rem; font-weight: 700; color: var(--text-dark); margin: 0;
+    }
+    .release-page .page-subtitle {
+        color: var(--text-muted); font-size: 0.8rem; margin: 5px 0 0;
+    }
+    .release-page .request-number { color: var(--crimson); }
+    .release-page .btn-back {
+        display: inline-flex; align-items: center; gap: 7px;
+        background: white; border: 1px solid var(--border); border-radius: 8px;
+        padding: 8px 13px; color: var(--text-muted); text-decoration: none;
+        font-size: 0.79rem; font-weight: 600;
+    }
+    .release-page .btn-back:hover {
+        color: var(--crimson); border-color: var(--crimson-border);
+        background: var(--crimson-soft);
+    }
+    .release-page .detail-card {
+        border: 1px solid var(--border); background: white; border-radius: 14px;
+        overflow: hidden; margin-bottom: 1.2rem;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+    .release-page .detail-card-header {
+        padding: 0.9rem 1.1rem; font-size: 0.86rem; font-weight: 700;
+        background: linear-gradient(90deg, var(--crimson-soft), white);
+        border-bottom: 1px solid var(--border); color: var(--text-dark);
+    }
+    .release-page .detail-card-header i { color: var(--crimson); }
+    .release-page .detail-card-body { padding: 1.1rem; }
+    .release-page .info-label {
+        color: var(--text-muted); font-size: 0.68rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 5px;
+    }
+    .release-page .info-value { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); }
+    .release-page .section-helper { color: var(--text-muted); font-size: 0.79rem; margin: 0 0 0.9rem; }
+    .release-page .select-all-row {
+        padding: 12px; background: #f9fafb; border: 1px solid var(--border);
+        border-radius: 9px; margin-bottom: 13px;
+    }
+    .release-page .form-check-input { cursor: pointer; border-color: #abb2bf; }
+    .release-page .form-check-input:checked {
+        background-color: var(--crimson); border-color: var(--crimson);
+    }
+    .release-page .form-check-label { cursor: pointer; }
+    .release-page .test-choice {
+        display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--border);
+        border-radius: 9px; padding: 13px; margin-bottom: 9px;
+    }
+    .release-page .test-choice:hover { border-color: var(--crimson-border); }
+    .release-page .test-title { font-size: 0.82rem; font-weight: 700; color: var(--text-dark); }
+    .release-page .test-result { margin-top: 4px; color: var(--text-muted); font-size: 0.78rem; }
+    .release-page .verified-tag {
+        flex-shrink: 0; font-size: 0.68rem; font-weight: 700;
+        background: #d1e7dd; color: #0f5132; padding: 4px 9px; border-radius: 20px;
+        margin-left: auto;
+    }
+    .release-page .form-control {
+        border: 1px solid var(--border); border-radius: 8px;
+        font-size: 0.82rem; padding: 10px 12px;
+    }
+    .release-page .form-control:focus {
+        border-color: var(--crimson); box-shadow: 0 0 0 3px var(--crimson-soft);
+    }
+    /* Meeting information appears only in the email-preview dialog. */
+    .release-page .meeting-dialog {
+        width: min(650px, calc(100vw - 32px)); max-height: calc(100vh - 32px);
+        margin: auto; padding: 0; border: 1px solid var(--border);
+        border-radius: 14px; box-shadow: 0 20px 65px rgba(15, 23, 42, 0.25);
+        color: var(--text-dark); background: white; overflow-y: auto;
+    }
+    .release-page .meeting-dialog::backdrop {
+        background: rgba(17, 24, 39, 0.58);
+    }
+    .release-page .meeting-dialog-header {
+        padding: 17px 21px; border-bottom: 1px solid var(--border);
+        background: linear-gradient(90deg, var(--crimson-soft), white);
+    }
+    .release-page .meeting-dialog-title {
+        margin: 0; font-size: 1rem; font-weight: 700;
+    }
+    .release-page .meeting-dialog-title i { color: var(--crimson); }
+    .release-page .meeting-dialog-body { padding: 19px 21px; }
+    .release-page .meeting-email-subject {
+        font-size: 0.8rem; margin: 0 0 13px; color: var(--text-dark);
+    }
+    .release-page .meeting-preview {
+        background: #f9fafb; border-left: 3px solid var(--crimson);
+        border-radius: 0 8px 8px 0; padding: 14px;
+        color: var(--text-dark); font-size: 0.81rem; line-height: 1.65;
+    }
+    .release-page .meeting-preview p { margin: 0 0 9px; }
+    .release-page .meeting-preview p:last-child { margin-bottom: 0; }
+    .release-page .meeting-hint {
+        color: var(--text-muted); font-size: 0.75rem; margin-top: 11px;
+    }
+    .release-page .meeting-dialog-actions {
+        display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px;
+        padding: 15px 21px; border-top: 1px solid var(--border);
+    }
+    .release-page .btn-meeting-send {
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        border: 1px solid var(--crimson); border-radius: 8px; padding: 10px 15px;
+        color: white; background: var(--crimson); font-size: 0.8rem; font-weight: 700;
+    }
+    .release-page .btn-meeting-send:hover { background: var(--crimson-dark); }
+    .release-page .footer-actions {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+        gap: 9px; margin-top: 1.3rem;
+    }
+    .release-page .btn-meeting, .release-page .btn-submit-release {
+        display: inline-flex; justify-content: center; align-items: center; gap: 7px;
+        border-radius: 8px; padding: 10px 15px; font-size: 0.8rem; font-weight: 700;
+        cursor: pointer;
+    }
+    .release-page .btn-meeting {
+        color: var(--crimson); background: white; border: 1px solid var(--crimson-border);
+    }
+    .release-page .btn-meeting:hover { background: var(--crimson-soft); }
+    .release-page .btn-submit-release {
+        background: linear-gradient(135deg, var(--crimson-dark), var(--crimson-light));
+        color: white; border: 1px solid transparent;
+    }
+    .release-page .btn-submit-release:hover { background: var(--crimson-dark); }
+    .release-page .btn-submit-release:disabled { opacity: 0.55; cursor: not-allowed; }
+    @@media (max-width: 600px) {
+        .release-page .footer-actions > * { flex: 1 1 100%; text-align: center; }
+        .release-page .test-choice { flex-wrap: wrap; }
+    }
+</style>
+
+<div class="container-fluid release-page">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="status">
+            <i class="fas fa-check-circle me-2" aria-hidden="true"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["WarningMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2" aria-hidden="true"></i>
+            @TempData["WarningMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Release Results <span class="request-number">@Model.RequestNumber</span></h1>
+            <p class="page-subtitle">Select verified results to release to the patient.</p>
+        </div>
+        <a asp-controller="Doctor" asp-action="ResultDetails" asp-route-id="@Model.TestRequestId" class="btn-back">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Results
+        </a>
+    </div>
+
+    <div class="detail-card">
+        <div class="detail-card-header"><i class="fas fa-file-medical me-2" aria-hidden="true"></i> Patient &amp; Release Summary</div>
+        <div class="detail-card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="info-label">Patient</div>
+                    <div class="info-value">@Model.PatientName</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-label">Request Number</div>
+                    <div class="info-value">@Model.RequestNumber</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-label">Available for Release</div>
+                    <div class="info-value">@availableTests.Count verified test(s)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Release and meeting are separate POST actions. Request Meeting never releases results. -->
+    <form id="releaseResultsForm" asp-controller="Doctor" asp-action="ReleaseResults" method="post">
+        <input asp-for="TestRequestId" type="hidden" />
+        <input type="hidden" name="ReleaseOption" value="0" />
+
+        <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
+
+        <div class="detail-card">
+            <div class="detail-card-header"><i class="fas fa-vials me-2" aria-hidden="true"></i> Select Results to Release</div>
+            <div class="detail-card-body">
+                <p class="section-helper">Only verified and completed results appear here. Select individual tests, or release the whole request when all remaining tests are ready.</p>
+                <div class="select-all-row">
+                    <div class="form-check mb-0">
+                        <input asp-for="ReleaseAll" class="form-check-input" id="releaseAllCheck" />
+                        <label for="releaseAllCheck" class="form-check-label fw-semibold" style="font-size:0.82rem;">Release entire request</label>
+                    </div>
+                    <div class="small text-muted mt-1 ms-4">The whole request can be released only if all remaining tests have been completed and verified.</div>
+                </div>
+                @if (availableTests.Any())
+                {
+                    @foreach (var test in availableTests)
+                    {
+                        var selected = selectedIds.Contains(test.TestRequestDetailId);
+                        <label class="test-choice" for="test-@test.TestRequestDetailId">
+                            <input class="form-check-input test-selector mt-1" type="checkbox"
+                                   id="test-@test.TestRequestDetailId"
+                                   name="SelectedDetailIds"
+                                   value="@test.TestRequestDetailId"
+                                   checked="@selected" />
+                            <span>
+                                <span class="test-title d-block">@test.TestType.TestName</span>
+                                <span class="test-result d-block">@test.ResultValue @test.TestType.UnitsOfMeasurement</span>
+                            </span>
+                            <span class="verified-tag"><i class="fas fa-check-circle me-1" aria-hidden="true"></i> Verified</span>
+                        </label>
+                    }
+                }
+                else
+                {
+                    <div class="text-muted small py-3">No verified, unreleased tests are currently available.</div>
+                }
+            </div>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-card-header"><i class="fas fa-comment-medical me-2" aria-hidden="true"></i> Doctor's Note to Patient</div>
+            <div class="detail-card-body">
+                <label asp-for="ReleaseNote" class="info-label d-block mb-2">Release Note</label>
+                <textarea asp-for="ReleaseNote" class="form-control" rows="4" maxlength="1000"
+                          placeholder="Enter the message that will accompany the released results..."></textarea>
+                <span asp-validation-for="ReleaseNote" class="text-danger small"></span>
+                <div class="section-helper mt-2 mb-0">Required when releasing results. Included in the patient's release notification.</div>
+            </div>
+        </div>
+    </form>
+
+    <form id="requestMeetingForm" asp-controller="Doctor" asp-action="RequestResultsMeeting" method="post">
+        <input type="hidden" name="id" value="@Model.TestRequestId" />
+    </form>
+
+    <div class="footer-actions">
+        <a asp-controller="Doctor" asp-action="ResultDetails" asp-route-id="@Model.TestRequestId" class="btn-back">Cancel</a>
+        <button type="button" id="openMeetingPreview" class="btn-meeting" aria-haspopup="dialog" aria-controls="requestMeetingPreviewDialog">
+            <i class="fas fa-calendar-alt" aria-hidden="true"></i> Request Meeting
+        </button>
+        <button type="submit" form="releaseResultsForm" class="btn-submit-release" disabled="@(availableTests.Count == 0)">
+            <i class="fas fa-paper-plane" aria-hidden="true"></i> Release Results
+        </button>
+    </div>
+
+    <!-- A meeting is a separate action: the preview never submits the release form. -->
+    <dialog id="requestMeetingPreviewDialog" class="meeting-dialog"
+            aria-labelledby="meetingPreviewTitle" aria-describedby="meetingPreviewDescription">
+        <div class="meeting-dialog-header">
+            <h2 id="meetingPreviewTitle" class="meeting-dialog-title">
+                <i class="fas fa-envelope-open-text me-2" aria-hidden="true"></i>Meeting Request Email Preview
+            </h2>
+        </div>
+        <div class="meeting-dialog-body">
+            <p id="meetingPreviewDescription" class="section-helper">
+                Review the email that will be sent to the patient before confirming.
+            </p>
+            <p class="meeting-email-subject"><strong>Subject:</strong> Please Arrange a Meeting with Your Doctor</p>
+            <div class="meeting-preview">
+                <p><strong>Request to Arrange a Meeting</strong></p>
+                <p>Dear @Model.PatientName,</p>
+                <p>Dr @ViewBag.DoctorName would like to meet with you to discuss your recent laboratory test results for request <strong>@Model.RequestNumber</strong>.</p>
+                <p>Please contact the doctor's practice to arrange a suitable appointment.</p>
+                <p><strong>Doctor's contact details:</strong><br />
+                    Phone: @ViewBag.DoctorPhone<br />
+                    Email: @ViewBag.DoctorEmail</p>
+                <p>This message does not include or release your test results.</p>
+                <p>Kind regards,<br />NMB Hematology Laboratory</p>
+            </div>
+            <p class="meeting-hint mb-0">
+                <i class="fas fa-info-circle me-1" aria-hidden="true"></i>
+                Sending the email does not create an appointment or release any test results.
+            </p>
+        </div>
+        <div class="meeting-dialog-actions">
+            <button type="button" id="cancelMeetingPreview" class="btn-back">Cancel</button>
+            <button type="submit" form="requestMeetingForm" class="btn-meeting-send">
+                <i class="fas fa-paper-plane" aria-hidden="true"></i> Send Email
+            </button>
+        </div>
+    </dialog>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const dialog = document.getElementById('requestMeetingPreviewDialog');
+            const openButton = document.getElementById('openMeetingPreview');
+            const cancelButton = document.getElementById('cancelMeetingPreview');
+            if (!dialog || !openButton || !cancelButton) return;
+
+            openButton.addEventListener('click', () => dialog.showModal());
+            cancelButton.addEventListener('click', () => dialog.close());
+            dialog.addEventListener('close', () => openButton.focus());
+        })();
+    </script>
+}

@@ -1,0 +1,1340 @@
+﻿@model IEnumerable<OrderListViewModel>
+
+@{
+    ViewData["Title"] = "Orders";
+}
+
+<style>
+    /* Stock Level Row Highlighting */
+    .row-out-of-stock {
+        background-color: #f8d7da !important;
+    }
+
+    .row-critical {
+        background-color: #fce4e4 !important;
+    }
+
+    .row-low-stock {
+        background-color: #fff3cd !important;
+    }
+
+    .row-normal {
+        background-color: #d1e7dd !important;
+    }
+
+    /* Status Badges */
+    .badge-out-of-stock {
+        background-color: #dc3545 !important;
+        color: #fff !important;
+    }
+
+    .badge-critical {
+        background-color: #e74a3b !important;
+        color: #fff !important;
+    }
+
+    .badge-low-stock {
+        background-color: #ffc107 !important;
+        color: #000 !important;
+    }
+
+    .badge-normal {
+        background-color: #28a745 !important;
+        color: #fff !important;
+    }
+
+    /* Supplier Group Header - NOW MATCHES CONSUMABLES */
+    .supplier-group-header {
+        background-color: #e2e2e2 !important; /* Light gray background */
+        color: #b02a37 !important; /* Crimson text */
+        font-weight: 600;
+        cursor: pointer;
+        border-bottom: 1px solid #ddd !important;
+    }
+
+        .supplier-group-header:hover {
+            background-color: #d4d4d4 !important;
+        }
+
+        .supplier-group-header td {
+            padding: 10px 15px !important;
+        }
+
+        .supplier-group-header .text-crimson {
+            color: #b02a37 !important; /* Crimson for the supplier name */
+            font-size: 1.05rem;
+        }
+
+        .supplier-group-header i {
+            color: #b02a37 !important; /* Crimson for the truck icon */
+        }
+
+        .supplier-group-header .badge {
+            font-size: 0.85rem;
+            padding: 5px 10px;
+            background-color: #333 !important; /* Dark badge */
+            color: #fff !important;
+        }
+
+    .order-row {
+        transition: background-color 0.2s;
+    }
+
+        .order-row:hover {
+            background-color: #f8f9fa !important;
+        }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 6px;
+        flex-wrap: nowrap;
+    }
+
+        .action-buttons .btn {
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            border-radius: 6px;
+        }
+
+    /* Receive Modal */
+    .list-group-item {
+        border-left: none;
+        border-right: none;
+        padding: 12px 15px;
+    }
+
+        .list-group-item:first-child {
+            border-top: none;
+        }
+
+        .list-group-item:last-child {
+            border-bottom: none;
+        }
+
+    .item-checkbox {
+        transform: scale(1.2);
+        margin-right: 10px;
+        cursor: pointer;
+    }
+
+        .item-checkbox:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+    .received-item {
+        opacity: 0.7;
+        background-color: #f8f9fa;
+    }
+
+        .received-item .form-check-input:disabled {
+            opacity: 0.5;
+        }
+
+    /* ============================================
+                       Page title icon — crimson
+                       ============================================ */
+    .fa-shopping-cart.text-primary {
+        color: #b02a37 !important;
+    }
+
+    /* ============================================
+                       Primary buttons (Create Order) — crimson
+                       ============================================ */
+    .btn-primary {
+        background-color: #b02a37 !important;
+        border-color: #b02a37 !important;
+        color: #fff !important;
+    }
+
+        .btn-primary:hover,
+        .btn-primary:focus,
+        .btn-primary:active {
+            background-color: #8b1e2a !important;
+            border-color: #8b1e2a !important;
+        }
+</style>
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">
+            <i class="fas fa-shopping-cart text-primary me-2"></i> Orders
+        </h4>
+        <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createOrderModal">
+            <i class="fas fa-plus me-1"></i> Create Order
+        </button>
+    </div>
+
+    <!-- Search -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white">
+                    <i class="fas fa-search text-muted"></i>
+                </span>
+                <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Search by order number or supplier..." />
+            </div>
+        </div>
+        <div class="col-md-6 text-end">
+            <span class="text-muted small" id="resultCount">@Model.Count()</span>
+            <span class="text-muted small"> order(s) found</span>
+        </div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 table-sm" id="orderTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th style="width: 50px;"></th>
+                            <th>Order #</th>
+                            <th>Supplier</th>
+                            <th>Date Created</th>
+                            <th>Items</th>
+                            <th>Status</th>
+                            <th style="width: 200px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            var groupedOrders = Model.GroupBy(o => o.SupplierName);
+
+                            @foreach (var group in groupedOrders)
+                            {
+                                var supplierName = group.Key;
+                                var orderCount = group.Count();
+
+                                <!-- Removed the ID and chevron icon here -->
+                                <tr class="supplier-group-header" data-supplier="@supplierName">
+                                    <td colspan="7" style="cursor: pointer;" onclick="toggleSupplierGroup('@supplierName')">
+                                        <i class="fas fa-truck me-2"></i>
+                                        <span class="text-crimson">@supplierName</span>
+                                        <span class="badge ms-2">@orderCount order(s)</span>
+                                    </td>
+                                </tr>
+
+                                @foreach (var order in group)
+                                {
+                                    <tr class="order-row supplier-group-@supplierName.Replace(" ", "_")" data-supplier="@supplierName">
+                                        <td></td>
+                                        <td>
+                                            <strong>@order.OrderNumber</strong>
+                                        </td>
+                                        <td>@order.SupplierName</td>
+                                        <td>@order.DateCreated.ToString("yyyy-MM-dd HH:mm")</td>
+                                        <td>
+                                            <span class="badge bg-secondary">@order.TotalItems items</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-@order.StatusClass">
+                                                @order.OrderStatus
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button type="button" class="btn btn-outline-info btn-sm"
+                                                        onclick="openOrderDetailsModal(@order.OrderId)"
+                                                        title="View order details"
+                                                        data-bs-toggle="tooltip">
+                                                    View
+                                                </button>
+
+                                                @if (order.OrderStatus != "Complete" && order.OrderStatus != "Cancelled")
+                                                {
+                                                    <button type="button" class="btn btn-success btn-sm"
+                                                            onclick="openReceiveOrderModal(@order.OrderId, '@order.OrderNumber')"
+                                                            title="Mark the entire order as received"
+                                                            data-bs-toggle="tooltip">
+                                                        Receive
+                                                    </button>
+                                                }
+
+                                                @if (order.OrderStatus == "Ordered")
+                                                {
+                                                    <button type="button" class="btn btn-danger btn-sm"
+                                                            onclick="openCancelModal(@order.OrderId, '@order.OrderNumber')"
+                                                            title="Cancel this order"
+                                                            data-bs-toggle="tooltip">
+                                                        Cancel
+                                                    </button>
+                                                }
+                                                else if (order.OrderStatus == "PartiallyComplete")
+                                                {
+                                                    <button type="button" class="btn btn-outline-secondary btn-sm"
+                                                            disabled
+                                                            title="Some items have already been received. Cancel the remaining items individually from the View Order details."
+                                                            data-bs-toggle="tooltip">
+                                                        Cancel
+                                                    </button>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-3 text-muted">
+                                    <i class="fas fa-shopping-cart fa-2x d-block mb-2"></i>
+                                    No orders found.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- CREATE ORDER MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="createOrderModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-plus me-2"></i> Create Stock Order
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="orderStep1">
+                    <div class="form-group mb-3">
+                        <label for="SupplierId" class="form-label fw-bold">
+                            Select Supplier <span class="text-danger">*</span>
+                        </label>
+                        <select id="SupplierId" class="form-select" onchange="loadConsumablesForSupplier(this.value)">
+                            <option value="">-- Select Supplier --</option>
+                            @if (ViewBag.Suppliers != null)
+                            {
+                                @foreach (var supplier in ViewBag.Suppliers as List<Supplier>)
+                                {
+                                    <option value="@supplier.SupplierId">@supplier.SupplierName</option>
+                                }
+                            }
+                        </select>
+                        <span class="text-danger" id="SupplierIdError"></span>
+                    </div>
+                </div>
+
+                <div id="orderStep2" style="display: none;">
+                    <form asp-action="CreateOrder" method="post" id="createOrderForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" id="selectedSupplierId" name="SupplierId" />
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="alert alert-info mb-3">
+                            <strong><i class="fas fa-truck me-2"></i> Supplier:</strong>
+                            <span id="selectedSupplierName">-</span>
+                        </div>
+
+                        <div id="lowStockWarning" style="display: none;" class="mb-3">
+                            <div class="alert alert-warning">
+                                <h6 class="mb-2"><i class="fas fa-exclamation-triangle me-2"></i> Items near or below reorder level:</h6>
+                                <div id="lowStockItems" class="ms-3"></div>
+                            </div>
+                        </div>
+
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <strong><i class="fas fa-boxes me-2"></i> Select Consumables to Order</strong>
+                            </div>
+                            <div class="card-body" id="consumablesContainer">
+                                <div class="text-center text-muted py-3" id="noConsumablesMsg">
+                                    <i class="fas fa-info-circle me-2"></i> Please select a supplier first.
+                                </div>
+                                <div id="consumablesList" style="display: none;"></div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="button" class="btn btn-secondary" onclick="goBackToSupplier()">
+                                <i class="fas fa-arrow-left me-1"></i> Back
+                            </button>
+                            <button type="submit" class="btn btn-primary" id="submitOrderBtn">
+                                <i class="fas fa-save me-1"></i> Create Order &amp; Email Supplier
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- RECEIVE ITEMS MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="receiveItemsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-check-circle me-2"></i> Mark Items as Received
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="mb-3 text-muted">
+                    <i class="fas fa-shopping-cart me-1"></i> Order: <strong id="receiveOrderNumber">-</strong>
+                </h6>
+                <form id="receiveItemsForm" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="receiveOrderId" name="orderId" />
+                    <div id="receiveItemsList">
+                        <div class="text-center text-muted py-3">
+                            <i class="fas fa-spinner fa-spin me-2"></i> Loading items...
+                        </div>
+                    </div>
+                    <div class="modal-footer px-0 pb-0 mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;">
+                            <i class="fas fa-check me-1"></i> Mark Selected as Received
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ============================================ -->
+<!-- RECEIVE ITEM CONFIRMATION MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="receiveItemConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-check-circle me-2"></i> Confirm Receive
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">
+                    Mark <strong id="receiveItemName">-</strong> as received?
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="cancelReceiveItem()">Cancel</button>
+                <button type="button" class="btn text-white" style="background-color:#b02a37;" onclick="confirmReceiveItem()">
+                    <i class="fas fa-check me-1"></i> Receive
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ============================================ -->
+<!-- RECEIVE ENTIRE ORDER MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="receiveOrderModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-check-circle me-2"></i> Receive Order
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="mb-3 text-muted">
+                    <i class="fas fa-shopping-cart me-1"></i> Order: <strong id="receiveOrderNumberDisplay">-</strong>
+                </h6>
+
+                <p class="fw-bold mb-2">These items will be received:</p>
+                <div id="receiveOrderItemsList">
+                    <div class="text-center text-muted py-3">
+                        <i class="fas fa-spinner fa-spin me-2"></i> Loading items...
+                    </div>
+                </div>
+
+                <form id="receiveOrderForm" method="post" asp-action="CompleteOrder" asp-controller="Manager">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="receiveOrderIdInput" name="id" />
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn text-white" style="background-color:#b02a37;" onclick="confirmReceiveOrder()">
+                    <i class="fas fa-check me-1"></i> Receive Order
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ============================================ -->
+<!-- CANCEL ORDER MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="cancelOrderModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-times-circle me-2"></i> Cancel Order
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="mb-3 text-muted">
+                    <i class="fas fa-shopping-cart me-1"></i> Order: <strong id="cancelOrderNumber">-</strong>
+                </h6>
+                <!-- 👇 FIXED URL ACTION 👇 -->
+                <form id="cancelOrderForm" method="post" asp-action="CancelOrder" asp-controller="Manager">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="cancelOrderId" name="id" />
+
+                    <div class="form-group mb-3">
+                        <label for="cancelReason" class="form-label fw-bold">
+                            Reason for Cancellation <span class="text-danger">*</span>
+                        </label>
+                        <textarea id="cancelReason" name="reason" class="form-control" rows="3"
+                                  placeholder="Please provide a reason for cancelling this order..." required></textarea>
+                        <span class="text-danger" id="cancelReasonError"></span>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0 mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;">
+                            <i class="fas fa-times-circle me-1"></i> Cancel Order
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- ORDER DETAILS MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="orderDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-shopping-cart me-2" style="color:#b02a37;"></i>
+                    <span id="orderDetailsTitle">Order Details</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="orderDetailsBody">
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
+                    <div>Loading order details...</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="backToOrdersFromModal()">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Orders
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- CANCEL ITEM MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="cancelItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-times-circle me-2"></i> Cancel Item
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="mb-3 text-muted">
+                    <i class="fas fa-boxes me-1"></i> Item: <strong id="cancelItemName">-</strong>
+                </h6>
+                <!-- 👇 FIXED URL ACTION 👇 -->
+                <form id="cancelItemForm" method="post" asp-action="CancelOrderItem" asp-controller="Manager">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="cancelItemOrderId" name="orderId" />
+                    <input type="hidden" id="cancelItemConsumableId" name="consumableId" />
+
+                    <div class="form-group mb-3">
+                        <label for="cancelItemReason" class="form-label fw-bold">
+                            Reason for Cancellation <span class="text-danger">*</span>
+                        </label>
+                        <textarea id="cancelItemReason" name="reason" class="form-control" rows="3"
+                                  placeholder="Please provide a reason for cancelling this item..." required></textarea>
+                        <span class="text-danger" id="cancelItemReasonError"></span>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0 mt-3">
+                        <button type="button" class="btn btn-secondary" onclick="closeCancelItemModal()">Close</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;">
+                            <i class="fas fa-times-circle me-1"></i> Cancel Item
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden form used for per-item Receive -->
+<!-- 👇 FIXED URL ACTION 👇 -->
+<form id="receiveItemForm" method="post" asp-action="ReceiveOrderItem" asp-controller="Manager" style="display:none;">
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="receiveItemOrderId" name="orderId" />
+    <input type="hidden" id="receiveItemConsumableId" name="consumableId" />
+</form>
+
+
+
+<!-- ============================================ -->
+<!-- ERROR MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="errorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-exclamation-circle me-2"></i> Error
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="errorMessage" class="mb-0" style="white-space: pre-line;"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- JAVASCRIPT -->
+<!-- ============================================ -->
+<script>
+    var allConsumables = [];
+
+    @if (ViewBag.Consumables != null)
+    {
+                                        @foreach (var c in ViewBag.Consumables as List<Consumable>)
+                                        {
+                                                                            <text>
+                                                                                                                allConsumables.push({
+                                                                                                                    consumableId: @c.ConsumableId,
+                                                                                                                    consumableName: '@c.ConsumableName',
+                                                                                                                    quantityOnHand: @c.QuantityOnHand,
+                                                                                                                    reorderLevel: @c.ReorderLevel,
+                                                                                                                    supplierId: @c.SupplierId
+                                                                                                                });
+                                                                            </text>
+                                        }
+    }
+
+    var selectedSupplierId = 0;
+    var selectedSupplierName = '';
+
+    function showErrorModal(message) {
+        document.getElementById('errorMessage').textContent = message;
+        $('#errorModal').modal('show');
+    }
+
+    function loadConsumablesForSupplier(supplierId) {
+        if (!supplierId) {
+            document.getElementById('orderStep2').style.display = 'none';
+            document.getElementById('orderStep1').style.display = 'block';
+            return;
+        }
+
+        var supplierName = document.getElementById('SupplierId').options[document.getElementById('SupplierId').selectedIndex].text;
+
+        selectedSupplierId = parseInt(supplierId);
+        selectedSupplierName = supplierName;
+
+        document.getElementById('selectedSupplierId').value = selectedSupplierId;
+        document.getElementById('selectedSupplierName').textContent = selectedSupplierName;
+
+        document.getElementById('orderStep1').style.display = 'none';
+        document.getElementById('orderStep2').style.display = 'block';
+
+        var supplierConsumables = allConsumables.filter(function(c) {
+            return c.supplierId === selectedSupplierId;
+        });
+
+        var lowStockItems = supplierConsumables.filter(function(c) {
+            return c.quantityOnHand <= c.reorderLevel;
+        });
+
+        var container = document.getElementById('consumablesList');
+        var noMsg = document.getElementById('noConsumablesMsg');
+        var warningDiv = document.getElementById('lowStockWarning');
+        var warningList = document.getElementById('lowStockItems');
+
+        if (supplierConsumables.length === 0) {
+            container.style.display = 'none';
+            noMsg.style.display = 'block';
+            noMsg.innerHTML = '<i class="fas fa-info-circle me-2"></i> No consumables available for this supplier.';
+            warningDiv.style.display = 'none';
+            return;
+        }
+
+        noMsg.style.display = 'none';
+        container.style.display = 'block';
+
+        var html = '<div class="table-responsive"><table class="table table-sm table-bordered">';
+        html += '<thead class="table-light"><tr>';
+        html += '<th style="width: 40px;">Select</th>';
+        html += '<th>Consumable Name</th>';
+        html += '<th style="width: 120px;">Current Stock</th>';
+        html += '<th style="width: 120px;">Reorder Level</th>';
+        html += '<th style="width: 130px;">Quantity to Order</th>';
+        html += '</tr></thead><tbody>';
+
+        for (var i = 0; i < supplierConsumables.length; i++) {
+            var c = supplierConsumables[i];
+
+            var highlightClass = '';
+            var statusBadge = '';
+
+            if (c.quantityOnHand === 0) {
+                highlightClass = 'row-out-of-stock';
+                statusBadge = '<span class="badge badge-out-of-stock ms-1">Out of Stock</span>';
+            } else if (c.quantityOnHand < c.reorderLevel * 0.5) {
+                highlightClass = 'row-critical';
+                statusBadge = '<span class="badge badge-critical ms-1">Critical</span>';
+            } else if (c.quantityOnHand <= c.reorderLevel) {
+                highlightClass = 'row-low-stock';
+                statusBadge = '<span class="badge badge-low-stock ms-1">Low Stock</span>';
+            } else {
+                highlightClass = 'row-normal';
+                statusBadge = '<span class="badge badge-normal ms-1">Normal</span>';
+            }
+
+            html += `<tr class="${highlightClass}" data-original-index="${i}">`;
+            html += `<td class="text-center">
+                        <input type="checkbox" class="form-check-input consumable-checkbox"
+                               data-consumableid="${c.consumableId}"
+                               data-consumablename="${c.consumableName}"
+                               data-original-index="${i}" />
+                    </td>`;
+            html += `<td>
+                        <strong>${c.consumableName}</strong>
+                        ${statusBadge}
+                    </td>`;
+            html += `<td>${c.quantityOnHand}</td>`;
+            html += `<td>${c.reorderLevel}</td>`;
+            html += `<td>
+                        <input type="number" class="form-control form-control-sm quantity-input"
+                               data-consumableid="${c.consumableId}"
+                               data-original-index="${i}"
+                               min="1" placeholder="Qty"
+                               disabled />
+                    </td>`;
+            html += '</tr>';
+        }
+
+        html += '</tbody></table></div>';
+        container.innerHTML = html;
+
+        if (lowStockItems.length > 0) {
+            warningDiv.style.display = 'block';
+            var warningHtml = '';
+            for (var i = 0; i < lowStockItems.length; i++) {
+                var item = lowStockItems[i];
+                var status = item.quantityOnHand === 0 ? 'Out of Stock' :
+                            (item.quantityOnHand < item.reorderLevel * 0.5 ? 'Critical' : 'Low Stock');
+                var badgeClass = item.quantityOnHand === 0 ? 'badge-out-of-stock' :
+                                (item.quantityOnHand < item.reorderLevel * 0.5 ? 'badge-critical' : 'badge-low-stock');
+                warningHtml += `<div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                                    <span>
+                                        <strong>${item.consumableName}</strong>
+                                        <span class="badge ${badgeClass} ms-2">${status}</span>
+                                    </span>
+                                    <span class="text-muted">Current: ${item.quantityOnHand} | Reorder: ${item.reorderLevel}</span>
+                                </div>`;
+            }
+            warningList.innerHTML = warningHtml;
+        } else {
+            warningDiv.style.display = 'none';
+        }
+
+        var checkboxes = document.querySelectorAll('.consumable-checkbox');
+        var quantityInputs = document.querySelectorAll('.quantity-input');
+
+        checkboxes.forEach(function(cb) {
+            cb.addEventListener('change', function() {
+                var row = this.closest('tr');
+                var qtyInput = row.querySelector('.quantity-input');
+                if (qtyInput) {
+                    qtyInput.disabled = !this.checked;
+                    if (!this.checked) {
+                        qtyInput.value = '';
+                    }
+                }
+            });
+        });
+    }
+
+    function goBackToSupplier() {
+        document.getElementById('orderStep1').style.display = 'block';
+        document.getElementById('orderStep2').style.display = 'none';
+        document.getElementById('SupplierId').value = '';
+    }
+
+    function toggleSupplierGroup(supplierName) {
+        var safeName = supplierName.replace(/ /g, '_');
+        var rows = document.querySelectorAll('.supplier-group-' + safeName);
+
+        var isHidden = rows[0]?.style.display === 'none';
+
+        rows.forEach(function(row) {
+            row.style.display = isHidden ? '' : 'none';
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var modal = document.getElementById('createOrderModal');
+        if (modal) {
+            modal.addEventListener('hidden.bs.modal', function() {
+                document.getElementById('orderStep1').style.display = 'block';
+                document.getElementById('orderStep2').style.display = 'none';
+                document.getElementById('SupplierId').value = '';
+                document.getElementById('SupplierIdError').innerHTML = '';
+                document.getElementById('SupplierId').classList.remove('is-invalid');
+
+                var form = document.getElementById('createOrderForm');
+                if (form) {
+                    var dynamicFields = form.querySelectorAll('.dynamic-order-item');
+                    dynamicFields.forEach(function(el) {
+                        el.remove();
+                    });
+                }
+            });
+        }
+
+        var form = document.getElementById('createOrderForm');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                var checkboxes = document.querySelectorAll('.consumable-checkbox:checked');
+
+                if (checkboxes.length === 0) {
+                    e.preventDefault();
+                    showErrorModal('Please select at least one consumable to order.');
+                    return false;
+                }
+
+                var invalidItems = [];
+                checkboxes.forEach(function(cb) {
+                    var row = cb.closest('tr');
+                    var qtyInput = row.querySelector('.quantity-input');
+                    var qty = parseInt(qtyInput.value) || 0;
+                    var consumableName = cb.getAttribute('data-consumablename') || 'Unknown';
+
+                    if (qty <= 0) {
+                        invalidItems.push(consumableName);
+                    }
+                });
+
+                if (invalidItems.length > 0) {
+                    e.preventDefault();
+                    showErrorModal('Please enter a valid quantity (greater than 0) for:\n' + invalidItems.join('\n'));
+                    return false;
+                }
+
+                var selectedItems = [];
+                checkboxes.forEach(function(cb) {
+                    var row = cb.closest('tr');
+                    var qtyInput = row.querySelector('.quantity-input');
+                    var qty = parseInt(qtyInput.value) || 1;
+                    var consumableId = cb.getAttribute('data-consumableid');
+                    var consumableName = cb.getAttribute('data-consumablename');
+
+                    selectedItems.push({
+                        consumableId: consumableId,
+                        quantity: qty,
+                        consumableName: consumableName
+                    });
+                });
+
+                var existingHidden = form.querySelectorAll('.dynamic-order-item');
+                existingHidden.forEach(function(el) {
+                    el.remove();
+                });
+
+                selectedItems.forEach(function(item, index) {
+                    var idInput = document.createElement('input');
+                    idInput.type = 'hidden';
+                    idInput.name = 'Items[' + index + '].ConsumableId';
+                    idInput.value = item.consumableId;
+                    idInput.className = 'dynamic-order-item';
+                    form.appendChild(idInput);
+
+                    var qtyInput = document.createElement('input');
+                    qtyInput.type = 'hidden';
+                    qtyInput.name = 'Items[' + index + '].Quantity';
+                    qtyInput.value = item.quantity;
+                    qtyInput.className = 'dynamic-order-item';
+                    form.appendChild(qtyInput);
+                });
+
+                var submitBtn = document.getElementById('submitOrderBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Creating Order...';
+
+                return true;
+            });
+        }
+
+        const searchInput = document.getElementById('searchInput');
+        const resultCount = document.getElementById('resultCount');
+        const rows = document.querySelectorAll('#orderTable tbody tr.order-row');
+
+        function filterTable() {
+            const searchValue = searchInput.value.toLowerCase();
+            let visibleCount = 0;
+
+            rows.forEach(function(row) {
+                const text = row.textContent.toLowerCase();
+                const supplierName = row.getAttribute('data-supplier');
+
+                if (text.includes(searchValue)) {
+                    row.style.display = '';
+                    var headers = document.querySelectorAll('.supplier-group-header[data-supplier="' + supplierName + '"]');
+                    headers.forEach(function(header) {
+                        header.style.display = '';
+                    });
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                    var supplierRows = document.querySelectorAll('.order-row[data-supplier="' + supplierName + '"]');
+                    var anyVisible = false;
+                    supplierRows.forEach(function(r) {
+                        if (r.style.display !== 'none') {
+                            anyVisible = true;
+                        }
+                    });
+                    if (!anyVisible) {
+                        var headers = document.querySelectorAll('.supplier-group-header[data-supplier="' + supplierName + '"]');
+                        headers.forEach(function(header) {
+                            header.style.display = 'none';
+                        });
+                    }
+                }
+            });
+
+            resultCount.textContent = visibleCount;
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('keyup', filterTable);
+        }
+    });
+        // ============================================
+    // RECEIVE ENTIRE ORDER — open modal + load items
+    // ============================================
+    function openReceiveOrderModal(orderId, orderNumber) {
+        document.getElementById('receiveOrderIdInput').value = orderId;
+        document.getElementById('receiveOrderNumberDisplay').textContent = orderNumber;
+
+        var list = document.getElementById('receiveOrderItemsList');
+        list.innerHTML = '<div class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin me-2"></i> Loading items...</div>';
+
+        $('#receiveOrderModal').modal('show');
+
+        // 👇 FIXED URL ACTION 👇
+        fetch('@Url.Action("GetOrderItems", "Manager")?orderId=' + orderId)
+            .then(function (response) { return response.json(); })
+            .then(function (data) {
+                if (!data || data.length === 0) {
+                    list.innerHTML = '<div class="text-muted">No items in this order.</div>';
+                    return;
+                }
+
+                var html = '<ul class="list-unstyled mb-0">';
+                data.forEach(function (item) {
+                    var isPending = item.itemStatus !== 'Received' && item.itemStatus !== 'Cancelled';
+
+                    var badge = isPending
+                        ? '<span class="badge bg-warning text-dark ms-2">Pending</span>'
+                        : '<span class="badge bg-secondary ms-2">' + escapeHtml(item.itemStatus) + '</span>';
+
+                    html += '<li class="d-flex justify-content-between align-items-center py-2 border-bottom">';
+                    html += '<div><strong>' + escapeHtml(item.consumableName) + '</strong>' + badge + '</div>';
+                    html += '<div class="text-muted">Qty: ' + item.quantityOrdered + '</div>';
+                    html += '</li>';
+                });
+                html += '</ul>';
+
+                list.innerHTML = html;
+            })
+            .catch(function (error) {
+                console.error('Error loading order items:', error);
+                list.innerHTML = '<div class="text-danger">Failed to load items.</div>';
+            });
+    }
+
+    function confirmReceiveOrder() {
+        document.getElementById('receiveOrderForm').submit();
+    }
+
+    function openReceiveModal(orderId, orderNumber) {
+        document.getElementById('receiveOrderId').value = orderId;
+        document.getElementById('receiveOrderNumber').textContent = orderNumber;
+
+        var list = document.getElementById('receiveItemsList');
+        list.innerHTML = '<div class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin me-2"></i> Loading items...</div>';
+
+        // 👇 FIXED URL ACTION 👇
+        fetch('@Url.Action("GetOrderItems", "Manager")?orderId=' + orderId)
+            .then(function(response) {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(function(data) {
+                if (!data || data.length === 0) {
+                    list.innerHTML = '<div class="text-center text-muted py-3"><i class="fas fa-info-circle me-2"></i> No items in this order.</div>';
+                    return;
+                }
+
+                var html = '<div class="list-group">';
+                data.forEach(function(item) {
+                    var isReceived = item.itemStatus === 'Received';
+                    var receivedClass = isReceived ? 'received-item' : '';
+                    var statusBadge = isReceived ?
+                        '<span class="badge bg-success ms-2">Received</span>' :
+                        '<span class="badge bg-warning text-dark ms-2">Ordered</span>';
+
+                    html += `
+                        <div class="list-group-item d-flex justify-content-between align-items-center ${receivedClass}">
+                            <div>
+                                <input type="checkbox" class="form-check-input me-2 item-checkbox"
+                                       name="selectedItems" value="${item.consumableId}"
+                                       ${isReceived ? 'disabled checked' : ''} />
+                                <strong>${item.consumableName}</strong>
+                                ${statusBadge}
+                            </div>
+                            <div>
+                                <span class="text-muted">Qty: ${item.quantityOrdered}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                list.innerHTML = html;
+            })
+            .catch(function(error) {
+                console.error('Error loading items:', error);
+                list.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i> Error loading items.</div>';
+            });
+
+        $('#receiveItemsModal').modal('show');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var receiveForm = document.getElementById('receiveItemsForm');
+        if (receiveForm) {
+            receiveForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                var selectedItems = document.querySelectorAll('#receiveItemsList .item-checkbox:checked:not(:disabled)');
+                var selectedIds = [];
+                selectedItems.forEach(function(cb) {
+                    selectedIds.push(cb.value);
+                });
+
+                if (selectedIds.length === 0) {
+                    showErrorModal('Please select at least one item to receive.');
+                    return;
+                }
+
+                var orderId = document.getElementById('receiveOrderId').value;
+                var token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+                var form = document.createElement('form');
+                form.method = 'POST';
+                // 👇 FIXED URL ACTION 👇
+                form.action = '@Url.Action("ReceiveOrderItems", "Manager")';
+
+                var tokenInput = document.createElement('input');
+                tokenInput.type = 'hidden';
+                tokenInput.name = '__RequestVerificationToken';
+                tokenInput.value = token;
+                form.appendChild(tokenInput);
+
+                var orderIdInput = document.createElement('input');
+                orderIdInput.type = 'hidden';
+                orderIdInput.name = 'orderId';
+                orderIdInput.value = orderId;
+                form.appendChild(orderIdInput);
+
+                selectedIds.forEach(function(id) {
+                    var input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'itemIds';
+                    input.value = id;
+                    form.appendChild(input);
+                });
+
+                document.body.appendChild(form);
+                form.submit();
+            });
+        }
+    });
+
+    function openCancelModal(orderId, orderNumber) {
+        document.getElementById('cancelOrderId').value = orderId;
+        document.getElementById('cancelOrderNumber').textContent = orderNumber;
+        document.getElementById('cancelReason').value = '';
+        document.getElementById('cancelReasonError').innerHTML = '';
+        document.getElementById('cancelReason').classList.remove('is-invalid');
+        $('#cancelOrderModal').modal('show');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var cancelForm = document.getElementById('cancelOrderForm');
+        if (cancelForm) {
+            cancelForm.addEventListener('submit', function(e) {
+                var reason = document.getElementById('cancelReason').value.trim();
+                var error = document.getElementById('cancelReasonError');
+
+                if (!reason) {
+                    error.innerHTML = 'Please provide a reason for cancellation.';
+                    document.getElementById('cancelReason').classList.add('is-invalid');
+                    e.preventDefault();
+                    return false;
+                }
+
+                return true;
+            });
+        }
+    });
+
+    function openOrderDetailsModal(orderId) {
+        var body = document.getElementById('orderDetailsBody');
+        var title = document.getElementById('orderDetailsTitle');
+        title.textContent = 'Order Details';
+        body.innerHTML = '<div class="text-center text-muted py-4">' +
+                         '<i class="fas fa-spinner fa-spin fa-2x mb-2"></i>' +
+                         '<div>Loading order details...</div></div>';
+
+        $('#orderDetailsModal').modal('show');
+
+        // 👇 FIXED URL ACTION 👇
+        fetch('@Url.Action("GetOrderDetailsJson", "Manager")?id=' + orderId)
+            .then(function(response) {
+                if (!response.ok) throw new Error('Failed to load order.');
+                return response.json();
+            })
+            .then(function(data) {
+                title.textContent = 'Order Details: ' + data.orderNumber;
+                body.innerHTML = renderOrderDetails(data);
+            })
+            .catch(function(error) {
+                console.error('Error loading order details:', error);
+                body.innerHTML = '<div class="alert alert-danger">' +
+                                 '<i class="fas fa-exclamation-triangle me-2"></i>' +
+                                 'Error loading order details.</div>';
+            });
+    }
+
+    function backToOrdersFromModal() {
+        $('#orderDetailsModal').modal('hide');
+    }
+
+    function renderOrderDetails(order) {
+        var itemsHtml = '';
+
+        if (order.items && order.items.length > 0) {
+            order.items.forEach(function(item) {
+                var isOrdered   = item.itemStatus === 'Ordered';
+                var isReceived  = item.itemStatus === 'Received';
+                var isCancelled = item.itemStatus === 'Cancelled';
+
+                var badgeClass = 'bg-warning text-dark';
+                if (isReceived)  badgeClass = 'bg-success';
+                if (isCancelled) badgeClass = 'bg-danger';
+
+                var buttons = '';
+                if (isOrdered) {
+                    buttons =
+                        '<button type="button" class="btn btn-success btn-sm me-1" ' +
+                                'onclick="receiveItem(' + order.orderId + ', ' + item.consumableId + ', \'' +
+                                escapeJs(item.consumableName) + '\')">' +
+                            'Receive' +
+                        '</button>' +
+                        '<button type="button" class="btn btn-danger btn-sm" ' +
+                                'onclick="openCancelItemModal(' + order.orderId + ', ' + item.consumableId + ', \'' +
+                                escapeJs(item.consumableName) + '\')">' +
+                            'Cancel' +
+                        '</button>';
+                }
+
+                var extra = '';
+                if (isReceived && item.dateReceived) {
+                    extra = '<div class="small text-muted mt-1">Received: ' + item.dateReceived + '</div>';
+                } else if (isCancelled && item.dateCancelled) {
+                    extra = '<div class="small text-muted mt-1">Cancelled: ' + item.dateCancelled +
+                            (item.cancelReason ? ' — ' + escapeHtml(item.cancelReason) : '') + '</div>';
+                }
+
+                itemsHtml +=
+                    '<div class="d-flex justify-content-between align-items-center py-3 border-bottom">' +
+                        '<div>' +
+                            '<div><strong>' + escapeHtml(item.consumableName) + '</strong>' +
+                                ' <span class="text-muted ms-2">Qty: ' + item.quantityOrdered + '</span></div>' +
+                            extra +
+                        '</div>' +
+                        '<div class="d-flex align-items-center">' +
+                            '<span class="badge ' + badgeClass + ' me-2">' + item.itemStatus + '</span>' +
+                            buttons +
+                        '</div>' +
+                    '</div>';
+            });
+        } else {
+            itemsHtml = '<div class="text-center text-muted py-4">' +
+                        '<i class="fas fa-info-circle me-2"></i> No items in this order.' +
+                        '</div>';
+        }
+
+        return '' +
+            '<div class="card mb-3">' +
+                '<div class="card-body">' +
+                    '<div class="row mb-2">' +
+                        '<div class="col-md-6">' +
+                            '<strong>Order Number:</strong> ' + escapeHtml(order.orderNumber) +
+                        '</div>' +
+                        '<div class="col-md-6">' +
+                            '<strong>Date Created:</strong> ' + order.dateCreated +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="row">' +
+                        '<div class="col-md-6">' +
+                            '<strong>Supplier:</strong> ' + escapeHtml(order.supplierName) +
+                        '</div>' +
+                        '<div class="col-md-6">' +
+                            '<strong>Status:</strong> ' +
+                            '<span class="badge bg-' + order.statusClass + '">' + order.orderStatus + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+
+            '<div class="card">' +
+                '<div class="card-header bg-light">' +
+                    '<strong>Order Items</strong>' +
+                '</div>' +
+                '<div class="card-body p-0 px-3">' +
+                    itemsHtml +
+                '</div>' +
+            '</div>';
+    }
+
+    function receiveItem(orderId, consumableId, consumableName) {
+        document.getElementById('receiveItemOrderId').value = orderId;
+        document.getElementById('receiveItemConsumableId').value = consumableId;
+        document.getElementById('receiveItemName').textContent = consumableName;
+
+        // Remember which order we were viewing so we can reopen it after
+        window.currentReceiveOrderId = orderId;
+
+        // Hide Order Details first, then show Confirm once fully hidden
+        $('#orderDetailsModal').modal('hide');
+        $('#orderDetailsModal').one('hidden.bs.modal', function () {
+            $('#receiveItemConfirmModal').modal('show');
+        });
+    }
+
+    function confirmReceiveItem() {
+        $('#receiveItemConfirmModal').modal('hide');
+        document.getElementById('receiveItemForm').submit();
+    }
+
+    function cancelReceiveItem() {
+        $('#receiveItemConfirmModal').modal('hide');
+        // Reopen the Order Details modal we were on
+        if (window.currentReceiveOrderId) {
+            openOrderDetailsModal(window.currentReceiveOrderId);
+        }
+    }
+
+    function closeCancelItemModal() {
+        $('#cancelItemModal').modal('hide');
+
+        // Reopen the Order Details modal we were on
+        if (window.currentCancelOrderId) {
+            openOrderDetailsModal(window.currentCancelOrderId);
+        }
+    }
+
+    function openCancelItemModal(orderId, consumableId, consumableName) {
+        document.getElementById('cancelItemOrderId').value = orderId;
+        document.getElementById('cancelItemConsumableId').value = consumableId;
+        document.getElementById('cancelItemName').textContent = consumableName;
+        document.getElementById('cancelItemReason').value = '';
+        document.getElementById('cancelItemReasonError').innerHTML = '';
+        document.getElementById('cancelItemReason').classList.remove('is-invalid');
+
+        // Remember which order we were viewing so we can reopen it after
+        window.currentCancelOrderId = orderId;
+
+        // Hide Order Details first, then show Cancel Item
+        $('#orderDetailsModal').modal('hide');
+        $('#orderDetailsModal').one('hidden.bs.modal', function () {
+            $('#cancelItemModal').modal('show');
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var cancelItemForm = document.getElementById('cancelItemForm');
+        if (cancelItemForm) {
+            cancelItemForm.addEventListener('submit', function(e) {
+                var reason = document.getElementById('cancelItemReason').value.trim();
+                var error = document.getElementById('cancelItemReasonError');
+
+                if (!reason) {
+                    error.innerHTML = 'Please provide a reason for cancellation.';
+                    document.getElementById('cancelItemReason').classList.add('is-invalid');
+                    e.preventDefault();
+                    return false;
+                }
+                return true;
+            });
+        }
+    });
+
+    function escapeHtml(text) {
+        if (text === null || text === undefined) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function escapeJs(text) {
+        if (text === null || text === undefined) return '';
+        return String(text).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    // ============================================
+    // INITIALISE BOOTSTRAP TOOLTIPS
+    // ============================================
+    document.addEventListener('DOMContentLoaded', function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.forEach(function (el) {
+            new bootstrap.Tooltip(el);
+        });
+    });
+</script>

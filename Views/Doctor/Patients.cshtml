@@ -1,0 +1,750 @@
+﻿@*
+    octor’s main Manage Patient Records page.
+*@
+@model IEnumerable<NMHL.Models.ViewModels.DoctorPatientListViewModel>
+
+@{
+    ViewData["Title"] = "Manage Patients";
+}
+
+<style>
+    :root {
+        --crimson: #a01e2d;
+        --crimson-dark: #7a1522;
+        --crimson-light: #c93044;
+        --crimson-soft: rgba(160, 30, 45, 0.08);
+        --crimson-border: rgba(160, 30, 45, 0.18);
+        --white: #ffffff;
+        --background: #f8f9fa;
+        --border: #e5e7eb;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        --green: #198754;
+        --blue: #0d6efd;
+        --orange: #fd7e14;
+    }
+
+    /* ============================================ */
+    /* PAGE                                         */
+    /* ============================================ */
+
+    .patient-page {
+        padding-top: 1.5rem;
+        padding-bottom: 2rem;
+    }
+
+    /* ============================================ */
+    /* PAGE HEADER                                  */
+    /* ============================================ */
+
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+    }
+
+    .page-title {
+        margin: 0;
+        color: var(--text-dark);
+        font-size: 1.3rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .page-title i {
+            color: var(--crimson);
+        }
+
+    .page-subtitle {
+        margin: 5px 0 0 0;
+        color: var(--text-muted);
+        font-size: 0.83rem;
+    }
+
+    /* ============================================ */
+    /* BUTTONS                                      */
+    /* ============================================ */
+
+    .btn-crimson {
+        background: linear-gradient( 135deg, var(--crimson-dark), var(--crimson-light) );
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        text-decoration: none;
+        box-shadow: 0 2px 6px rgba(160, 30, 45, 0.22);
+        transition: all 0.2s ease;
+    }
+
+        .btn-crimson:hover {
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(160, 30, 45, 0.3);
+        }
+
+    .btn-view {
+        color: var(--crimson);
+        background: white;
+        border: 1px solid var(--crimson-border);
+        border-radius: 7px;
+        padding: 5px 11px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.2s ease;
+    }
+
+        .btn-view:hover {
+            color: white;
+            background: var(--crimson);
+            border-color: var(--crimson);
+        }
+
+    /* ============================================ */
+    /* SEARCH CARD                                  */
+    /* ============================================ */
+
+    .search-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .search-input-group {
+        max-width: 650px;
+    }
+
+        .search-input-group .input-group-text {
+            background: white;
+            border-right: none;
+            color: var(--text-muted);
+        }
+
+        .search-input-group .form-control {
+            border-left: none;
+            font-size: 0.85rem;
+        }
+
+            .search-input-group .form-control:focus {
+                border-color: #dee2e6;
+                box-shadow: none;
+            }
+
+    .search-button {
+        background: var(--crimson);
+        border-color: var(--crimson);
+        color: white;
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+        .search-button:hover {
+            background: var(--crimson-dark);
+            border-color: var(--crimson-dark);
+            color: white;
+        }
+
+    .clear-button {
+        font-size: 0.82rem;
+    }
+
+    /* ============================================ */
+    /* TABLE CARD                                   */
+    /* ============================================ */
+
+    .patient-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .patient-card-header {
+        padding: 0.9rem 1.1rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .patient-card-title {
+        margin: 0;
+        color: var(--text-dark);
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+
+    .patient-count {
+        color: var(--text-muted);
+        font-size: 0.78rem;
+    }
+
+    /* ============================================ */
+    /* TABLE                                        */
+    /* ============================================ */
+
+    .patient-table {
+        margin: 0;
+    }
+
+        .patient-table thead th {
+            background: #f9fafb;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 11px 12px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .patient-table tbody td {
+            padding: 13px 12px;
+            font-size: 0.82rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-dark);
+        }
+
+        .patient-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .patient-table tbody tr {
+            transition: background 0.15s ease;
+        }
+
+            .patient-table tbody tr:hover {
+                background: var(--background);
+            }
+
+    /* ============================================ */
+    /* PATIENT DETAILS                              */
+    /* ============================================ */
+
+    .patient-name {
+        font-weight: 700;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+        .patient-name i {
+            color: var(--crimson);
+        }
+
+    .patient-id {
+        font-family: "Courier New", monospace;
+        font-size: 0.8rem;
+        letter-spacing: 0.3px;
+    }
+
+    .email-link {
+        color: var(--text-dark);
+        text-decoration: none;
+    }
+
+        .email-link:hover {
+            color: var(--crimson);
+        }
+
+    /* ============================================ */
+    /* MEDICAL HISTORY COUNTS                       */
+    /* ============================================ */
+    /*
+        .history-counts {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .history-badge {
+            border-radius: 20px;
+
+            padding:
+                4px 8px;
+
+            font-size: 0.7rem;
+            font-weight: 600;
+
+            display: inline-flex;
+            align-items: center;
+
+            gap: 4px;
+        }
+
+        .condition-badge {
+            color: #842029;
+            background: #f8d7da;
+        }
+
+        .allergy-badge {
+            color: #664d03;
+            background: #fff3cd;
+        }
+
+        .medication-badge {
+            color: #084298;
+            background: #cfe2ff;
+        } */
+
+    /* ============================================ */
+    /* EMPTY STATE                                  */
+    /* ============================================ */
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--text-muted);
+    }
+
+        .empty-state i {
+            color: var(--crimson);
+            opacity: 0.65;
+        }
+
+        .empty-state h6 {
+            margin-top: 1rem;
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+    /* ============================================ */
+    /* ALERTS                                       */
+    /* ============================================ */
+
+    .alert {
+        border-radius: 10px;
+        font-size: 0.84rem;
+    }
+
+    /* ============================================ */
+    /* RESPONSIVE                                   */
+    /* ============================================ */
+
+    @@media (max-width: 768px) {
+
+        .page-header {
+            align-items: flex-start;
+        }
+
+        .btn-crimson {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="container-fluid patient-page">
+
+    <!-- ============================================ -->
+    <!-- SUCCESS / WARNING MESSAGES                   -->
+    <!-- ============================================ -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            <i class="fas fa-check-circle me-2"></i>
+
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    @if (TempData["WarningMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show"
+             role="alert">
+
+            <i class="fas fa-exclamation-triangle me-2"></i>
+
+            @TempData["WarningMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    <!-- ============================================ -->
+    <!-- PAGE HEADER                                  -->
+    <!-- ============================================ -->
+
+    <div class="page-header">
+
+        <div>
+            <h4 class="page-title">
+                <i class="fas fa-user-injured"></i>
+                Manage Patients
+            </h4>
+
+            <p class="page-subtitle">
+                Search your patients by name, surname or SA ID number.
+                To find a patient outside your list, enter their full 13-digit SA ID number.
+            </p>
+        </div>
+
+        <!--
+            Goes to:
+            DoctorController.CreatePatient() GET
+        -->
+        <a asp-controller="Doctor"
+           asp-action="CreatePatient"
+           class="btn-crimson">
+
+            <i class="fas fa-user-plus"></i>
+
+            Add Patient
+        </a>
+
+    </div>
+
+    <!-- ============================================ -->
+    <!-- SEARCH                                       -->
+    <!-- ============================================ -->
+
+    <div class="search-card">
+
+        <!--
+            Submits back to:
+            DoctorController.Patients(string? search)
+        -->
+        <form asp-controller="Doctor"
+              asp-action="Patients"
+              method="get">
+
+            <div class="d-flex gap-2 flex-wrap">
+
+                <div class="input-group search-input-group">
+
+                    <span class="input-group-text">
+                        <i class="fas fa-search"></i>
+                    </span>
+
+                    <input type="text"
+                           name="search"
+                           value="@ViewBag.Search"
+                           class="form-control"
+                           inputmode="search"
+                           maxlength="100"
+                           autocomplete="off"
+                           aria-label="Search patients by name, surname or South African ID number"
+                           placeholder="First name, surname, full name or SA ID number" />
+
+                    <button type="submit"
+                            class="btn search-button">
+
+                        Search
+                    </button>
+
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(
+                    ViewBag.Search as string))
+                {
+                    <a asp-controller="Doctor"
+                       asp-action="Patients"
+                       class="btn btn-outline-secondary clear-button">
+
+                        <i class="fas fa-times me-1"></i>
+                        Clear
+                    </a>
+                }
+
+            </div>
+
+        </form>
+        @if (ViewBag.SearchValidationMessage != null)
+        {
+            <div class="text-danger small mt-2">
+                @ViewBag.SearchValidationMessage
+            </div>
+        }
+
+        <div class="small text-muted mt-2">
+            Name, surname and partial-ID searches cover your associated patients only.
+            To look up another patient, use their exact 13-digit SA ID number.
+            Previous medical history and released results remain protected by patient consent.
+        </div>
+
+    </div>
+
+    <!-- ============================================ -->
+    <!-- PATIENT TABLE CARD                           -->
+    <!-- ============================================ -->
+
+    <div class="patient-card">
+
+        <div class="patient-card-header">
+
+            <h6 class="patient-card-title">
+                <i class="fas fa-users me-2"
+                   style="color: var(--crimson);">
+                </i>
+
+                @if (ViewBag.IsPatientSearch == true)
+                {
+                    <text>Search Results</text>
+                }
+                else
+                {
+                    <text>My Patients</text>
+                }
+            </h6>
+
+            <span class="patient-count">
+                @Model.Count() patient(s)
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table patient-table">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Patient</th>
+                        <th>SA ID Number</th>
+                        <th>Date of Birth</th>
+                        <th>Cellphone</th>
+                        <th>Email</th>
+                        @*    <th>Medical History</th> *@
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Any())
+                    {
+                        var counter = 1;
+
+                        foreach (var patient in Model)
+                        {
+                            <tr>
+
+                                <td>
+                                    @counter
+                                </td>
+
+                                <!-- Patient Name -->
+                                <td>
+                                    <div class="patient-name">
+
+                                        <i class="fas fa-user-circle"></i>
+
+                                        @patient.FullName
+
+                                    </div>
+
+                                    @if (patient.IsExternalSearchResult)
+                                    {
+                                        <div class="small text-warning mt-1">
+                                            <i class="fas fa-lock me-1"></i>
+                                            Existing system patient — previous results require consent
+                                        </div>
+                                    }
+                                </td>
+
+                                <!-- SA ID -->
+                                <td>
+                                    <span class="patient-id">
+                                        @patient.IDNumber
+                                    </span>
+                                </td>
+
+                                <!-- DOB -->
+                                <td>
+                                    @patient.DOB.ToString(
+                                        "dd MMM yyyy")
+                                </td>
+
+                                <!-- Cellphone -->
+                                <td>
+                                    <i class="fas fa-phone-alt
+                                        me-1
+                                        text-muted">
+                                    </i>
+
+                                    @patient.PhoneNumber
+                                </td>
+
+                                <!-- Email -->
+                                <td>
+                                    <a href="mailto:@patient.Email"
+                                       class="email-link">
+
+                                        <i class="fas fa-envelope
+                                            me-1
+                                            text-muted">
+                                        </i>
+
+                                        @patient.Email
+                                    </a>
+                                </td>
+
+                                @* <!-- Medical History Summary -->
+                                <td>
+
+                                    <div class="history-counts">
+
+                                        <span class="
+                                            history-badge
+                                            condition-badge"
+                                              title="Active medical conditions">
+
+                                            <i class="fas fa-notes-medical"></i>
+
+                                            @patient.ConditionCount
+                                        </span>
+
+                                        <span class="
+                                            history-badge
+                                            allergy-badge"
+                                              title="Active allergies">
+
+                                            <i class="fas fa-allergies"></i>
+
+                                            @patient.AllergyCount
+                                        </span>
+
+                                        <span class="
+                                            history-badge
+                                            medication-badge"
+                                              title="Active medications">
+
+                                            <i class="fas fa-pills"></i>
+
+                                            @patient.MedicationCount
+                                        </span>
+
+                                    </div>
+
+                                </td> *@
+
+                                <!-- Actions -->
+                                <td>
+
+                                    <!--
+                                        Goes to:
+                                        DoctorController.PatientDetails(int id)
+                                    -->
+                                    <a asp-controller="Doctor"
+                                       asp-action="PatientDetails"
+                                       asp-route-id="@patient.PatientId"
+                                       asp-route-idNumber="@patient.IDNumber"
+                                       class="btn-view"
+                                       title="View Patient">
+
+                                        <i class="fas fa-eye"></i>
+
+                                        View
+                                    </a>
+
+                                    @* <a asp-controller="Doctor"
+                                       asp-action="CreateTestRequest"
+                                       asp-route-patientId="@patient.PatientId"
+                                       asp-route-idNumber="@patient.IDNumber"
+                                       class="btn-view ms-1"
+                                       title="Create Test Request">
+
+                                        <i class="fas fa-vials"></i>
+                                        New Request
+                                    </a> *@
+
+                                </td>
+
+                            </tr>
+
+                            counter++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8">
+
+                                <div class="empty-state">
+
+                                    <i class="fas fa-user-injured fa-3x"></i>
+
+                                    @if (!string.IsNullOrWhiteSpace(
+                                        ViewBag.Search as string))
+                                    {
+                                        <h6>No matching patients found</h6>
+
+                                        <p class="mb-3">
+                                            No patients matched
+                                            "<strong>@ViewBag.Search</strong>".
+                                        </p>
+
+                                        <a asp-controller="Doctor"
+                                           asp-action="Patients"
+                                           class="btn btn-outline-secondary btn-sm">
+
+                                            Clear Search
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <h6>No patient records found</h6>
+
+                                        <p class="mb-3">
+                                            No patients are currently associated with your account.
+                                            Add a patient or search by their complete SA ID number.
+                                        </p>
+
+                                        <a asp-controller="Doctor"
+                                           asp-action="CreatePatient"
+                                           class="btn-crimson">
+
+                                            <i class="fas fa-user-plus"></i>
+
+                                            Add Patient
+                                        </a>
+                                    }
+
+                                </div>
+
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

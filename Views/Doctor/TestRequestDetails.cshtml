@@ -1,0 +1,681 @@
+﻿@model NMHL.Models.ViewModels.DoctorTestRequestDetailsViewModel
+
+@{
+    ViewData["Title"] = "Test Request Details";
+
+    // Cancelled stays outside the normal progression.
+    var currentProgressIndex = Model.Status switch
+    {
+        TestRequestStatus.Submitted => 0,
+        TestRequestStatus.SamplesReceived => 1,
+        TestRequestStatus.InProgress => 2,
+        TestRequestStatus.Completed => 3,
+        TestRequestStatus.ReleasedbyDoctor => 4,
+        _ => 0
+    };
+    if (Model.Status != TestRequestStatus.Cancelled &&
+        Model.Status != TestRequestStatus.ReleasedbyDoctor)
+    {
+        // Also shows correct milestones for requests created before the
+        // capture/completion status fix was introduced.
+        if (Model.AllTestsCaptured)
+            currentProgressIndex = Math.Max(currentProgressIndex, 3);
+    }
+
+    var requestStatusClass = Model.Status switch
+    {
+        TestRequestStatus.Submitted => "trd-status-submitted",
+        TestRequestStatus.SamplesReceived => "trd-status-received",
+        TestRequestStatus.InProgress => "trd-status-progress",
+        TestRequestStatus.Completed => "trd-status-completed",
+        TestRequestStatus.ReleasedbyDoctor => "trd-status-released",
+        TestRequestStatus.Cancelled => "trd-status-cancelled",
+        _ => ""
+    };
+
+    var urgencyClass = Model.Urgency switch
+    {
+        TestRequestUrgency.Routine => "trd-urgency-routine",
+        TestRequestUrgency.Urgent => "trd-urgency-urgent",
+        TestRequestUrgency.Stat => "trd-urgency-stat",
+        _ => ""
+    };
+
+    var progressSteps = new[]
+    {
+        new { Label = "Submitted", Icon = "fa-paper-plane" },
+        new { Label = "Samples Received", Icon = "fa-vial" },
+        new { Label = "In Progress", Icon = "fa-flask" },
+        new { Label = "Completed", Icon = "fa-check" },
+        new { Label = "Released by Doctor", Icon = "fa-file-medical" }
+    };
+}
+
+<style>
+    /* All styles are scoped to this Doctor view so the shared layout is unaffected. */
+    .request-details-page {
+        --trd-crimson: #a01e2d;
+        --trd-crimson-dark: #7a1522;
+        --trd-crimson-soft: rgba(160, 30, 45, .07);
+        --trd-border: #e5e7eb;
+        --trd-text: #1f2937;
+        --trd-muted: #6b7280;
+        padding-top: 1.5rem;
+        padding-bottom: 2.5rem;
+        color: var(--trd-text);
+    }
+
+    /* Page header */
+    .request-details-page .trd-page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.35rem;
+    }
+    .request-details-page .trd-back {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        margin-bottom: .65rem;
+        color: var(--trd-muted);
+        font-size: .79rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .request-details-page .trd-back:hover,
+    .request-details-page .trd-patient-link:hover {
+        color: var(--trd-crimson-dark);
+    }
+    .request-details-page .trd-page-title {
+        margin: 0;
+        color: var(--trd-text);
+        font-size: 1.28rem;
+        line-height: 1.35;
+        font-weight: 700;
+    }
+    .request-details-page .trd-request-number {
+        color: var(--trd-crimson);
+        overflow-wrap: anywhere;
+    }
+    .request-details-page .trd-cancel-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .55rem .82rem;
+        border: 1px solid #dc3545;
+        border-radius: 8px;
+        color: #b42332;
+        background: white;
+        font-size: .78rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .request-details-page .trd-cancel-btn:hover {
+        color: white;
+        background: #b42332;
+    }
+
+    /* Reusable bordered sections */
+    .request-details-page .trd-card {
+        overflow: hidden;
+        margin-bottom: 1.2rem;
+        border: 1px solid var(--trd-border);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0,0,0,.04);
+    }
+    .request-details-page .trd-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: .5rem;
+        padding: .9rem 1.15rem;
+        border-bottom: 1px solid var(--trd-border);
+        background: linear-gradient(90deg, var(--trd-crimson-soft), #fff);
+    }
+    .request-details-page .trd-card-title {
+        display: inline-flex;
+        align-items: center;
+        gap: .55rem;
+        margin: 0;
+        font-size: .87rem;
+        font-weight: 700;
+    }
+    .request-details-page .trd-card-title > i,
+    .request-details-page .trd-subheading > i {
+        color: var(--trd-crimson);
+    }
+    .request-details-page .trd-card-body {
+        padding: 1.2rem;
+    }
+    .request-details-page .trd-count {
+        color: var(--trd-muted);
+        font-size: .76rem;
+        font-weight: 600;
+    }
+
+    /* The patient and request information share ONE enclosing card. */
+    .request-details-page .trd-info-section + .trd-info-section {
+        margin-top: 1.3rem;
+        padding-top: 1.3rem;
+        border-top: 1px solid var(--trd-border);
+    }
+    .request-details-page .trd-section-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: .5rem;
+        margin-bottom: 1rem;
+    }
+    .request-details-page .trd-subheading {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        margin: 0;
+        font-size: .84rem;
+        font-weight: 700;
+    }
+    .request-details-page .trd-patient-link {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        color: var(--trd-crimson);
+        font-size: .77rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .request-details-page .trd-info-label {
+        margin-bottom: .3rem;
+        color: var(--trd-muted);
+        font-size: .68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .35px;
+    }
+    .request-details-page .trd-info-value {
+        color: var(--trd-text);
+        font-size: .84rem;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+    }
+    .request-details-page .trd-info-value a {
+        color: var(--trd-crimson);
+        text-decoration: none;
+    }
+    .request-details-page .trd-info-value a:hover {
+        text-decoration: underline;
+    }
+    .request-details-page .trd-notes {
+        margin-top: 1.15rem;
+        padding: .95rem 1rem;
+        border-radius: 9px;
+        background: #f8f9fa;
+        border: 1px solid #eef0f2;
+    }
+    .request-details-page .trd-notes .trd-info-value {
+        white-space: pre-line;
+    }
+
+    /* Chips */
+    .request-details-page .trd-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        padding: .28rem .65rem;
+        border-radius: 999px;
+        background: #e9ecef;
+        color: #495057;
+        font-size: .7rem;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+    .request-details-page .trd-status-submitted { background: #cfe2ff; color: #084298; }
+    .request-details-page .trd-status-received { background: #e2e3e5; color: #41464b; }
+    .request-details-page .trd-status-progress { background: #fff3cd; color: #664d03; }
+    .request-details-page .trd-status-completed,
+    .request-details-page .trd-status-released { background: #d1e7dd; color: #0f5132; }
+    .request-details-page .trd-status-cancelled,
+    .request-details-page .trd-urgency-stat { background: #f8d7da; color: #842029; }
+    .request-details-page .trd-urgency-routine { background: #e2e3e5; color: #41464b; }
+    .request-details-page .trd-urgency-urgent { background: #fff3cd; color: #664d03; }
+    .request-details-page .trd-sample-received { background: #d1e7dd; color: #0f5132; }
+    .request-details-page .trd-sample-pending { background: #fff3cd; color: #664d03; }
+
+    /* Five-step laboratory progress tracker (original visual style) */
+    .request-details-page .trd-progress-list {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: .55rem;
+        padding: 0;
+        margin: .35rem 0 0;
+        list-style: none;
+    }
+    .request-details-page .trd-progress-list::before {
+        content: "";
+        position: absolute;
+        z-index: 0;
+        top: 18px;
+        left: 10%;
+        right: 10%;
+        height: 2px;
+        background: var(--trd-border);
+    }
+    .request-details-page .trd-step {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .48rem;
+        text-align: center;
+    }
+    .request-details-page .trd-step-circle {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        border: 2px solid var(--trd-border);
+        border-radius: 50%;
+        background: #f8f9fa;
+        color: #9ca3af;
+        font-size: .88rem;
+    }
+    .request-details-page .trd-step-label {
+        color: var(--trd-muted);
+        font-size: .72rem;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+    .request-details-page .trd-step.is-done .trd-step-circle {
+        border-color: #badbcc;
+        background: #d1e7dd;
+        color: #0f5132;
+    }
+    .request-details-page .trd-step.is-current .trd-step-circle {
+        outline: 3px solid rgba(160, 30, 45, .15);
+        outline-offset: 2px;
+    }
+    .request-details-page .trd-step.is-current .trd-step-label {
+        color: var(--trd-crimson-dark);
+        font-weight: 700;
+    }
+
+    /* Tables */
+    .request-details-page .trd-table { margin: 0; }
+    .request-details-page .trd-table thead th {
+        padding: .8rem .9rem;
+        background: #f9fafb;
+        color: var(--trd-muted);
+        font-size: .68rem;
+        font-weight: 700;
+        letter-spacing: .25px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--trd-border);
+    }
+    .request-details-page .trd-table tbody td {
+        padding: .85rem .9rem;
+        color: var(--trd-text);
+        font-size: .79rem;
+        vertical-align: middle;
+        border-color: #f0f1f3;
+    }
+    .request-details-page .trd-table tbody tr:last-child td { border-bottom: 0; }
+    .request-details-page .trd-empty {
+        padding: 2.4rem 1rem;
+        color: var(--trd-muted);
+        font-size: .81rem;
+        text-align: center;
+    }
+
+    @@media (max-width: 767.98px) {
+        .request-details-page .trd-page-header { align-items: flex-start; }
+        .request-details-page .trd-card-body { padding: 1rem; }
+        .request-details-page .trd-progress-list { gap: .3rem; }
+        .request-details-page .trd-step-label { font-size: .63rem; }
+        .request-details-page .trd-step-circle { width: 32px; height: 32px; font-size: .8rem; }
+        .request-details-page .trd-progress-list::before { top: 16px; }
+    }
+
+    @@media (max-width: 440px) {
+        .request-details-page .trd-progress-list {
+            grid-template-columns: 1fr;
+            gap: .7rem;
+        }
+        .request-details-page .trd-progress-list::before { display: none; }
+        .request-details-page .trd-step {
+            flex-direction: row;
+            text-align: left;
+            gap: .8rem;
+        }
+        .request-details-page .trd-step-label { font-size: .76rem; }
+    }
+</style>
+
+<div class="container-fluid request-details-page">
+
+    @* Existing feedback messages *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+
+            <i class="fas fa-check-circle me-2"></i>
+
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+    @if (TempData["WarningMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2" aria-hidden="true"></i>
+            @TempData["WarningMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Header: back navigation + conditional cancellation -->
+    <header class="trd-page-header">
+        <div>
+            <a asp-controller="Doctor" asp-action="TestRequests" class="trd-back">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                Back to Test Requests
+            </a>
+            <h1 class="trd-page-title">
+                Test Request <span class="trd-request-number">@Model.RequestNumber</span>
+            </h1>
+        </div>
+        @if (Model.CanCancel)
+        {
+            <a asp-controller="Doctor"
+               asp-action="CancelTestRequest"
+               asp-route-id="@Model.TestRequestId"
+               class="trd-cancel-btn">
+                <i class="fas fa-ban" aria-hidden="true"></i>
+                Cancel Request
+            </a>
+        }
+    </header>
+
+    <!-- Patient + request info inside ONE bordered card, patient first -->
+    <section class="trd-card" aria-labelledby="trd-patient-request-title">
+        <div class="trd-card-header">
+            <h2 class="trd-card-title" id="trd-patient-request-title">
+                <i class="fas fa-file-medical" aria-hidden="true"></i>
+                Patient &amp; Request Information
+            </h2>
+        </div>
+
+        <div class="trd-card-body">
+            <!-- Patient information FIRST -->
+            <section class="trd-info-section" aria-labelledby="trd-patient-title">
+                <div class="trd-section-top">
+                    <h3 class="trd-subheading" id="trd-patient-title">
+                        <i class="fas fa-user-injured" aria-hidden="true"></i>
+                        Patient Information
+                    </h3>
+                    <a asp-controller="Doctor"
+                       asp-action="PatientDetails"
+                       asp-route-id="@Model.PatientId"
+                       class="trd-patient-link">
+                        View Patient <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                    </a>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="trd-info-label">Patient Name</div>
+                        <div class="trd-info-value">@Model.PatientName</div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="trd-info-label">SA ID Number</div>
+                        <div class="trd-info-value">@Model.PatientIDNumber</div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="trd-info-label">Cellphone Number</div>
+                        <div class="trd-info-value">@Model.PatientPhoneNumber</div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="trd-info-label">Email Address</div>
+                        <div class="trd-info-value">
+                            <a href="mailto:@Model.PatientEmail">@Model.PatientEmail</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Request information SECOND, separated within the same card -->
+            <section class="trd-info-section" aria-labelledby="trd-request-title">
+                <div class="trd-section-top">
+                    <h3 class="trd-subheading" id="trd-request-title">
+                        <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+                        Request Information
+                    </h3>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="trd-info-label">Request Number</div>
+                        <div class="trd-info-value">@Model.RequestNumber</div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="trd-info-label">Request Date</div>
+                        <div class="trd-info-value">@Model.RequestDate.ToString("dd MMMM yyyy HH:mm")</div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="trd-info-label">Urgency</div>
+                        <div class="trd-info-value">
+                            <span class="trd-chip @urgencyClass">@Model.Urgency</span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="trd-info-label">Current Status</div>
+                        <div class="trd-info-value">
+                            <span class="trd-chip @requestStatusClass">@Model.Status</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="trd-notes">
+                    <div class="trd-info-label">Clinical Notes</div>
+                    <div class="trd-info-value">@if (!string.IsNullOrWhiteSpace(Model.ClinicalNotes))
+                    {
+                        @Model.ClinicalNotes
+                    }
+                    else
+                    {
+                        <span class="text-muted">No clinical notes supplied.</span>
+                    }</div>
+                </div>
+            </section>
+        </div>
+    </section>
+
+    <!-- Request progress always follows the combined information card -->
+    <section class="trd-card" aria-labelledby="trd-progress-title">
+        <div class="trd-card-header">
+            <h2 class="trd-card-title" id="trd-progress-title">
+                <i class="fas fa-tasks" aria-hidden="true"></i>
+                Request Progress
+            </h2>
+        </div>
+        <div class="trd-card-body">
+            @if (Model.Status == TestRequestStatus.Cancelled)
+            {
+                <div class="alert alert-danger mb-0" role="status">
+                    <strong><i class="fas fa-ban me-2" aria-hidden="true"></i>Request Cancelled</strong>
+                    @if (Model.DateCancelled.HasValue)
+                    {
+                        <div class="mt-2">
+                            <strong>Date:</strong> @Model.DateCancelled.Value.ToString("dd MMMM yyyy HH:mm")
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.CancelReason))
+                    {
+                        <div class="mt-1"><strong>Reason:</strong> @Model.CancelReason</div>
+                    }
+                </div>
+            }
+            else
+            {
+                <ol class="trd-progress-list" aria-label="Laboratory request status">
+                    @for (var stepIndex = 0; stepIndex < progressSteps.Length; stepIndex++)
+                    {
+                        var step = progressSteps[stepIndex];
+                        var isDone = stepIndex <= currentProgressIndex;
+                        var isCurrent = stepIndex == currentProgressIndex;
+                        <li class="trd-step @(isDone ? "is-done" : "") @(isCurrent ? "is-current" : "")"
+                            aria-current="@(isCurrent ? "step" : null)">
+                            <span class="trd-step-circle">
+                                @if (isDone && !isCurrent)
+                                {
+                                    <i class="fas fa-check" aria-hidden="true"></i>
+                                }
+                                else
+                                {
+                                    <i class="fas @step.Icon" aria-hidden="true"></i>
+                                }
+                            </span>
+                            <span class="trd-step-label">@step.Label</span>
+                        </li>
+                    }
+                </ol>
+            }
+        </div>
+    </section>
+
+    <!-- Requested tests, retaining all existing data fields -->
+    <section class="trd-card" aria-labelledby="trd-tests-title">
+        <div class="trd-card-header">
+            <h2 class="trd-card-title" id="trd-tests-title">
+                <i class="fas fa-flask" aria-hidden="true"></i>
+                Requested Tests
+            </h2>
+            <span class="trd-count">@(Model.Tests?.Count() ?? 0) tests</span>
+        </div>
+        @if (Model.Tests != null && Model.Tests.Any())
+        {
+            <div class="table-responsive">
+                <table class="table trd-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Test</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Sample</th>
+                            <th scope="col">Turnaround</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var test in Model.Tests)
+                        {
+                            // Same colours as the request statuses on the Test Requests list.
+                            var testStatusClass = (test.Status.ToString() ?? "") switch
+                            {
+                                "Submitted" => "trd-status-submitted",
+                                "SamplesReceived" => "trd-status-received",
+                                "Received" => "trd-status-received",
+                                "InProgress" => "trd-status-progress",
+                                "Completed" => "trd-status-completed",
+                                "ReleasedbyDoctor" => "trd-status-released",
+                                "Released" => "trd-status-released",
+                                "Cancelled" => "trd-status-cancelled",
+                                _ => ""
+                            };
+                            <tr>
+                                <td><strong>@test.TestName</strong></td>
+                                <td>@test.CategoryName</td>
+                                <td>@test.SampleTypeName</td>
+                                <td>@test.TurnAroundTime min</td>
+                                <td><span class="trd-chip @testStatusClass">@test.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="trd-empty">
+                <i class="fas fa-flask me-1" aria-hidden="true"></i>
+                No test types are linked to this request.
+            </div>
+        }
+    </section>
+
+    <!-- Samples, retaining barcode, linked test and receipt information -->
+    <section class="trd-card" aria-labelledby="trd-samples-title">
+        <div class="trd-card-header">
+            <h2 class="trd-card-title" id="trd-samples-title">
+                <i class="fas fa-vial" aria-hidden="true"></i>
+                Samples
+            </h2>
+            <span class="trd-count">@(Model.Samples?.Count() ?? 0) samples</span>
+        </div>
+        @if (Model.Samples != null && Model.Samples.Any())
+        {
+            <div class="table-responsive">
+                <table class="table trd-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Test</th>
+                            <th scope="col">Sample Type</th>
+                            <th scope="col">Barcode</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Date Received</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var sample in Model.Samples)
+                        {
+                            <tr>
+                                <td><strong>@sample.TestName</strong></td>
+                                <td>@sample.SampleTypeName</td>
+                                <td><strong>@sample.SampleBarcode</strong></td>
+                                <td>
+                                    @if (sample.IsReceived)
+                                    {
+                                        <span class="trd-chip trd-sample-received">
+                                            <i class="fas fa-check-circle" aria-hidden="true"></i>Received
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="trd-chip trd-sample-pending">
+                                            <i class="fas fa-clock" aria-hidden="true"></i>Awaiting Lab
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (sample.DateReceived.HasValue)
+                                    {
+                                        @sample.DateReceived.Value.ToString("dd MMM yyyy HH:mm")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="trd-empty">
+                <i class="fas fa-vial me-1" aria-hidden="true"></i>
+                No samples are linked to this request.
+            </div>
+        }
+    </section>
+</div>

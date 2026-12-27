@@ -1,0 +1,789 @@
+﻿@using System.Globalization
+@using NMHL.Models.ViewModels
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model TechnicianReportsViewModel
+
+@{
+    ViewData["Title"] = "Technician Reports";
+    ViewData["Active"] = "Reports";
+
+    var report = Model.Report;
+    var culture = CultureInfo.GetCultureInfo("en-ZA");
+}
+
+<style>
+    :root {
+        /* Brand */
+        --crimson: #a01e2d;
+        --crimson-dark: #7a1522;
+        --crimson-light: #c93044;
+        --crimson-tint: rgba(160, 30, 45, 0.12);
+        --crimson-tint-soft: rgba(160, 30, 45, 0.06);
+        /* Neutrals */
+        --card-white: #ffffff;
+        --border-light: #e5e7eb;
+        --background-gray: #f8f9fa;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        /* Semantic */
+        --state-success: #059669;
+        --state-success-tint: rgba(5, 150, 105, 0.12);
+        --state-warning: #b45309;
+        --state-warning-tint: rgba(245, 158, 11, 0.14);
+        --state-danger: #b91c1c;
+        --state-danger-tint: rgba(220, 38, 38, 0.12);
+        --state-neutral: #6b7280;
+        --state-neutral-tint: rgba(107, 114, 128, 0.12);
+    }
+
+    /* ============================================ */
+    /* PAGE HEADER                                  */
+    /* ============================================ */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .page-header-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin: 0 0 4px 0;
+        color: var(--text-dark);
+        letter-spacing: 0.2px;
+    }
+
+    .page-header-sub {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    .btn-back {
+        background: none;
+        border: 1px solid var(--border-light);
+        color: var(--text-muted);
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+
+        .btn-back:hover {
+            background: var(--crimson);
+            color: white;
+            border-color: var(--crimson);
+        }
+
+    /* ============================================ */
+    /* FILTER PANEL                                 */
+    /* ============================================ */
+    .filter-panel {
+        background: var(--card-white);
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+
+    .filter-panel-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border-light);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(90deg, var(--crimson-tint-soft) 0%, transparent 100%);
+    }
+
+        .filter-panel-header h6 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-dark);
+        }
+
+            .filter-panel-header h6 i {
+                width: 26px;
+                height: 26px;
+                border-radius: 8px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.72rem;
+                flex-shrink: 0;
+                background: var(--crimson-tint);
+                color: var(--crimson);
+            }
+
+    .filter-panel-body {
+        padding: 20px;
+    }
+
+    .form-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+    }
+
+    .form-control {
+        border-radius: 10px;
+        border: 1px solid var(--border-light);
+        font-size: 0.85rem;
+        padding: 9px 12px;
+        color: var(--text-dark);
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+        .form-control:focus {
+            border-color: var(--crimson);
+            box-shadow: 0 0 0 3px var(--crimson-tint);
+        }
+
+    .btn-primary-crimson {
+        background: var(--crimson);
+        border: 1px solid var(--crimson);
+        color: white;
+        padding: 8px 18px;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+
+        .btn-primary-crimson:hover {
+            background: var(--crimson-dark);
+            border-color: var(--crimson-dark);
+            color: white;
+        }
+
+    .btn-outline-crimson {
+        background: none;
+        border: 1px solid var(--border-light);
+        color: var(--crimson);
+        padding: 8px 18px;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+
+        .btn-outline-crimson:hover {
+            background: var(--crimson);
+            color: white;
+            border-color: var(--crimson);
+        }
+
+    .btn-outline-danger-soft {
+        background: none;
+        border: 1px solid var(--state-danger-tint);
+        color: var(--state-danger);
+        padding: 8px 18px;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+
+        .btn-outline-danger-soft:hover {
+            background: var(--state-danger);
+            color: white;
+            border-color: var(--state-danger);
+        }
+
+    .filter-hint {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        margin: 14px 0 0 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .filter-hint i {
+            color: var(--crimson);
+            font-size: 0.7rem;
+        }
+
+    /* ============================================ */
+    /* STAT CARDS — unified crimson                 */
+    /* ============================================ */
+    .stat-card {
+        background: var(--card-white);
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+        padding: 20px 22px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        transition: all 0.25s ease;
+        text-decoration: none;
+        color: inherit;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(160, 30, 45, 0.15);
+            color: inherit;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            border-radius: 20px 0 0 20px;
+            background: var(--crimson);
+        }
+
+    .stat-card-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex: 1;
+    }
+
+    .stat-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        color: var(--text-muted);
+        margin: 0 0 6px 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .stat-label i {
+            color: var(--crimson);
+        }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+        margin: 0;
+        color: var(--text-dark);
+    }
+
+    .stat-sub {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .stat-sub strong {
+            color: var(--text-dark);
+        }
+
+    .stat-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        flex-shrink: 0;
+        transition: transform 0.25s ease;
+        background: var(--crimson-tint);
+        color: var(--crimson);
+    }
+
+    .stat-card:hover .stat-icon {
+        transform: scale(1.06);
+    }
+
+    /* ============================================ */
+    /* CATEGORY PANEL                               */
+    /* ============================================ */
+    .category-panel {
+        background: var(--card-white);
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+
+    .category-panel-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border-light);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: linear-gradient(90deg, var(--crimson-tint-soft) 0%, transparent 100%);
+    }
+
+    .category-panel-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text-dark);
+    }
+
+        .category-panel-title i {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            flex-shrink: 0;
+            background: var(--crimson-tint);
+            color: var(--crimson);
+        }
+
+    .category-count-badge {
+        font-size: 0.68rem;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 20px;
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        white-space: nowrap;
+    }
+
+    /* ============================================ */
+    /* TEST TABLE                                   */
+    /* ============================================ */
+    .test-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .test-table thead th {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-light);
+            text-align: left;
+            white-space: nowrap;
+            background: var(--background-gray);
+        }
+
+        .test-table tbody td {
+            padding: 12px 12px;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.82rem;
+            color: var(--text-dark);
+            vertical-align: middle;
+        }
+
+        .test-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .test-table tbody tr:hover {
+            background: var(--background-gray);
+        }
+
+    /* ============================================ */
+    /* BADGES — semantic colours only               */
+    /* ============================================ */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .badge-verified {
+        background: var(--state-success-tint);
+        color: var(--state-success);
+    }
+
+    .badge-awaiting {
+        background: var(--state-warning-tint);
+        color: var(--state-warning);
+    }
+
+    /* ============================================ */
+    /* EMPTY STATE                                  */
+    /* ============================================ */
+    .empty-state-small {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-muted);
+        background: var(--card-white);
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+        .empty-state-small i {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            opacity: 0.4;
+            color: var(--crimson);
+            display: block;
+        }
+
+        .empty-state-small p {
+            font-size: 0.82rem;
+            margin: 0 0 4px 0;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .empty-state-small small {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+    /* ============================================ */
+    /* FOOTER NOTE                                  */
+    /* ============================================ */
+    .report-footer-note {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .report-footer-note i {
+            color: var(--crimson);
+            font-size: 0.7rem;
+        }
+
+    /* ============================================ */
+    /* RESPONSIVE                                   */
+    /* ============================================ */
+    @@media (max-width: 767px) {
+        .page-header-title {
+            font-size: 1.15rem;
+        }
+
+        .stat-value {
+            font-size: 1.6rem;
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            font-size: 1.2rem;
+        }
+
+        .filter-panel-body {
+            padding: 16px;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+    <!-- ============================================ -->
+    <!-- PAGE HEADER                                  -->
+    <!-- ============================================ -->
+    <div class="page-header">
+        <div>
+            <h1 class="page-header-title">Technician Reports</h1>
+            <p class="page-header-sub">
+                Tests performed by you and verified by another technician,
+                grouped by category.
+            </p>
+        </div>
+
+        <a asp-controller="Technician"
+           asp-action="Dashboard"
+           class="btn-back">
+            <i class="fas fa-arrow-left"></i>
+            Back to Dashboard
+        </a>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- FILTER PANEL                                 -->
+    <!-- ============================================ -->
+    <div class="filter-panel">
+        <div class="filter-panel-header">
+            <h6>
+                <i class="fas fa-calendar-alt"></i>
+                Select a date range
+            </h6>
+        </div>
+
+        <div class="filter-panel-body">
+            <form asp-controller="Technician"
+                  asp-action="Reports"
+                  method="get">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"
+                     role="alert">
+                </div>
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-4">
+                        <label asp-for="FromDate" class="form-label">Verified From</label>                        <input asp-for="FromDate"
+                               asp-format="{0:yyyy-MM-dd}"
+                               type="date"
+                               class="form-control"
+                               required />
+                        <span asp-validation-for="FromDate"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="ToDate" class="form-label">Verified To</label>                        <input asp-for="ToDate"
+                               asp-format="{0:yyyy-MM-dd}"
+                               type="date"
+                               class="form-control"
+                               required />
+                        <span asp-validation-for="ToDate"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4 d-flex gap-2 flex-wrap">
+                        @* <button type="submit" class="btn-primary-crimson">
+                            <i class="fas fa-chart-bar"></i>
+                            View Report
+                        </button> *@
+
+                        <button type="submit"
+                                formaction="@Url.Action("DownloadReportPdf", "Technician")"
+                                class="btn-outline-danger-soft">
+                            <i class="fas fa-file-pdf"></i>
+                            Download PDF
+                        </button>
+
+                        <a asp-controller="Technician"
+                           asp-action="Reports"
+                           class="btn-outline-crimson">
+                            <i class="fas fa-calendar-week"></i>
+                            This Month
+                        </a>
+                    </div>
+                </div>
+
+                <p class="filter-hint">
+                    <i class="fas fa-info-circle"></i>
+                    The report uses verification dates. Both selected dates are included.
+                </p>
+            </form>
+        </div>
+    </div>
+
+    @if (report != null)
+    {
+        <!-- ============================================ -->
+        <!-- STAT CARDS                                   -->
+        <!-- ============================================ -->
+        <div class="row g-3 mb-4">
+
+            <!-- Technician -->
+            <div class="col-xl-6 col-md-6">
+                <div class="stat-card">
+                    <div class="stat-card-inner">
+                        <div>
+                            <p class="stat-label">
+                                <i class="fas fa-user-cog"></i> Technician
+                            </p>
+                            <h2 class="stat-value" style="font-size:1.25rem;">
+                                @report.TechnicianName
+                            </h2>
+                            <p class="stat-sub">
+                                <i class="fas fa-id-badge" style="color:var(--crimson);"></i>
+                                Employee number: <strong>@report.EmployeeNumber</strong>
+                            </p>
+                            <p class="stat-sub">
+                                <i class="fas fa-calendar-alt" style="color:var(--crimson);"></i>
+                                @report.FromDate.ToString("dd MMM yyyy", culture)
+                                to
+                                @report.ToDate.ToString("dd MMM yyyy", culture)
+                            </p>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-user-cog"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Completed Tests -->
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card">
+                    <div class="stat-card-inner">
+                        <div>
+                            <p class="stat-label">
+                                <i class="fas fa-flask"></i> Completed Tests
+                            </p>
+                            <h2 class="stat-value">@report.TotalTests</h2>
+                            <p class="stat-sub">
+                                <i class="fas fa-check-circle" style="color:var(--state-success);"></i>
+                                <strong style="color:var(--state-success);">@report.TotalTests</strong> completed
+                            </p>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-flask"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card">
+                    <div class="stat-card-inner">
+                        <div>
+                            <p class="stat-label">
+                                <i class="fas fa-layer-group"></i> Categories
+                            </p>
+                            <h2 class="stat-value">@report.TotalCategories</h2>
+                            <p class="stat-sub">
+                                <i class="fas fa-th-large" style="color:var(--crimson);"></i>
+                                test categories
+                            </p>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="filter-hint" style="margin-top:-8px; margin-bottom:20px;">
+            <i class="fas fa-info-circle"></i>
+            Tests count as completed only after verification by another technician.
+            Results awaiting verification, results returned for review,
+            and cancelled requests are excluded.
+        </p>
+
+        @if (report.TotalTests == 0)
+        {
+            <div class="empty-state-small">
+                <i class="fas fa-search"></i>
+                <p>No verified tests were found in this date range.</p>
+                <small>
+                    Tests appear here after another technician verifies them.
+                    Select a date range that includes their verification date.
+                </small>
+            </div>
+        }
+        else
+        {
+            foreach (var category in report.Categories)
+            {
+                <!-- ============================================ -->
+                <!-- CATEGORY PANEL                               -->
+                <!-- ============================================ -->
+                <div class="category-panel">
+                    <div class="category-panel-header">
+                        <h6 class="category-panel-title">
+                            <i class="fas fa-folder-open"></i>
+                            @category.CategoryName
+                        </h6>
+                        <span class="category-count-badge">
+                            @category.TotalTests completed
+                        </span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="test-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Request #</th>
+                                    <th scope="col">Test</th>
+                                    <th scope="col">Verified On</th>
+                                    <th scope="col">Verification</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var test in category.Tests)
+                                {
+                                    <tr>
+                                        <td>@test.TestRequestId</td>
+                                        <td>@test.TestName</td>
+                                        <td>
+                                            @test.CompletedAt.ToString(
+                                                "dd MMM yyyy HH:mm",
+                                                culture)
+                                        </td>
+                                        <td>
+                                            @if (test.IsVerified)
+                                            {
+                                                <span class="status-badge badge-verified">
+                                                    <i class="fas fa-check-circle"></i>
+                                                    Verified
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="status-badge badge-awaiting">
+                                                    <i class="fas fa-clock"></i>
+                                                    Awaiting verification
+                                                </span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        }
+
+        <p class="report-footer-note">
+            <i class="fas fa-clock"></i>
+            Generated: @report.GeneratedAt.ToString("dd MMM yyyy HH:mm", culture)
+        </p>
+    }
+
+</div>

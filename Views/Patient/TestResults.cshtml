@@ -1,0 +1,99 @@
+﻿@model NMHL.Models.ViewModels.PatientTestResultsViewModel
+@using NMHL.Models
+@using NMHL.Models.ViewModels
+@{
+    ViewData["Title"] = "Test Requests and Results";
+    var hasAppointments = Model.TestRequests.Any(r => !string.IsNullOrWhiteSpace(r.AppointmentLabel));
+}
+<link rel="stylesheet" href="~/css/patient-results.css" asp-append-version="true" />
+<div class="hlab-results">
+    <header class="hr-heading"><div><h1><span class="hr-title-icon"><i class="fas fa-file-medical" aria-hidden="true"></i></span>Test Requests and Results</h1><p class="hr-muted">Follow your test requests and view results released by your doctor.</p></div></header>
+    <dl class="hr-summary">
+        <div><dt>Test requests</dt><dd>@Model.TestRequests.Count</dd></div>
+        <div><dt>Completed requests</dt><dd>@Model.TestRequests.Count(r => r.Status == TestRequestStatus.Completed || r.Status == TestRequestStatus.ReleasedbyDoctor)</dd></div>
+        <div><dt>Requests with available results</dt><dd>@Model.TestRequests.Count(r => r.HasResults)</dd></div>
+    </dl>
+    <section class="hr-panel" aria-labelledby="requests-title">
+        <div class="hr-panel-head"><h2 id="requests-title">My test requests</h2></div>
+        <div class="hr-filter">
+            <label for="request-search">Search by doctor or request date<input type="search" id="request-search" placeholder="Search test requests" /></label>
+            <label for="request-status">
+                Request status
+                <select id="request-status">
+                    <option value="">All statuses</option>
+                    @foreach (var status in Enum.GetValues<TestRequestStatus>())
+                    {
+                        <option value="@status">@PatientRequestProgressViewModel.RequestLabel(status)</option>
+                    }
+                </select>
+            </label>
+            <div class="hr-actions"><button type="button" class="hr-button" id="clear-request-filters">Clear filters</button></div>
+        </div>
+        <div class="table-responsive">
+            <table class="hr-table" id="patient-requests">
+                <caption>Completed tests become available only after release by your doctor.</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Request date</th>
+                        <th scope="col">Doctor</th>
+                        <th scope="col">Tests completed</th>
+                        <th scope="col">Request status</th>
+                        @if (hasAppointments)
+                        {
+                            <th scope="col">Appointment</th>
+                        }
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var request in Model.TestRequests)
+                    {
+                        <tr data-request-row data-status="@request.Status" data-search="@request.RequestDateFormatted @request.DoctorName">
+                            <td>@request.RequestDateFormatted</td>
+                            <td>@request.DoctorName</td>
+                            <td><progress value="@request.CompletedTests" max="@Math.Max(1, request.TestCount)" aria-label="@request.CompletedTests of @request.TestCount tests completed"></progress><span class="hr-count">@request.CompletedTests / @request.TestCount</span></td>
+                            <td><span class="hr-badge hr-state-@request.Status">@PatientRequestProgressViewModel.RequestLabel(request.Status)</span></td>
+                            @if (hasAppointments)
+                            {
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(request.AppointmentLabel))
+                                    {
+                                        <a asp-controller="Patient" asp-action="TestProgress" asp-route-id="@request.TestRequestId" asp-fragment="appointments" class="hr-button"><i class="fas fa-calendar-alt" aria-hidden="true"></i>View appointment</a>
+                                    }
+                                    else
+                                    {
+
+                                        <span aria-label="No appointment requested">—</span>
+                                    }
+                                </td>
+                            }
+                            <td>
+                                <div class="hr-actions">
+                                    <a asp-controller="Patient" asp-action="TestProgress" asp-route-id="@request.TestRequestId" class="hr-button"><i class="fas fa-tasks" aria-hidden="true"></i>Track progress</a>
+                                    @if (request.HasResults)
+                                    {
+                                        <a asp-controller="Patient" asp-action="ViewTestResult" asp-route-id="@request.TestRequestId" class="hr-button hr-button-primary" data-result-link><i class="fas fa-file-medical-alt" aria-hidden="true"></i>View results</a>
+                                        <a asp-controller="Patient" asp-action="DownloadPdfResult" asp-route-id="@request.TestRequestId" class="hr-button"><i class="fas fa-file-pdf" aria-hidden="true"></i>PDF</a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="hr-empty" id="request-empty" hidden="@(Model.TestRequests.Any())"><i class="fas fa-flask" aria-hidden="true"></i><p id="request-empty-text">No test requests have been added yet.</p></div>
+    </section>
+    <div class="modal fade" id="patient-result-modal" tabindex="-1" aria-labelledby="patient-result-modal-title" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header"><h2 class="modal-title" id="patient-result-modal-title">Released test results</h2><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                <div class="modal-body" id="patient-result-modal-body" aria-live="polite"></div>
+                <div class="modal-footer"><button type="button" class="hr-button" data-bs-dismiss="modal">Close</button></div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/patient-results.js" asp-append-version="true"></script>
+}

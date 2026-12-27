@@ -1,0 +1,300 @@
+﻿@model LaboratoryReportViewModel
+<partial name="_AdminConsistencyStyles" />
+@{
+    ViewData["Title"] = Model.IsPatientReport ? "My Reports" : "Catalogue Reports";
+    var action = Model.IsPatientReport ? "Patient" : "Admin";
+    var pdfAction = Model.IsPatientReport ? "PatientPdf" : "AdminPdf";
+}
+<link rel="stylesheet" href="~/css/admin-reports.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/patient-reports.css" asp-append-version="true" />
+
+<div class="hl-reports @(Model.IsPatientReport ? "patient-review-page" : "")">
+    @if (!Model.IsPatientReport)
+    {
+        <partial name="_AdminBackLink" />
+    }
+    <header class="hl-report-hero">
+        <span class="hl-eyebrow">HEMALAB / @(Model.IsPatientReport ? "MY HEALTH" : "ADMINISTRATION")</span>
+        <h1>@Model.Title</h1>
+        <p>
+            @(Model.IsPatientReport
+                        ? "Preview and download released results for your selected dates, grouped by test category."
+                        : "Review conditions, allergies and medications by category, status and creation date.")
+        </p>
+        <span class="hl-hero-mark" aria-hidden="true"><i class="fas fa-file-medical"></i></span>
+    </header>
+
+    <form asp-controller="Reports" asp-action="@action" method="get" class="hl-filter">
+        <div class="hl-filter-title"><span class="hl-step">01</span><h2>Choose your report</h2></div>
+        <div asp-validation-summary="All" class="hl-validation" role="alert"></div>
+        <div class="hl-filter-grid">
+            <div>
+                <label asp-for="Filter.FromDate">From date @(Model.IsPatientReport ? "*" : "(optional)")</label>
+                <input asp-for="Filter.FromDate" type="date" required="@Model.IsPatientReport" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            </div>
+            <div>
+                <label asp-for="Filter.ToDate">To date @(Model.IsPatientReport ? "*" : "(optional)")</label>
+                <input asp-for="Filter.ToDate" type="date" required="@Model.IsPatientReport" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            </div>
+            @if (!Model.IsPatientReport)
+            {
+                <div>
+                    <label asp-for="Filter.Catalogue">Catalogue</label>
+                    <select asp-for="Filter.Catalogue" asp-items="Html.GetEnumSelectList<CatalogueReportType>()"></select>
+                </div>
+                <div>
+                    <label asp-for="Filter.CategoryKey">Category</label>
+                    <select asp-for="Filter.CategoryKey" asp-items="Model.CategoryOptions">
+                        <option value="">All categories</option>
+                    </select>
+                </div>
+                <div>
+                    <label asp-for="Filter.Status">Entry status</label>
+                    <select asp-for="Filter.Status" asp-items="Html.GetEnumSelectList<CatalogueReportStatus>()"></select>
+                </div>
+            }
+        </div>
+        <div class="hl-filter-actions">
+            <button type="submit" class="hl-primary admin-action admin-action--primary"><i class="fas fa-filter" aria-hidden="true"></i> Preview report</button>
+            <a asp-controller="Reports" asp-action="@action" class="hl-secondary admin-action admin-action--neutral">Reset filters</a>
+            <p>@(Model.IsPatientReport ? "Both dates are included." : "Leave both dates blank to include all creation dates.")</p>
+        </div>
+    </form>
+
+    @if (ViewData.ModelState.IsValid)
+    {
+        <div class="hl-preview-heading">
+            <div class="hl-filter-title"><span class="hl-step">02</span><h2>Your report preview</h2></div>
+            @if (Model.IsPatientReport)
+            {
+                <a asp-controller="Reports" asp-action="@pdfAction"
+                   asp-route-FromDate="@Model.Filter.FromDate?.ToString("yyyy-MM-dd")"
+                   asp-route-ToDate="@Model.Filter.ToDate?.ToString("yyyy-MM-dd")"
+                   asp-route-Catalogue="@Model.Filter.Catalogue" asp-route-Status="@Model.Filter.Status"
+                   class="hl-primary admin-action admin-action--primary"><i class="fas fa-file-pdf" aria-hidden="true"></i> Download all results</a>
+            }
+        </div>
+        @if (Model.IsPatientReport)
+        {
+            <section class="hl-filter patient-report-history-card" aria-labelledby="doctor-history-heading">
+                <div class="patient-report-card-heading">
+                    <span class="patient-report-card-icon"><i class="fas fa-notes-medical" aria-hidden="true"></i></span>
+                    <div>
+                        <h2 id="doctor-history-heading">Medical history</h2>
+                        <p>Conditions, allergies and medications recorded in your medical history, separate from laboratory results.</p>
+                    </div>
+                </div>
+                @if (!Model.MedicalHistory.Any())
+                {
+                    <p>No doctor-entered medical history has been recorded.</p>
+                }
+                else
+                {
+                    @foreach (var group in Model.MedicalHistory.GroupBy(x => x.RecordType).OrderBy(g => g.Key))
+                    {
+                        <h3 class="patient-report-history-group">@group.Key</h3>
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead><tr><th>Record</th><th>Source</th><th>Doctor</th><th>Recorded</th><th>Status</th><th>Notes</th></tr></thead>
+                                <tbody>
+                                    @foreach (var entry in group)
+                                    {
+                                        <tr>
+                                            <td>@entry.Name</td>
+                                            <td>@entry.Source</td>
+                                            <td>@entry.DoctorName</td>
+                                            <td>@entry.RecordedDate.ToString("dd MMM yyyy")</td>
+                                            <td>@(entry.IsActive ? "Active" : "Inactive")</td>
+                                            <td>@(string.IsNullOrWhiteSpace(entry.Details) ? "—" : entry.Details)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                }
+            </section>
+        }
+        @if (Model.IsPatientReport)
+        {
+            <section class="patient-report-selection" aria-labelledby="report-tests-title">
+                <div class="patient-report-card-heading">
+                    <span class="patient-report-card-icon"><i class="fas fa-vials" aria-hidden="true"></i></span>
+                    <div>
+                        <h2 id="report-tests-title">Laboratory results</h2>
+                        <p>Choose which released test results to include in your PDF.</p>
+                    </div>
+                </div>
+                <form asp-controller="Reports" asp-action="PatientPdf" method="get" id="patient-report-selection">
+                    <input type="hidden" name="FromDate" value="@Model.Filter.FromDate?.ToString("yyyy-MM-dd")" />
+                    <input type="hidden" name="ToDate" value="@Model.Filter.ToDate?.ToString("yyyy-MM-dd")" />
+                    <div class="patient-report-selection__options" role="radiogroup" aria-label="Results to include">
+                        <label class="patient-report-option">
+                            <input type="radio" name="SelectionMode" value="All"
+                                   checked="@(Model.Filter.SelectionMode != "Selected")" />
+                            <span class="patient-report-option__content"><strong>All released results</strong><small>Include all eligible results within your selected dates.</small></span>
+                        </label>
+                        <label class="patient-report-option">
+                            <input type="radio" name="SelectionMode" value="Selected"
+                                   checked="@(Model.Filter.SelectionMode == "Selected")" />
+                            <span class="patient-report-option__content"><strong>Select specific tests</strong><small>Choose individual released results from each request.</small></span>
+                        </label>
+                    </div>
+                    <div id="patient-test-choices" class="patient-report-selection__requests" hidden>
+                        @foreach (var request in Model.AvailableTests.GroupBy(t => new { t.RequestId, t.RequestNumber }))
+                        {
+                            <details class="patient-report-request">
+                                <summary>@request.Key.RequestNumber <span class="patient-report-request__count">@request.Count() released test@(request.Count() == 1 ? "" : "s")</span></summary>
+                                <div class="patient-report-request__body">
+                                    <label class="patient-report-request__all">
+                                        <input type="checkbox" class="report-request-all" /> Select all tests in this request
+                                    </label>
+                                    @foreach (var test in request)
+                                    {
+                                        <label class="patient-report-request__test">
+                                            <input type="checkbox" class="report-detail-choice" name="SelectedDetailIds"
+                                                   value="@test.DetailId" checked="@(Model.Filter.SelectedDetailIds.Contains(test.DetailId))" />
+                                            <span>@test.TestName <small>· @test.TestDate.ToString("dd MMM yyyy")</small></span>
+                                        </label>
+                                    }
+                                </div>
+                            </details>
+                        }
+                        @if (!Model.AvailableTests.Any())
+                        {
+                            <p class="patient-report-selection__empty">No released tests are available for this date range.</p>
+                        }
+                    </div>
+                    <p id="patient-selection-error" class="text-danger" role="alert" hidden>Select at least one released test.</p>
+                    <div class="patient-report-selection__actions">
+                        <button type="submit" class="hl-primary"><i class="fas fa-download" aria-hidden="true"></i> Download report</button>
+                        <button type="submit" name="preview" value="true" formtarget="patient-pdf-preview" class="hl-secondary"><i class="fas fa-eye" aria-hidden="true"></i> Preview selection</button>
+                    </div>
+                </form>
+            </section>
+        }
+        @if (!Model.IsPatientReport)
+        {
+            var adminPreviewUrl = Url.Action("AdminPdf", "Reports", new
+            {
+                FromDate = Model.Filter.FromDate?.ToString("yyyy-MM-dd"),
+                ToDate = Model.Filter.ToDate?.ToString("yyyy-MM-dd"),
+                Catalogue = Model.Filter.Catalogue,
+                Status = Model.Filter.Status,
+                CategoryKey = Model.Filter.CategoryKey,
+                preview = true
+            });
+            <form asp-controller="Reports" asp-action="AdminSelectionPdf" method="post" id="admin-report-download">
+                <input type="hidden" name="Filter.FromDate" value="@Model.Filter.FromDate?.ToString("yyyy-MM-dd")" />
+                <input type="hidden" name="Filter.ToDate" value="@Model.Filter.ToDate?.ToString("yyyy-MM-dd")" />
+                <input type="hidden" name="Filter.Catalogue" value="@Model.Filter.Catalogue" />
+                <input type="hidden" name="Filter.Status" value="@Model.Filter.Status" />
+                <input type="hidden" name="Filter.CategoryKey" value="@Model.Filter.CategoryKey" />
+                <div class="hl-filter-actions" style="margin-bottom:16px;flex-wrap:wrap">
+                    <button type="submit" name="scope" value="selected"
+                            formaction="@Url.Action("AdminSelectionPdf", "Reports", new { preview = true })"
+                            formtarget="admin-report-preview" class="admin-action admin-action--neutral">
+                        Preview selected
+                    </button>
+                    <button type="submit" name="scope" value="selected" class="hl-primary admin-action admin-action--primary">Download selected</button>
+                    <a asp-controller="Reports" asp-action="AdminPdf"
+                       asp-route-FromDate="@Model.Filter.FromDate?.ToString("yyyy-MM-dd")"
+                       asp-route-ToDate="@Model.Filter.ToDate?.ToString("yyyy-MM-dd")"
+                       asp-route-Catalogue="@Model.Filter.Catalogue"
+                       asp-route-Status="@Model.Filter.Status"
+                       asp-route-CategoryKey="@Model.Filter.CategoryKey"
+                       class="hl-secondary admin-action admin-action--primary">Download all filtered</a>
+                    <label><input type="checkbox" id="select-all-report-entries" /> Select all entries shown</label>
+                    <span id="report-selection-count" role="status" aria-live="polite">0 entries selected</span>
+                </div>
+                <p class="report-note">Choose entries below to preview or download a selection. The PDF initially shows all filtered entries.</p>
+                <details class="admin-report-selection">
+                    <summary>Select individual catalogue entries (@Model.Rows.Count)</summary>
+                    <div class="table-responsive mt-3">
+                        <table class="table align-middle">
+                            <thead><tr><th scope="col">Select</th><th scope="col">Catalogue</th><th scope="col">Category</th><th scope="col">Entry</th><th scope="col">Status</th></tr></thead>
+                            <tbody>
+                                @foreach (var row in Model.Rows)
+                                {
+                                    <tr>
+                                        <td><input type="checkbox" class="report-entry-choice" name="selectedKeys" value="@row.EntryKey" aria-label="Select @row.Name in @row.Category" /></td>
+                                        <td>@row.Section</td>
+                                        <td>@row.Category</td>
+                                        <td>@row.Name</td>
+                                        <td>@(row.IsActive == true ? "Active" : "Inactive")</td>
+                                    </tr>
+                                }
+                                @if (!Model.Rows.Any())
+                                {
+                                    <tr><td colspan="5">No entries match these filters.</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            </form>
+            <p class="admin-pdf-help">This viewer displays the generated PDF. Download buttons remain available even if your browser cannot show the preview.</p>
+            <iframe class="admin-pdf-preview" id="admin-report-preview" name="admin-report-preview" src="@adminPreviewUrl" title="Admin catalogue PDF preview"></iframe>
+            <p class="admin-pdf-help"><a href="@adminPreviewUrl" target="admin-report-preview">Preview all filtered entries</a> · <a href="@adminPreviewUrl" target="_blank" rel="noopener">Open full report preview in a new tab</a></p>
+        }
+        else
+        {
+            var previewUrl = Url.Action("PatientPdf", "Reports", new
+            {
+                FromDate = Model.Filter.FromDate?.ToString("yyyy-MM-dd"),
+                ToDate = Model.Filter.ToDate?.ToString("yyyy-MM-dd"),
+                preview = true
+            });
+            <p class="patient-pdf-help">PDF preview — use Download PDF to save your report.</p>
+            <iframe class="patient-pdf-preview" name="patient-pdf-preview" src="@previewUrl" title="Patient laboratory results PDF preview"></iframe>
+            <p class="patient-pdf-help"><a href="@previewUrl" target="_blank" rel="noopener">Open PDF preview in a new tab</a></p>
+        }
+    }
+
+</div>
+
+@if (!Model.IsPatientReport)
+{
+    <script src="~/js/admin-report-selection.js" asp-append-version="true" defer></script>
+}
+
+@if (Model.IsPatientReport)
+{
+    <script>
+        (function () {
+        const form = document.getElementById('patient-report-selection');
+        if (!form) return;
+        const choices = document.getElementById('patient-test-choices');
+        const radios = form.querySelectorAll('input[name="SelectionMode"]');
+        const error = document.getElementById('patient-selection-error');
+        const optionCards = [...form.querySelectorAll('.patient-report-option')];
+        function mode() { return form.querySelector('input[name="SelectionMode"]:checked')?.value; }
+        function refresh() {
+        const selected = mode() === 'Selected';
+        choices.hidden = !selected;
+        optionCards.forEach(card => card.classList.toggle('is-selected', card.querySelector('input[type=radio]').checked));
+        choices.querySelectorAll('.report-detail-choice').forEach(x => { x.disabled = !selected; });
+        if (error) error.hidden = true;
+        }
+        radios.forEach(r => r.addEventListener('change', refresh));
+        choices.querySelectorAll('.report-request-all').forEach(all => {
+        const group = all.closest('details');
+        const tests = [...group.querySelectorAll('.report-detail-choice')];
+        all.addEventListener('change', () => { tests.forEach(t => t.checked = all.checked); });
+        const sync = () => {
+        all.checked = tests.length > 0 && tests.every(t => t.checked);
+        all.indeterminate = tests.some(t => t.checked) && !all.checked;
+        };
+        tests.forEach(t => t.addEventListener('change', sync));
+        sync();
+        });
+        form.addEventListener('submit', e => {
+        if (mode() === 'Selected' && !form.querySelector('.report-detail-choice:checked')) {
+        e.preventDefault();
+        if (error) error.hidden = false;
+        }
+        });
+        refresh();
+        })();
+    </script>
+}

@@ -1,0 +1,746 @@
+﻿@model IEnumerable<Supplier>
+
+@{
+    ViewData["Title"] = "Suppliers";
+}
+
+<div class="container-fluid">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Page Header with Add Button -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">
+            <i class="fas fa-truck text-primary me-2"></i> Suppliers
+        </h4>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openAddSupplierModal()">
+            <i class="fas fa-plus me-1"></i> Add Supplier
+        </button>
+    </div>
+
+    <!-- Search -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white">
+                    <i class="fas fa-search text-muted"></i>
+                </span>
+                <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Search by supplier name, contact person..." />
+            </div>
+        </div>
+        <div class="col-md-6 text-end">
+            <span class="text-muted small" id="resultCount">@Model.Count()</span>
+            <span class="text-muted small"> supplier(s) found</span>
+        </div>
+    </div>
+
+    <!-- Suppliers Table -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 table-sm" id="supplierTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>Supplier Name</th>
+                            <th>Contact Person</th>
+                            <th>Email</th>
+                            <th>Consumables Supplied</th>
+                            <th>Status</th>
+                            <th style="width: 150px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            int counter = 1;
+                            @foreach (var supplier in Model)
+                            {
+                                var consumableCount = supplier.Consumables?.Count() ?? 0;
+                                var consumableText = consumableCount == 0 ? "0 consumables" :
+                                                    consumableCount == 1 ? "1 consumable" :
+                                                    $"{consumableCount} consumables";
+
+                                var rowClass = supplier.IsActive ? "" : "inactive-row";
+
+                                <tr class="@rowClass" data-supplier-id="@supplier.SupplierId" data-supplier-name="@supplier.SupplierName.ToLower()" data-supplier-email="@supplier.Email.ToLower()">
+                                    <td class="text-center">@counter</td>
+                                    <td>
+                                        <strong>@supplier.SupplierName</strong>
+                                    </td>
+                                    <td>@supplier.ContactPerson</td>
+                                    <td>
+                                        <a href="mailto:@supplier.Email" class="text-primary">
+                                            <i class="fas fa-envelope me-1"></i>@supplier.Email
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">@consumableText</span>
+                                    </td>
+                                    <td>
+                                        @if (supplier.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Inactive
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (supplier.IsActive)
+                                        {
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <button type="button" class="btn btn-outline-primary" title="Edit"
+                                                        onclick="openEditSupplierModal(@supplier.SupplierId)">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-info" title="View Consumables Supplied"
+                                                        onclick="openSupplierConsumablesModal(@supplier.SupplierId, '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(supplier.SupplierName))')">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-danger" title="Deactivate"
+                                                        data-bs-toggle="modal" data-bs-target="#deactivateSupplierModal"
+                                                        data-id="@supplier.SupplierId"
+                                                        data-name="@supplier.SupplierName">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <button type="button" class="btn btn-outline-info" title="View Consumables Supplied"
+                                                        onclick="openSupplierConsumablesModal(@supplier.SupplierId, '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(supplier.SupplierName))')">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-success" title="Restore"
+                                                        data-bs-toggle="modal" data-bs-target="#activateSupplierModal"
+                                                        data-id="@supplier.SupplierId"
+                                                        data-name="@supplier.SupplierName">
+                                                    <i class="fas fa-trash-restore"></i>
+                                                </button>
+                                            </div>
+                                        }
+                                    </td>
+                                </tr>
+                                counter++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-3 text-muted">
+                                    <i class="fas fa-inbox fa-2x d-block mb-2"></i>
+                                    No suppliers found.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- ADD SUPPLIER MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="addSupplierModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-truck me-2"></i> Add Supplier
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="CreateSupplier" method="post" id="addSupplierForm" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-group mb-3">
+                        <label for="addSupplierName" class="form-label fw-bold">
+                            Supplier Name <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" id="addSupplierName" name="SupplierName" class="form-control" placeholder="Enter supplier name" maxlength="100" autocomplete="off" />
+                        <span class="text-danger" id="addSupplierNameError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="addContactPerson" class="form-label fw-bold">
+                            Contact Person <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" id="addContactPerson" name="ContactPerson" class="form-control" placeholder="Enter contact person name" maxlength="100" autocomplete="off" />
+                        <span class="text-danger" id="addContactPersonError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="addEmail" class="form-label fw-bold">
+                            Email <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" id="addEmail" name="Email" class="form-control" placeholder="Enter email address" maxlength="150" autocomplete="off" />
+                        <span class="text-danger" id="addEmailError"></span>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;">
+                            <i class="fas fa-save me-1"></i> Save Supplier
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- EDIT SUPPLIER MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="editSupplierModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-edit me-2"></i> Edit Supplier
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="editSupplierLoading" class="text-center text-muted py-4">
+                    <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
+                    <div>Loading supplier...</div>
+                </div>
+
+                <form asp-action="EditSupplier" method="post" id="editSupplierForm" style="display:none;" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="editSupplierId" name="SupplierId" />
+
+                    <div class="form-group mb-3">
+                        <label for="editSupplierName" class="form-label fw-bold">
+                            Supplier Name <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" id="editSupplierName" name="SupplierName" class="form-control" maxlength="100" autocomplete="off" />
+                        <span class="text-danger" id="editSupplierNameError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="editContactPerson" class="form-label fw-bold">
+                            Contact Person <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" id="editContactPerson" name="ContactPerson" class="form-control" maxlength="100" autocomplete="off" />
+                        <span class="text-danger" id="editContactPersonError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="editEmail" class="form-label fw-bold">
+                            Email <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" id="editEmail" name="Email" class="form-control" maxlength="150" autocomplete="off" />
+                        <span class="text-danger" id="editEmailError"></span>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;">
+                            <i class="fas fa-save me-1"></i> Update Supplier
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- VIEW CONSUMABLES SUPPLIED MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="supplierConsumablesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-boxes me-2"></i> Consumables Supplied
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="mb-3 fw-bold" style="color:#b02a37;" id="supplierConsumablesName">-</h6>
+                <div id="supplierConsumablesList">
+                    <div class="text-center text-muted py-3">
+                        <i class="fas fa-spinner fa-spin me-2"></i> Loading...
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- DEACTIVATE SUPPLIER CONFIRMATION MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="deactivateSupplierModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-exclamation-triangle me-2"></i> Confirm Deactivate
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to deactivate <strong id="deactivateSupplierName"></strong>?</p>
+                <p class="text-muted small mb-0">The supplier will become inactive and will not appear in active lists.</p>
+                <form asp-action="ToggleSupplierStatus" method="post" id="deactivateSupplierForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="deactivateSupplierId" name="id" />
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn" style="background-color:#b02a37; color:white;" id="confirmDeactivateSupplierBtn">Deactivate</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- ACTIVATE SUPPLIER CONFIRMATION MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="activateSupplierModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-check-circle me-2"></i> Confirm Activate
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to activate <strong id="activateSupplierName"></strong>?</p>
+                <form asp-action="ToggleSupplierStatus" method="post" id="activateSupplierForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="activateSupplierId" name="id" />
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn" style="background-color:#b02a37; color:white;" id="confirmActivateSupplierBtn">Activate</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- JAVASCRIPT -->
+<!-- ============================================ -->
+<script>
+    // ============================================
+    // EXISTING DATA (for duplicate checks)
+    // ============================================
+    var existingSupplierNames = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(s => s.SupplierName.ToLower()).ToList()));
+    var existingSupplierEmails = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(s => s.Email.ToLower()).ToList()));
+
+    // ============================================
+    // VALIDATION HELPERS
+    // ============================================
+    function validateSupplierName(value, currentId) {
+        var trimmed = (value || '').trim();
+        if (!trimmed) return 'Supplier name is required';
+
+        if (/[0-9]/.test(trimmed)) return 'Supplier name cannot contain numbers';
+        if (/[^A-Za-z\s\-'&.()]/.test(trimmed)) return 'Supplier name cannot contain special characters';
+        if (!/^[A-Z]/.test(trimmed)) return 'Supplier name must start with a capital letter';
+        if (trimmed.length < 2) return 'Supplier name must be at least 2 characters';
+        if (trimmed.length > 100) return 'Supplier name cannot exceed 100 characters';
+
+        var lower = trimmed.toLowerCase();
+        var currentName = '';
+        if (currentId) {
+            var row = document.querySelector('#supplierTable tr[data-supplier-id="' + currentId + '"]');
+            if (row) currentName = (row.getAttribute('data-supplier-name') || '').toLowerCase();
+        }
+        if (lower !== currentName && existingSupplierNames.indexOf(lower) !== -1) {
+            return "A supplier named '" + trimmed + "' already exists";
+        }
+        return '';
+    }
+
+    function validateContactPerson(value) {
+        var trimmed = (value || '').trim();
+        if (!trimmed) return 'Contact person is required';
+        if (/[0-9]/.test(trimmed)) return 'Contact person cannot contain numbers';
+        if (/[^A-Za-z\s\-'.]/.test(trimmed)) return 'Contact person cannot contain special characters';
+        if (!/^[A-Z]/.test(trimmed)) return 'Contact person must start with a capital letter';
+        if (trimmed.length < 2) return 'Contact person must be at least 2 characters';
+        if (trimmed.length > 100) return 'Contact person cannot exceed 100 characters';
+        return '';
+    }
+
+    function validateEmail(value, currentId) {
+        var trimmed = (value || '').trim();
+        if (!trimmed) return 'Email is required';
+        var emailRegex = /^[A-Za-z0-9._%+-]+@@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+        if (!emailRegex.test(trimmed)) return 'Please enter a valid email address';
+
+        var lower = trimmed.toLowerCase();
+        var currentEmail = '';
+        if (currentId) {
+            var row = document.querySelector('#supplierTable tr[data-supplier-id="' + currentId + '"]');
+            if (row) currentEmail = (row.getAttribute('data-supplier-email') || '').toLowerCase();
+        }
+        if (lower !== currentEmail && existingSupplierEmails.indexOf(lower) !== -1) {
+            return 'This email is already used by another supplier';
+        }
+        return '';
+    }
+
+    function showFieldError(inputEl, errorEl, message) {
+        if (message) {
+            errorEl.textContent = message;
+            inputEl.classList.add('is-invalid');
+        } else {
+            errorEl.textContent = '';
+            inputEl.classList.remove('is-invalid');
+        }
+    }
+
+    // ============================================
+    // OPEN ADD MODAL
+    // ============================================
+    function openAddSupplierModal() {
+        document.getElementById('addSupplierForm').reset();
+        document.querySelectorAll('#addSupplierForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+        document.querySelectorAll('#addSupplierForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+        var modal = new bootstrap.Modal(document.getElementById('addSupplierModal'));
+        modal.show();
+    }
+
+    // ============================================
+    // OPEN EDIT MODAL
+    // ============================================
+    function openEditSupplierModal(supplierId) {
+        var loadingEl = document.getElementById('editSupplierLoading');
+        var formEl = document.getElementById('editSupplierForm');
+
+        loadingEl.style.display = 'block';
+        formEl.style.display = 'none';
+
+        var modal = new bootstrap.Modal(document.getElementById('editSupplierModal'));
+        modal.show();
+
+        // 👇 FIXED URL ACTION 👇
+        fetch('@Url.Action("GetSupplierForEditJson", "Manager")?id=' + supplierId)
+            .then(function(response) {
+                if (!response.ok) throw new Error('Failed to load supplier');
+                return response.json();
+            })
+            .then(function(data) {
+                document.getElementById('editSupplierId').value = data.supplierId;
+                document.getElementById('editSupplierName').value = data.supplierName;
+                document.getElementById('editContactPerson').value = data.contactPerson;
+                document.getElementById('editEmail').value = data.email;
+
+                document.querySelectorAll('#editSupplierForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+                document.querySelectorAll('#editSupplierForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
+                loadingEl.style.display = 'none';
+                formEl.style.display = 'block';
+            })
+            .catch(function(err) {
+                console.error(err);
+                loadingEl.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>Error loading supplier.</div>';
+            });
+    }
+
+    // ============================================
+    // OPEN CONSUMABLES SUPPLIED MODAL
+    // ============================================
+    function openSupplierConsumablesModal(supplierId, supplierName) {
+        document.getElementById('supplierConsumablesName').textContent = supplierName;
+        var list = document.getElementById('supplierConsumablesList');
+        list.innerHTML = '<div class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin me-2"></i> Loading...</div>';
+
+        var modal = new bootstrap.Modal(document.getElementById('supplierConsumablesModal'));
+        modal.show();
+
+        // 👇 FIXED URL ACTION 👇
+        fetch('@Url.Action("GetSupplierConsumablesJson", "Manager")?id=' + supplierId)
+            .then(function(response) {
+                if (!response.ok) throw new Error('Failed to load');
+                return response.json();
+            })
+            .then(function(data) {
+                if (!data || data.length === 0) {
+                    list.innerHTML = '<div class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x d-block mb-2"></i> No consumables supplied by this supplier.</div>';
+                    return;
+                }
+
+                var html = '<div class="d-flex flex-wrap gap-2">';
+                data.forEach(function(name) {
+                    html += '<span class="badge" style="background-color:#fee2e2; color:#b02a37; font-size:0.85rem; padding:6px 12px;">' + escapeHtml(name) + '</span>';
+                });
+                html += '</div>';
+                list.innerHTML = html;
+            })
+            .catch(function(err) {
+                console.error(err);
+                list.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>Error loading consumables.</div>';
+            });
+    }
+
+    function escapeHtml(text) {
+        if (text === null || text === undefined) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Search
+        const searchInput = document.getElementById('searchInput');
+        const resultCount = document.getElementById('resultCount');
+        const rows = document.querySelectorAll('#supplierTable tbody tr');
+
+        function filterTable() {
+            const searchValue = searchInput.value.toLowerCase();
+            let visibleCount = 0;
+
+            rows.forEach(function(row) {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchValue)) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            resultCount.textContent = visibleCount;
+        }
+
+        searchInput.addEventListener('keyup', filterTable);
+
+        // ============================================
+        // ADD FORM — LIVE VALIDATION
+        // ============================================
+        var addName = document.getElementById('addSupplierName');
+        var addNameErr = document.getElementById('addSupplierNameError');
+        var addContact = document.getElementById('addContactPerson');
+        var addContactErr = document.getElementById('addContactPersonError');
+        var addEmail = document.getElementById('addEmail');
+        var addEmailErr = document.getElementById('addEmailError');
+
+        if (addName) {
+            addName.addEventListener('input', function() {
+                showFieldError(addName, addNameErr, validateSupplierName(addName.value, null));
+            });
+        }
+        if (addContact) {
+            addContact.addEventListener('input', function() {
+                showFieldError(addContact, addContactErr, validateContactPerson(addContact.value));
+            });
+        }
+        if (addEmail) {
+            addEmail.addEventListener('input', function() {
+                showFieldError(addEmail, addEmailErr, validateEmail(addEmail.value, null));
+            });
+        }
+
+        var addForm = document.getElementById('addSupplierForm');
+        if (addForm) {
+            addForm.addEventListener('submit', function(e) {
+                document.querySelectorAll('#addSupplierForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+                document.querySelectorAll('#addSupplierForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
+                var hasError = false;
+
+                var m1 = validateSupplierName(addName.value, null);
+                if (m1) { addNameErr.textContent = m1; addName.classList.add('is-invalid'); hasError = true; }
+
+                var m2 = validateContactPerson(addContact.value);
+                if (m2) { addContactErr.textContent = m2; addContact.classList.add('is-invalid'); hasError = true; }
+
+                var m3 = validateEmail(addEmail.value, null);
+                if (m3) { addEmailErr.textContent = m3; addEmail.classList.add('is-invalid'); hasError = true; }
+
+                if (hasError) { e.preventDefault(); return false; }
+                return true;
+            });
+        }
+
+        // ============================================
+        // EDIT FORM — LIVE VALIDATION
+        // ============================================
+        var editName = document.getElementById('editSupplierName');
+        var editNameErr = document.getElementById('editSupplierNameError');
+        var editContact = document.getElementById('editContactPerson');
+        var editContactErr = document.getElementById('editContactPersonError');
+        var editEmail = document.getElementById('editEmail');
+        var editEmailErr = document.getElementById('editEmailError');
+
+        if (editName) {
+            editName.addEventListener('input', function() {
+                var currentId = document.getElementById('editSupplierId').value;
+                showFieldError(editName, editNameErr, validateSupplierName(editName.value, currentId));
+            });
+        }
+        if (editContact) {
+            editContact.addEventListener('input', function() {
+                showFieldError(editContact, editContactErr, validateContactPerson(editContact.value));
+            });
+        }
+        if (editEmail) {
+            editEmail.addEventListener('input', function() {
+                var currentId = document.getElementById('editSupplierId').value;
+                showFieldError(editEmail, editEmailErr, validateEmail(editEmail.value, currentId));
+            });
+        }
+
+        var editForm = document.getElementById('editSupplierForm');
+        if (editForm) {
+            editForm.addEventListener('submit', function(e) {
+                document.querySelectorAll('#editSupplierForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+                document.querySelectorAll('#editSupplierForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
+                var hasError = false;
+                var currentId = document.getElementById('editSupplierId').value;
+
+                var m1 = validateSupplierName(editName.value, currentId);
+                if (m1) { editNameErr.textContent = m1; editName.classList.add('is-invalid'); hasError = true; }
+
+                var m2 = validateContactPerson(editContact.value);
+                if (m2) { editContactErr.textContent = m2; editContact.classList.add('is-invalid'); hasError = true; }
+
+                var m3 = validateEmail(editEmail.value, currentId);
+                if (m3) { editEmailErr.textContent = m3; editEmail.classList.add('is-invalid'); hasError = true; }
+
+                if (hasError) { e.preventDefault(); return false; }
+                return true;
+            });
+        }
+
+        // ============================================
+        // DEACTIVATE / ACTIVATE MODALS
+        // ============================================
+        var deactivateModal = document.getElementById('deactivateSupplierModal');
+        if (deactivateModal) {
+            deactivateModal.addEventListener('show.bs.modal', function(event) {
+                var button = event.relatedTarget;
+                document.getElementById('deactivateSupplierId').value = button.getAttribute('data-id');
+                document.getElementById('deactivateSupplierName').textContent = button.getAttribute('data-name');
+            });
+        }
+
+        var confirmDeactivateBtn = document.getElementById('confirmDeactivateSupplierBtn');
+        if (confirmDeactivateBtn) {
+            confirmDeactivateBtn.addEventListener('click', function() {
+                document.getElementById('deactivateSupplierForm').submit();
+            });
+        }
+
+        var activateModal = document.getElementById('activateSupplierModal');
+        if (activateModal) {
+            activateModal.addEventListener('show.bs.modal', function(event) {
+                var button = event.relatedTarget;
+                document.getElementById('activateSupplierId').value = button.getAttribute('data-id');
+                document.getElementById('activateSupplierName').textContent = button.getAttribute('data-name');
+            });
+        }
+
+        var confirmActivateBtn = document.getElementById('confirmActivateSupplierBtn');
+        if (confirmActivateBtn) {
+            confirmActivateBtn.addEventListener('click', function() {
+                document.getElementById('activateSupplierForm').submit();
+            });
+        }
+    });
+</script>
+
+<style>
+    .inactive-row {
+        opacity: 0.6;
+        background-color: #f5f5f5;
+    }
+
+        .inactive-row:hover {
+            opacity: 0.8;
+            background-color: #eeeeee;
+        }
+
+    .btn-group .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+    }
+
+    .btn-group {
+        gap: 2px;
+    }
+
+    .btn-close-white {
+        filter: brightness(0) invert(1);
+    }
+
+    /* ============================================
+               Page title icon — crimson
+               ============================================ */
+    .fa-truck.text-primary {
+        color: #b02a37 !important;
+    }
+
+    /* ============================================
+               "Add Supplier" button — crimson
+               ============================================ */
+    .btn-primary {
+        background-color: #b02a37 !important;
+        border-color: #b02a37 !important;
+        color: #fff !important;
+    }
+
+        .btn-primary:hover,
+        .btn-primary:focus,
+        .btn-primary:active {
+            background-color: #8b1e2a !important;
+            border-color: #8b1e2a !important;
+        }
+
+    /* ============================================
+               Consumables count badge — pale pink + crimson text
+               ============================================ */
+    .badge.bg-info {
+        background-color: #fee2e2 !important;
+        color: #b02a37 !important;
+        font-weight: 500 !important;
+    }
+
+    /* ============================================
+               Field-level validation
+               ============================================ */
+    .form-control.is-invalid {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.15rem rgba(220, 53, 69, 0.15) !important;
+    }
+
+    .text-danger[id$="Error"] {
+        display: block;
+        font-size: 0.85rem;
+        margin-top: 4px;
+        min-height: 0;
+    }
+</style>

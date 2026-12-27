@@ -1,0 +1,839 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model NMHL.Models.ViewModels.DoctorDashboardViewModel
+
+@using NMHL.Models
+
+@{
+    ViewData["Title"] = "Doctor Dashboard";
+}
+
+<style>
+    :root {
+        --crimson: #a01e2d;
+        --crimson-dark: #7a1522;
+        --crimson-soft: rgba(160, 30, 45, 0.06);
+        --crimson-border: rgba(160, 30, 45, 0.16);
+        --border: #e5e7eb;
+        --surface: #ffffff;
+        --surface-soft: #f8f9fa;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+    }
+
+    .doctor-dashboard {
+        padding-top: 1.5rem;
+        padding-bottom: 2.5rem;
+    }
+
+    /* ============================================ */
+    /* WELCOME                                      */
+    /* ============================================ */
+
+    .welcome-section {
+        margin-bottom: 1.4rem;
+    }
+
+    .welcome-title {
+        margin: 0;
+        color: var(--text-dark);
+        font-size: 1.35rem;
+        font-weight: 700;
+    }
+
+    .welcome-subtitle {
+        margin-top: 5px;
+        color: var(--text-muted);
+        font-size: 0.79rem;
+    }
+
+    /* ============================================ */
+    /* SUMMARY                                      */
+    /* ============================================ */
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(160px, 1fr));
+        gap: 12px;
+        margin-bottom: 1.5rem;
+    }
+
+    .summary-card {
+        background: var(--surface);
+        border: 1px solid var(--crimson);
+        border-radius: 11px;
+        padding: 14px 15px;
+        transition: box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .summary-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .summary-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--crimson-soft);
+        color: var(--crimson);
+        font-size: 0.85rem;
+    }
+
+        /* Unviewed alerts: solid crimson icon to draw the eye */
+        .summary-icon.attention {
+            background: var(--crimson);
+            color: #fff;
+        }
+
+    .summary-number {
+        margin-top: 9px;
+        color: var(--text-dark);
+        font-size: 1.4rem;
+        font-weight: 700;
+    }
+
+    .summary-label {
+        margin-top: 2px;
+        color: var(--text-muted);
+        font-size: 0.69rem;
+        font-weight: 600;
+    }
+
+    .summary-link {
+        color: inherit;
+        text-decoration: none;
+    }
+
+        .summary-link:hover .summary-card {
+            border-color: var(--crimson-dark);
+            box-shadow: 0 2px 8px var(--crimson-border);
+            transform: translateY(-1px);
+        }
+
+    /* ============================================ */
+    /* SECTION                                      */
+    /* ============================================ */
+
+    .dashboard-section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 1.25rem;
+        overflow: hidden;
+    }
+
+    .section-header {
+        padding: 13px 15px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .section-title {
+        margin: 0;
+        color: var(--text-dark);
+        font-size: 0.84rem;
+        font-weight: 700;
+    }
+
+    .section-link {
+        color: var(--crimson);
+        text-decoration: none;
+        font-size: 0.72rem;
+        font-weight: 600;
+    }
+
+        .section-link:hover {
+            text-decoration: underline;
+        }
+
+    /* ============================================ */
+    /* RECENT REQUESTS                              */
+    /* ============================================ */
+
+    .request-table {
+        margin: 0;
+    }
+
+        .request-table th {
+            background: #fafafa;
+            color: var(--text-muted);
+            padding: 9px 12px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .request-table td {
+            padding: 10px 12px;
+            vertical-align: middle;
+            color: var(--text-dark);
+            font-size: 0.75rem;
+        }
+
+    .request-number {
+        color: var(--crimson);
+        font-weight: 700;
+    }
+
+    .status-badge {
+        display: inline-block;
+        background: #f1f3f5;
+        color: #495057;
+        border-radius: 16px;
+        padding: 3px 7px;
+        font-size: 0.64rem;
+        font-weight: 600;
+    }
+
+    .btn-small-view {
+        color: var(--crimson);
+        text-decoration: none;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    /* ============================================ */
+    /* ALERTS                                       */
+    /* ============================================ */
+
+    .alert-list {
+        padding: 4px 15px;
+    }
+
+    .alert-item {
+        padding: 11px 0;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+    }
+
+        .alert-item:last-child {
+            border-bottom: none;
+        }
+
+    .alert-main {
+        min-width: 0;
+    }
+
+    .alert-title {
+        color: var(--text-dark);
+        font-size: 0.77rem;
+        font-weight: 700;
+    }
+
+    .alert-meta {
+        margin-top: 3px;
+        color: var(--text-muted);
+        font-size: 0.68rem;
+    }
+
+    .alert-result {
+        color: var(--crimson);
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    /* ============================================ */
+    /* QUICK ACTIONS                                */
+    /* ============================================ */
+
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        padding: 14px;
+    }
+
+    .quick-action {
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 11px;
+        color: var(--text-dark);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 0.73rem;
+        font-weight: 600;
+    }
+
+        .quick-action:hover {
+            border-color: var(--crimson-border);
+            background: var(--crimson-soft);
+            color: var(--crimson);
+        }
+
+    .quick-action-icon {
+        color: var(--crimson);
+    }
+
+    /* ============================================ */
+    /* EMPTY STATE                                  */
+    /* ============================================ */
+
+    .empty-state {
+        padding: 1.8rem;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.75rem;
+    }
+
+    /* ============================================ */
+    /* RESPONSIVE                                   */
+    /* ============================================ */
+
+    @@media (max-width: 992px) {
+
+        .summary-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .quick-actions {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 576px) {
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .quick-actions {
+            grid-template-columns: 1fr;
+        }
+
+        .alert-item {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .alert-result {
+            text-align: left;
+        }
+    }
+</style>
+
+
+<div class="container-fluid doctor-dashboard">
+
+    <!-- ============================================ -->
+    <!-- WELCOME                                      -->
+    <!-- ============================================ -->
+
+    <div class="welcome-section">
+
+        <h3 class="welcome-title">
+            Welcome, @Model.DoctorName
+        </h3>
+
+        <div class="welcome-subtitle">
+
+            HPCSA @Model.HPCSANumber
+
+            <span class="mx-2">
+                •
+            </span>
+
+            Here is a concise overview of your current laboratory work.
+
+        </div>
+
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- SUMMARY                                      -->
+    <!-- ============================================ -->
+
+    <div class="summary-grid">
+
+        <!-- Active Requests -->
+        <a asp-controller="Doctor"
+           asp-action="TestRequests"
+           class="summary-link">
+
+            <div class="summary-card">
+
+                <div class="summary-top">
+
+                    <div class="summary-icon">
+                        <i class="fas fa-vials"></i>
+                    </div>
+
+                </div>
+
+                <div class="summary-number">
+                    @Model.ActiveRequests
+                </div>
+
+                <div class="summary-label">
+                    Active Requests
+                </div>
+
+            </div>
+
+        </a>
+
+
+        <!-- Results ready for review -->
+        <a asp-controller="Doctor"
+           asp-action="Results"
+           class="summary-link">
+
+            <div class="summary-card">
+
+                <div class="summary-top">
+
+                    <div class="summary-icon">
+                        <i class="fas fa-microscope"></i>
+                    </div>
+
+                </div>
+
+                <div class="summary-number">
+                    @Model.ReadyForReview
+                </div>
+
+                <div class="summary-label">
+                    Ready for Review
+                </div>
+
+            </div>
+
+        </a>
+
+
+        <!-- Abnormal alerts -->
+        <a asp-controller="Doctor"
+           asp-action="Alerts"
+           class="summary-link">
+
+            <div class="summary-card">
+
+                <div class="summary-top">
+
+                    <div class="
+                        summary-icon
+                        @(Model.AbnormalAlerts > 0
+                            ? "attention"
+                            : "")">
+
+                        <i class="fas fa-exclamation-triangle"></i>
+
+                    </div>
+
+                </div>
+
+                <div class="summary-number">
+                    @Model.AbnormalAlerts
+                </div>
+
+                <div class="summary-label">
+                    Abnormal Alerts
+                </div>
+
+            </div>
+
+        </a>
+
+
+        <!-- Patients -->
+        <a asp-controller="Doctor"
+           asp-action="Patients"
+           class="summary-link">
+
+            <div class="summary-card">
+
+                <div class="summary-top">
+
+                    <div class="summary-icon">
+                        <i class="fas fa-user-injured"></i>
+                    </div>
+
+                </div>
+
+                <div class="summary-number">
+                    @Model.TotalPatients
+                </div>
+
+                <div class="summary-label">
+                    Patients
+                </div>
+
+            </div>
+
+        </a>
+
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- RECENT REQUESTS                              -->
+    <!-- ============================================ -->
+
+    <section class="dashboard-section">
+
+        <div class="section-header">
+
+            <h6 class="section-title">
+                Recent Test Requests
+            </h6>
+
+
+            <a asp-controller="Doctor"
+               asp-action="TestRequests"
+               class="section-link">
+
+                View all
+
+            </a>
+
+        </div>
+
+
+        @if (Model.RecentRequests.Any())
+        {
+            <div class="table-responsive">
+
+                <table class="table request-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Request</th>
+                            <th>Patient</th>
+                            <th>Date</th>
+                            <th>Urgency</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        @foreach (var request
+                            in Model.RecentRequests)
+                        {
+                            <tr>
+
+                                <td>
+
+                                    <span class="request-number">
+                                        @request.RequestNumber
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+                                    @request.PatientName
+                                </td>
+
+
+                                <td>
+
+                                    @request.RequestDate.ToString(
+                                        "dd MMM yyyy")
+
+                                </td>
+
+
+                                <td>
+
+                                    @if (request.Urgency ==
+                                        TestRequestUrgency.Stat)
+                                    {
+                                        @:STAT
+                                    }
+                                    else
+                                    {
+                                        @request.Urgency
+                                    }
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="status-badge">
+
+                                        @switch (request.Status)
+                                        {
+                                            case TestRequestStatus.SamplesReceived:
+                                                @:Samples Received
+                                                break;
+
+                                            case TestRequestStatus.InProgress:
+                                                @:In Progress
+                                                break;
+
+                                            case TestRequestStatus.ReleasedbyDoctor:
+                                                @:Released
+                                                break;
+
+                                            default:
+                                                @request.Status
+                                                break;
+                                        }
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <a asp-controller="Doctor"
+                                       asp-action="TestRequestDetails"
+                                       asp-route-id="@request.TestRequestId"
+                                       class="btn-small-view">
+
+                                        View
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+
+                No test requests yet.
+
+            </div>
+        }
+
+    </section>
+
+
+    <!-- ============================================ -->
+    <!-- ATTENTION NEEDED                             -->
+    <!-- Only renders while there are unviewed alerts   -->
+    <!-- and the doctor has not opened the Alerts page  -->
+    <!-- since they arrived (see Dashboard action).     -->
+    <!-- ============================================ -->
+    @if (Model.RecentAlerts.Any())
+    {
+        <section class="dashboard-section">
+
+            <div class="section-header">
+
+                <h6 class="section-title">
+
+                    <i class="
+                        fas
+                        fa-exclamation-circle
+                        me-1
+                        text-danger">
+                    </i>
+
+                    Attention Needed
+
+                </h6>
+
+
+                <a asp-controller="Doctor"
+                   asp-action="Alerts"
+                   class="section-link">
+
+                    View alerts
+
+                </a>
+
+            </div>
+
+
+            <div class="alert-list">
+
+                @foreach (var alert
+                    in Model.RecentAlerts)
+                {
+                    <div class="alert-item">
+
+                        <div class="alert-main">
+
+                            <div class="alert-title">
+
+                                @alert.PatientName
+                                ·
+                                @alert.TestName
+
+                            </div>
+
+
+                            <div class="alert-meta">
+
+                                @alert.RequestNumber
+
+                                <span class="mx-1">
+                                    •
+                                </span>
+
+                                Verified
+                                @alert.VerificationDate.ToString(
+                                    "dd MMM yyyy HH:mm")
+
+                            </div>
+
+                        </div>
+
+
+                        <div>
+
+                            <div class="alert-result">
+
+                                @alert.ResultValue
+
+                                @if (!string.IsNullOrWhiteSpace(
+                                    alert.UnitsOfMeasurement))
+                                {
+                                    <span>
+                                        @alert.UnitsOfMeasurement
+                                    </span>
+                                }
+
+
+                                @if (alert.ResultFlag.HasValue)
+                                {
+                                    <span class="ms-1">
+
+                                        @alert.ResultFlag.Value
+
+                                    </span>
+                                }
+
+                            </div>
+
+
+                            <div class="text-end mt-1">
+
+                                <a asp-controller="Doctor"
+                                   asp-action="ResultDetails"
+                                   asp-route-id="@alert.TestRequestId"
+                                   class="btn-small-view">
+
+                                    Review
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+        </section>
+    }
+
+
+    <!-- ============================================ -->
+    <!-- QUICK ACTIONS                                -->
+    <!-- ============================================ -->
+
+    <section class="dashboard-section">
+
+        <div class="section-header">
+
+            <h6 class="section-title">
+                Quick Actions
+            </h6>
+
+        </div>
+
+
+        <div class="quick-actions">
+
+            <a asp-controller="Doctor"
+               asp-action="CreateTestRequest"
+               class="quick-action">
+
+                <i class="
+                    fas
+                    fa-plus-circle
+                    quick-action-icon">
+                </i>
+
+                New Test Request
+
+            </a>
+
+
+            <a asp-controller="Doctor"
+               asp-action="Patients"
+               class="quick-action">
+
+                <i class="
+                    fas
+                    fa-user-injured
+                    quick-action-icon">
+                </i>
+
+                Patients
+
+            </a>
+
+
+            <a asp-controller="Doctor"
+               asp-action="Results"
+               class="quick-action">
+
+                <i class="
+                    fas
+                    fa-microscope
+                    quick-action-icon">
+                </i>
+
+                Results
+
+            </a>
+
+
+            <a asp-controller="Doctor"
+               asp-action="Reports"
+               class="quick-action">
+
+                <i class="
+                    fas
+                    fa-file-pdf
+                    quick-action-icon">
+                </i>
+
+                Reports
+
+            </a>
+
+        </div>
+
+    </section>
+
+</div>

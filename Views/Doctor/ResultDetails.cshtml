@@ -1,0 +1,695 @@
+﻿@model NMHL.Models.ViewModels.DoctorResultDetailsViewModel
+@using NMHL.Models
+
+@{
+    ViewData["Title"] = "Result Details";
+
+    var totalTests = Model.Results.Count;
+    var verifiedTests = Model.Results.Count(r => r.VerificationStatus == VerificationStatus.Verified);
+    var hasUnreleasedVerifiedResults = Model.HasReleasePermission &&
+        Model.Results.Any(r => r.VerificationStatus == VerificationStatus.Verified &&
+                               r.Status == TestRequestDetailStatus.Completed &&
+                               !r.ReleasedToPatient &&
+                               !string.IsNullOrWhiteSpace(r.ResultValue));
+    var releasedTests = Model.Results.Count(r => r.ReleasedToPatient);
+    var canDownloadPdf = Model.AllVerified &&
+        (Model.Status == TestRequestStatus.Completed ||
+         Model.Status == TestRequestStatus.ReleasedbyDoctor);
+}
+
+<style>
+    :root {
+        --crimson: #a01e2d;
+        --crimson-dark: #7a1522;
+        --crimson-light: #c93044;
+        --crimson-soft: rgba(160, 30, 45, 0.07);
+        --crimson-border: rgba(160, 30, 45, 0.18);
+        --border: #e5e7eb;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+    }
+
+    .result-page {
+        padding-top: 1.5rem;
+        padding-bottom: 2.5rem;
+    }
+
+    /* Page heading / navigation */
+    .result-page .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.4rem;
+    }
+
+    .result-page .page-title {
+        margin: 0;
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+
+    .result-page .request-number {
+        color: var(--crimson);
+    }
+
+    .result-page .page-subtitle {
+        margin: 4px 0 0;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+    }
+
+    .result-page .btn-back,
+    .result-page .btn-pdf {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: #fff;
+        color: var(--text-dark);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 9px 14px;
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .result-page .btn-back:hover,
+    .result-page .btn-pdf:hover {
+        background: var(--crimson-soft);
+        color: var(--crimson);
+        border-color: var(--crimson-border);
+    }
+
+    .result-page .btn-release {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 9px 16px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #fff;
+        background: linear-gradient(135deg, var(--crimson-dark), var(--crimson-light));
+        transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .result-page .btn-release:hover,
+    .result-page .btn-release:focus-visible {
+        color: #fff;
+        background: #198754;
+        border-color: #198754;
+        box-shadow: 0 4px 12px rgba(25, 135, 84, 0.22);
+    }
+
+    .result-page .btn-release:focus-visible {
+        outline: 2px solid #12653d;
+        outline-offset: 2px;
+    }
+
+    /* Shared card style */
+    .result-page .detail-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        margin-bottom: 1.2rem;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .result-page .detail-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0.95rem 1.1rem;
+        border-bottom: 1px solid var(--border);
+        background: linear-gradient(90deg, var(--crimson-soft), #fff);
+        font-size: 0.87rem;
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+
+    .result-page .detail-card-header i {
+        color: var(--crimson);
+    }
+
+    .result-page .detail-card-body {
+        padding: 1.15rem;
+    }
+
+    /* Patient and result information */
+    .result-page .patient-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 1rem;
+    }
+
+    .result-page .patient-avatar {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--crimson-soft);
+        color: var(--crimson);
+        font-size: 1.1rem;
+    }
+
+    .result-page .patient-name {
+        color: var(--text-dark);
+        font-size: 0.96rem;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .result-page .patient-id {
+        margin-top: 2px;
+        color: var(--text-muted);
+        font-size: 0.76rem;
+    }
+
+    .result-page .information-divider {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 0 0 1.05rem;
+        opacity: 1;
+    }
+
+    .result-page .info-label {
+        color: var(--text-muted);
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.2px;
+        margin-bottom: 4px;
+    }
+
+    .result-page .info-value {
+        color: var(--text-dark);
+        font-size: 0.83rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .result-page .clinical-notes {
+        margin-top: 1.15rem;
+        padding: 0.9rem 1rem;
+        border: 1px solid #eef0f3;
+        border-radius: 9px;
+        background: #f9fafb;
+    }
+
+    .result-page .clinical-notes .info-value {
+        font-weight: 400;
+        line-height: 1.55;
+        white-space: pre-wrap;
+    }
+
+    /* Three summary cards */
+    .result-page .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 1.2rem;
+    }
+
+    .result-page .summary-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #fff;
+        padding: 1rem 1.1rem;
+        min-width: 0;
+    }
+
+    .result-page .summary-label {
+        color: var(--text-muted);
+        font-size: 0.7rem;
+        font-weight: 600;
+        line-height: 1.35;
+    }
+
+    .result-page .summary-value {
+        margin-top: 3px;
+        color: var(--text-dark);
+        font-size: 1.55rem;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .result-page .summary-box.abnormal .summary-value {
+        color: var(--crimson);
+    }
+
+    .result-page .summary-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--crimson-soft);
+        color: var(--crimson);
+    }
+
+    /* Clinical results table */
+    .result-page .result-table {
+        margin: 0;
+    }
+
+    .result-page .result-table th {
+        background: #f9fafb;
+        color: var(--text-muted);
+        font-size: 0.67rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 12px 11px;
+        white-space: nowrap;
+    }
+
+    .result-page .result-table td {
+        color: var(--text-dark);
+        font-size: 0.78rem;
+        vertical-align: middle;
+        padding: 12px 11px;
+    }
+
+    .result-page .result-abnormal-row {
+        background: #fff5f5;
+    }
+
+    .result-page .result-abnormal-row td:first-child {
+        border-left: 4px solid var(--crimson);
+    }
+
+    .result-page .result-value {
+        font-size: 0.84rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .result-page .abnormal-value {
+        color: var(--crimson);
+    }
+
+    .result-page .result-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 8px;
+        border-radius: 20px;
+        font-size: 0.67rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .result-page .badge-normal,
+    .result-page .badge-verified {
+        background: #d1e7dd;
+        color: #0f5132;
+    }
+
+    .result-page .badge-abnormal {
+        background: #f8d7da;
+        color: #842029;
+    }
+
+    .result-page .badge-pending {
+        background: #fff3cd;
+        color: #664d03;
+    }
+
+    .result-page .result-empty {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: var(--text-muted);
+        font-size: 0.82rem;
+    }
+
+    /* Release state and bottom actions */
+    .result-page .release-box {
+        border: 1px solid #badbcc;
+        background: #d1e7dd;
+        color: #0f5132;
+        border-radius: 10px;
+        padding: 13px 15px;
+        font-size: 0.8rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .result-page .waiting-box {
+        border: 1px solid #ffecb5;
+        background: #fff3cd;
+        color: #664d03;
+        border-radius: 10px;
+        padding: 13px 15px;
+        font-size: 0.8rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .result-page .action-footer-buttons {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 1.2rem;
+    }
+
+    @@media (max-width: 768px) {
+        .result-page .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .result-page .page-header .btn-back {
+            width: 100%;
+        }
+
+        .result-page .action-footer-buttons,
+        .result-page .action-footer-buttons a {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container-fluid result-page">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2" aria-hidden="true"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["WarningMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2" aria-hidden="true"></i>
+            @TempData["WarningMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <div>
+            <h4 class="page-title">
+                Result Details <span class="request-number">#@Model.RequestNumber</span>
+            </h4>
+            <p class="page-subtitle mb-0">Review laboratory findings, verification and release status.</p>
+        </div>
+
+        <a asp-controller="Doctor"
+           asp-action="Results"
+           class="btn-back">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            Back to Results
+        </a>
+    </div>
+
+    <!-- PATIENT & RESULT SUMMARY -->
+    <section class="detail-card" aria-labelledby="patient-result-summary-title">
+        <div class="detail-card-header" id="patient-result-summary-title">
+            <span><i class="fas fa-file-medical me-2" aria-hidden="true"></i>Patient &amp; Result Summary</span>
+        </div>
+
+        <div class="detail-card-body">
+            <div class="patient-heading">
+                <div class="patient-avatar" aria-hidden="true">
+                    <i class="fas fa-user-injured"></i>
+                </div>
+                <div>
+                    <div class="patient-name">@Model.PatientName</div>
+                    <div class="patient-id">SA ID: @Model.PatientIDNumber</div>
+                </div>
+            </div>
+
+            <hr class="information-divider" />
+
+            <div class="row g-3">
+                <div class="col-6 col-lg-3">
+                    <div class="info-label">Request Number</div>
+                    <div class="info-value">@Model.RequestNumber</div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="info-label">Request Date</div>
+                    <div class="info-value">@Model.RequestDate.ToString("dd MMM yyyy HH:mm")</div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="info-label">Urgency</div>
+                    <div class="info-value">@Model.Urgency</div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="info-label">Request Status</div>
+                    <div class="info-value">@Model.Status</div>
+                </div>
+            </div>
+
+            <div class="clinical-notes">
+                <div class="info-label">Clinical Notes</div>
+                <div class="info-value">
+                    @if (!string.IsNullOrWhiteSpace(Model.ClinicalNotes))
+                    {
+                        @Model.ClinicalNotes
+                    }
+                    else
+                    {
+                        <span class="text-muted">No clinical notes supplied.</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- RESULT STATISTICS -->
+    <div class="summary-grid" aria-label="Result summary statistics">
+        <div class="summary-box">
+            <div>
+                <div class="summary-label">Total Tests</div>
+                <div class="summary-value">@totalTests</div>
+            </div>
+            <div class="summary-icon" aria-hidden="true"><i class="fas fa-vials"></i></div>
+        </div>
+        <div class="summary-box">
+            <div>
+                <div class="summary-label">Verified</div>
+                <div class="summary-value">@verifiedTests</div>
+            </div>
+            <div class="summary-icon" aria-hidden="true"><i class="fas fa-check-circle"></i></div>
+        </div>
+        <div class="summary-box abnormal">
+            <div>
+                <div class="summary-label">Abnormal Results</div>
+                <div class="summary-value">@Model.AbnormalCount</div>
+            </div>
+            <div class="summary-icon" aria-hidden="true"><i class="fas fa-exclamation-triangle"></i></div>
+        </div>
+    </div>
+
+    <!-- LABORATORY RESULTS -->
+    <section class="detail-card" aria-labelledby="laboratory-results-title">
+        <div class="detail-card-header" id="laboratory-results-title">
+            <span><i class="fas fa-microscope me-2" aria-hidden="true"></i>Laboratory Results</span>
+            <span class="text-muted fw-normal">@totalTests test(s)</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table result-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Test</th>
+                        <th scope="col">Result</th>
+                        <th scope="col">Reference Range</th>
+                        <th scope="col">Flag</th>
+                        <th scope="col">Verification</th>
+                        <th scope="col">Verified By</th>
+                        <th scope="col">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Results.Any())
+                    {
+                        foreach (var result in Model.Results)
+                        {
+                            var abnormal = result.IsAbnormal == true;
+
+                            <tr class="@(abnormal ? "result-abnormal-row" : "")">
+                                <td>
+                                    <strong>@result.TestName</strong>
+                                    <div class="small text-muted">@result.CategoryName</div>
+                                    @if (result.ReleasedToPatient)
+                                    {
+                                        <div class="small text-success mt-1"><i class="fas fa-check-circle" aria-hidden="true"></i> Released to patient</div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(result.ResultValue))
+                                    {
+                                        <span class="result-value @(abnormal ? "abnormal-value" : "")">
+                                            @result.ResultValue
+                                            @if (!string.IsNullOrWhiteSpace(result.UnitsOfMeasurement))
+                                            {
+                                                <span>@result.UnitsOfMeasurement</span>
+                                            }
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Pending</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(result.ReferenceRange))
+                                    {
+                                        @result.ReferenceRange
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (abnormal)
+                                    {
+                                        <span class="result-badge badge-abnormal">
+                                            <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                                            @(result.ResultFlag.HasValue ? result.ResultFlag.Value.ToString() : "Abnormal")
+                                        </span>
+                                    }
+                                    else if (!string.IsNullOrWhiteSpace(result.ResultValue))
+                                    {
+                                        <span class="result-badge badge-normal">
+                                            <i class="fas fa-check" aria-hidden="true"></i>Normal
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="result-badge badge-pending">Pending</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (result.VerificationStatus == VerificationStatus.Verified)
+                                    {
+                                        <span class="result-badge badge-verified">
+                                            <i class="fas fa-check-circle" aria-hidden="true"></i>Verified
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="result-badge badge-pending">@result.VerificationStatus</span>
+                                    }
+                                </td>
+                                <td>
+                                    @result.VerifiedBy
+                                    @if (result.VerificationDate.HasValue)
+                                    {
+                                        <div class="small text-muted">
+                                            @result.VerificationDate.Value.ToString("dd MMM yyyy HH:mm")
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(result.ResultNotes))
+                                    {
+                                        @result.ResultNotes
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="result-empty">
+                                <i class="fas fa-microscope d-block mb-2" aria-hidden="true"></i>
+                                No results have been captured for this request.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- RELEASE / VERIFICATION STATE -->
+    @if (Model.IsReleased)
+    {
+        <div class="release-box" role="status">
+            <strong><i class="fas fa-check-circle me-1" aria-hidden="true"></i>Results Released</strong>
+            @if (Model.DateReleased.HasValue)
+            {
+                <span> on @Model.DateReleased.Value.ToString("dd MMMM yyyy HH:mm")</span>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.ReleaseNote))
+            {
+                <div class="mt-2">
+                    <strong>Note to Patient:</strong> @Model.ReleaseNote
+                </div>
+            }
+        </div>
+    }
+    else if (releasedTests > 0 || !Model.AllVerified)
+    {
+        <div class="waiting-box" role="status">
+            <i class="fas fa-clock me-1" aria-hidden="true"></i>
+            @if (releasedTests > 0)
+            {
+                <span>@releasedTests of @totalTests visible result(s) have been released to the patient. </span>
+            }
+            @if (!Model.AllVerified)
+            {
+                <span>Other tests are still awaiting verification.</span>
+                @if (Model.HasReleasePermission)
+                {
+                    <span> Verified, unreleased tests may be released individually.</span>
+                }
+            }
+        </div>
+    }
+
+    <!-- Bottom actions: navigation only; releasing still requires confirmation on the next page -->
+    @if (canDownloadPdf || hasUnreleasedVerifiedResults)
+    {
+        <div class="action-footer-buttons">
+            @if (canDownloadPdf)
+            {
+                <a asp-controller="Doctor"
+                   asp-action="DownloadResultPdf"
+                   asp-route-id="@Model.TestRequestId"
+                   class="btn-pdf">
+                    <i class="fas fa-file-pdf" aria-hidden="true"></i>Download PDF
+                </a>
+            }
+
+            @if (hasUnreleasedVerifiedResults)
+            {
+                <a asp-controller="Doctor"
+                   asp-action="ReleaseResults"
+                   asp-route-id="@Model.TestRequestId"
+                   class="btn-release">
+                    <i class="fas fa-clipboard-check" aria-hidden="true"></i>Review &amp; Select Results
+                </a>
+            }
+        </div>
+    }
+</div>

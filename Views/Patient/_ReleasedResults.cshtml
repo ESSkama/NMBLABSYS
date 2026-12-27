@@ -1,0 +1,54 @@
+﻿@model NMHL.Models.ViewModels.PatientTestResultDetailViewModel
+@using NMHL.Models.ViewModels
+@{
+    // ViewTestResult must continue to filter by ownership, completion, verification and per-test release.
+    var results = Model.TestDetails.Where(t => Model.CanViewResults && t.IsCompleted && t.HasResult).ToList();
+}
+<div data-released-results>
+    <dl class="hr-summary">
+        <div><dt>Request date</dt><dd>@Model.RequestDate.ToString("dd MMM yyyy HH:mm")</dd></div>
+        <div><dt>Ordering doctor</dt><dd>@Model.DoctorName</dd></div>
+        <div><dt>Request status</dt><dd><span class="hr-badge hr-state-@Model.Status">@PatientRequestProgressViewModel.RequestLabel(Model.Status)</span></dd></div>
+    </dl>
+    <section class="hr-panel">
+        <div class="hr-panel-head"><h2><i class="fas fa-vial" aria-hidden="true"></i> Released test results</h2><span class="hr-badge">@results.Count results</span></div>
+        <div class="hr-panel-body">
+            @if (results.Any())
+            {
+                <div class="hr-result-grid">
+                    @foreach (var test in results)
+                    {
+                        <article class="hr-result-card">
+                            <header><h3>@test.TestTypeName</h3><span class="hr-badge">@test.TestCategory</span></header>
+                            <div class="hr-panel-body">
+                                <p class="hr-result-value"><small>Result</small>@test.Result @(test.ResultContext?.Units)</p>
+                                <p><span class="hr-badge hr-state-ReleasedbyDoctor">Released by Doctor</span></p>
+                                @if (test.ResultContext != null)
+                                {
+                                    <partial name="_ResultContext" model="test.ResultContext" />
+                                }
+                                @if (test.TestRequestDetailId > 0)
+                                {
+                                    <a asp-controller="Patient" asp-action="Interpretation" asp-route-id="@test.TestRequestDetailId" class="hr-button"><i class="fas fa-book-medical" aria-hidden="true"></i>View interpretation</a>
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+            else
+            {
+
+                <div class="hr-empty"><i class="fas fa-flask" aria-hidden="true"></i>No released results are available for this request.</div>
+            }
+        </div>
+    </section>
+    <p class="hr-muted">Only completed results released by your doctor are shown. Results are released separately for each test type.</p>
+    <div class="hr-actions">
+        <a asp-controller="Patient" asp-action="TestProgress" asp-route-id="@Model.TestRequest.TestRequestId" class="hr-button">View progress for all tests</a>
+        @if (results.Any())
+        {
+            <a asp-controller="Patient" asp-action="DownloadPdfResult" asp-route-id="@Model.TestRequest.TestRequestId" class="hr-button hr-button-primary"><i class="fas fa-file-pdf" aria-hidden="true"></i>Download released results PDF</a>
+        }
+    </div>
+</div>

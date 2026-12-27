@@ -1,0 +1,99 @@
+﻿.patient-report-document {
+    font-family: Arial, sans-serif;
+    color: #1f2937;
+    background: #fff;
+    font-size: 10pt;
+    line-height: 1.45;
+    padding: 20px;
+}
+
+    .patient-report-document h1 {
+        font-size: 20pt;
+        color: #b52b49;
+        margin: 8px 0 16px;
+    }
+
+    .patient-report-document h2 {
+        font-size: 14pt;
+        color: #b52b49;
+        margin: 20px 0 8px;
+    }
+
+    .patient-report-document h3 {
+        font-size: 11pt;
+        margin: 16px 0 6px;
+    }
+
+    .patient-report-document h1, .patient-report-document h2, .patient-report-document h3 {
+        page-break-after: avoid;
+        break-after: avoid;
+    }
+
+    .patient-report-document p {
+        margin: 6px 0;
+    }
+
+    .patient-report-document .report-organisation {
+        font-size: 9pt;
+        font-weight: bold;
+    }
+
+    .patient-report-document .report-note {
+        color: #4b5563;
+        font-size: 9pt;
+    }
+
+    .patient-report-document table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+        margin-bottom: 16px;
+    }
+
+    .patient-report-document thead {
+        display: table-header-group;
+    }
+
+    .patient-report-document th {
+        background: #f3f4f6;
+        color: #1f2937;
+        text-align: left;
+        font-weight: bold;
+    }
+
+    .patient-report-document th, .patient-report-document td {
+        border: 1px solid #d1d5db;
+        padding: 7px;
+        vertical-align: top;
+        overflow-wrap: anywhere;
+        word-wrap: break-word;
+    }
+
+    .patient-report-document tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    .patient-report-document td small {
+        display: block;
+        color: #4b5563;
+        margin-top: 4px;
+        white-space: pre-wrap;
+    }
+
+    .patient-report-document .report-number {
+        text-align: right;
+    }
+
+    .patient-report-document footer {
+        margin-top: 18px;
+        border-top: 1px solid #d1d5db;
+        padding-top: 8px;
+        font-size: 8pt;
+    }
+
+@media print {
+    .patient-report-document {
+        padding: 0;
+    }
+}

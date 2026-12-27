@@ -1,0 +1,635 @@
+﻿@using NMHL.Models
+@using NMHL.Models.ViewModels
+@model TechnicianDashboardViewModel
+
+@{
+    ViewData["Title"] = "Technician Dashboard";
+}
+
+<style>
+    /* Patient dashboard styling, scoped to the Technician dashboard. */
+    .technician-dashboard {
+        --crimson: #a01e2d;
+        --crimson-dark: #7a1522;
+        --crimson-light: #c93044;
+        --crimson-tint: rgba(160, 30, 45, 0.12);
+        --crimson-tint-soft: rgba(160, 30, 45, 0.06);
+        --card-white: #ffffff;
+        --border-light: #e5e7eb;
+        --background-gray: #f8f9fa;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        color: var(--text-dark);
+    }
+
+        /* Workload cards */
+        .technician-dashboard .stat-card {
+            background: var(--card-white);
+            border-radius: 20px;
+            border: 1px solid var(--border-light);
+            padding: 20px 22px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+            .technician-dashboard .stat-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 4px;
+                height: 100%;
+                border-radius: 20px 0 0 20px;
+                background: var(--crimson);
+            }
+
+            .technician-dashboard .stat-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 12px 28px rgba(160, 30, 45, 0.15);
+            }
+
+        .technician-dashboard .stat-card-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex: 1;
+        }
+
+        .technician-dashboard .stat-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: var(--text-muted);
+            margin: 0 0 6px;
+        }
+
+        .technician-dashboard .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1;
+            margin: 0;
+            color: var(--text-dark);
+        }
+
+        .technician-dashboard .stat-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin: 10px 0 0;
+        }
+
+        .technician-dashboard .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+            background: var(--crimson-tint);
+            color: var(--crimson);
+        }
+
+        /* Filters and workload panels */
+        .technician-dashboard .filter-panel,
+        .technician-dashboard .technician-lists .card {
+            background: var(--card-white);
+            border-radius: 20px;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+            overflow: hidden;
+        }
+
+        .technician-dashboard .filter-body {
+            padding: 20px;
+        }
+
+        .technician-dashboard .panel-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .technician-dashboard .panel-title i,
+            .technician-dashboard .dashboard-icon {
+                color: var(--crimson);
+            }
+
+        .technician-dashboard .form-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .technician-dashboard .form-select,
+        .technician-dashboard .form-control {
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            min-height: 38px;
+            font-size: 0.82rem;
+        }
+
+            .technician-dashboard .form-select:focus,
+            .technician-dashboard .form-control:focus {
+                border-color: var(--crimson);
+                box-shadow: 0 0 0 3px var(--crimson-tint);
+            }
+
+        .technician-dashboard .dashboard-apply {
+            background: var(--crimson);
+            border: 1px solid var(--crimson);
+            color: white;
+            border-radius: 8px;
+            min-height: 38px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+            .technician-dashboard .dashboard-apply:hover {
+                background: var(--crimson-dark);
+                border-color: var(--crimson-dark);
+            }
+
+        .technician-dashboard .dashboard-clear {
+            color: var(--crimson);
+            font-size: 0.78rem;
+            text-decoration: none;
+        }
+
+            .technician-dashboard .dashboard-clear:hover {
+                text-decoration: underline;
+            }
+
+        /* Apply the same panel/table treatment to the existing list partial. */
+        .technician-dashboard .technician-lists .card {
+            margin-bottom: 24px;
+        }
+
+        .technician-dashboard .technician-lists .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-light);
+            background: linear-gradient(90deg, var(--crimson-tint-soft) 0%, transparent 100%) !important;
+            color: var(--text-dark);
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+            .technician-dashboard .technician-lists .card-header :is(h2, h3, h4, h5, h6) {
+                font-size: 0.85rem;
+                font-weight: 700;
+                margin-bottom: 0;
+                color: var(--text-dark) !important;
+            }
+
+                .technician-dashboard .technician-lists .card-header :is(h2, h3, h4, h5, h6) i {
+                    background: var(--crimson-tint);
+                    color: var(--crimson);
+                    border-radius: 8px;
+                    padding: 7px;
+                    font-size: 0.72rem;
+                }
+
+        .technician-dashboard .technician-lists table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 0;
+            --bs-table-bg: transparent;
+            --bs-table-striped-bg: transparent;
+            --bs-table-hover-bg: var(--background-gray);
+            --bs-table-hover-color: var(--text-dark);
+        }
+
+            .technician-dashboard .technician-lists table thead th {
+                font-size: 0.68rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                font-weight: 700;
+                color: var(--text-muted);
+                padding: 10px 12px;
+                border-bottom: 1px solid var(--border-light);
+                white-space: nowrap;
+                background: var(--background-gray);
+            }
+
+            .technician-dashboard .technician-lists table tbody td {
+                padding: 12px;
+                border-bottom: 1px solid var(--border-light);
+                font-size: 0.82rem;
+                color: var(--text-dark);
+                vertical-align: middle;
+            }
+
+            .technician-dashboard .technician-lists table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+            .technician-dashboard .technician-lists table tbody tr:hover {
+                background: var(--background-gray);
+            }
+
+        .technician-dashboard .technician-lists a.btn {
+            background: transparent;
+            border: 1px solid var(--border-light);
+            color: var(--crimson);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+            .technician-dashboard .technician-lists a.btn:hover {
+                background: var(--crimson);
+                color: white;
+                border-color: var(--crimson);
+            }
+
+        .technician-dashboard .technician-lists .badge {
+            border-radius: 20px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 5px 10px;
+        }
+
+        /* Keyboard accessibility */
+        .technician-dashboard a:focus-visible,
+        .technician-dashboard button:focus-visible {
+            outline: 3px solid var(--crimson);
+            outline-offset: 3px;
+        }
+
+    /* Responsive layout */
+    @@media (max-width: 767px) {
+        .technician-dashboard .stat-card {
+            padding: 18px 16px;
+        }
+
+        .technician-dashboard .stat-value {
+            font-size: 1.6rem;
+        }
+
+        .technician-dashboard .stat-icon {
+            width: 44px;
+            height: 44px;
+            font-size: 1.2rem;
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .technician-dashboard .stat-card {
+            transition: none;
+        }
+
+            .technician-dashboard .stat-card:hover {
+                transform: none;
+            }
+    }
+</style>
+
+<div class="container-fluid py-4 technician-dashboard">
+
+    <!-- Page header pill -->
+    <h2 class="mb-0">
+        <i class="fas fa-microscope" aria-hidden="true"></i>
+        Welcome back, @Model.TechnicianName
+    </h2>
+
+    <!-- Clickable workload cards -->
+    <div class="row mb-2">
+
+        <!-- STAT tests -->
+        <div class="col-12 col-sm-6 col-lg-4 col-xxl-2 mb-3">
+            <a asp-controller="Technician"
+               asp-action="PriorityTests"
+               asp-route-urgency="Stat"
+               class="stat-card">
+
+                <div class="stat-card-inner">
+                    <div>
+                        <h2 class="stat-label">STAT Tests</h2>
+                        <p class="stat-value">@Model.StatUrgentCount</p>
+                    </div>
+
+                    <span class="stat-icon">
+                        <i class="fas fa-bolt" aria-hidden="true"></i>
+                    </span>
+                </div>
+
+                <p class="stat-sub">STAT tests in your workload</p>
+            </a>
+        </div>
+
+        <!-- Urgent tests -->
+        <div class="col-12 col-sm-6 col-lg-4 col-xxl-2 mb-3">
+            <a asp-controller="Technician"
+               asp-action="PriorityTests"
+               asp-route-urgency="Urgent"
+               class="stat-card">
+
+                <div class="stat-card-inner">
+                    <div>
+                        <h2 class="stat-label">Urgent Tests</h2>
+                        <p class="stat-value">@(ViewData["UrgentCount"] ?? 0)</p>
+                    </div>
+
+                    <span class="stat-icon">
+                        <i class="fas fa-exclamation-circle"
+                           aria-hidden="true"></i>
+                    </span>
+                </div>
+
+                <p class="stat-sub">Urgent tests in your workload</p>
+            </a>
+        </div>
+
+        <!-- Overdue tests -->
+        <div class="col-12 col-sm-6 col-lg-4 col-xxl-2 mb-3">
+            <a asp-controller="Technician"
+               asp-action="InProgressTests"
+               asp-route-dueState="overdue"
+               class="stat-card">
+
+                <div class="stat-card-inner">
+                    <div>
+                        <h2 class="stat-label">Overdue</h2>
+                        <p class="stat-value">@Model.OverdueCount</p>
+                    </div>
+
+                    <span class="stat-icon">
+                        <i class="fas fa-clock" aria-hidden="true"></i>
+                    </span>
+                </div>
+
+                <p class="stat-sub">Past turnaround time</p>
+            </a>
+        </div>
+
+        <!-- Tests nearing their turnaround limit -->
+        <div class="col-12 col-sm-6 col-lg-4 col-xxl-2 mb-3">
+            <a asp-controller="Technician"
+               asp-action="InProgressTests"
+               asp-route-dueState="nearing"
+               class="stat-card">
+
+                <div class="stat-card-inner">
+                    <div>
+                        <h2 class="stat-label">Nearing Limit</h2>
+                        <p class="stat-value">@Model.NearingLimitCount</p>
+                    </div>
+
+                    <span class="stat-icon">
+                        <i class="fas fa-hourglass-half" aria-hidden="true"></i>
+                    </span>
+                </div>
+
+                <p class="stat-sub">Approaching turnaround time</p>
+            </a>
+        </div>
+
+        <!-- In-progress tests -->
+        <div class="col-12 col-sm-6 col-lg-4 col-xxl-2 mb-3">
+            <a asp-controller="Technician"
+               asp-action="InProgressTests"
+               class="stat-card">
+
+                <div class="stat-card-inner">
+                    <div>
+                        <h2 class="stat-label">In Progress</h2>
+                        <p class="stat-value">@Model.InProgressCount</p>
+                    </div>
+
+                    <span class="stat-icon">
+                        <i class="fas fa-pen-to-square" aria-hidden="true"></i>
+                    </span>
+                </div>
+
+                <p class="stat-sub">Your active tests</p>
+            </a>
+        </div>
+
+        <!-- Results awaiting verification -->
+        <div class="col-12 col-sm-6 col-lg-4 col-xxl-2 mb-3">
+            <a asp-controller="Technician"
+               asp-action="PendingVerifications"
+               asp-fragment="can-verify-heading"
+               class="stat-card">
+
+                <div class="stat-card-inner">
+                    <div>
+                        <h2 class="stat-label">To Verify</h2>
+                        <p class="stat-value">@Model.AwaitingVerificationCount</p>
+                    </div>
+
+                    <span class="stat-icon">
+                        <i class="fas fa-check-double" aria-hidden="true"></i>
+                    </span>
+                </div>
+
+                <p class="stat-sub">Results awaiting verification</p>
+            </a>
+        </div>
+
+        <!-- Results returned for revision -->
+        <div class="col-12 col-sm-6 col-lg-4 col-xxl-2 mb-3">
+            <a asp-controller="Technician"
+               asp-action="ToBeReviewed"
+               class="stat-card">
+
+                <div class="stat-card-inner">
+                    <div>
+                        <h2 class="stat-label">To Revise</h2>
+                        <p class="stat-value">@Model.AwaitingRevisionCount</p>
+                    </div>
+
+                    <span class="stat-icon">
+                        <i class="fas fa-undo" aria-hidden="true"></i>
+                    </span>
+                </div>
+
+                <p class="stat-sub">Results returned for revision</p>
+            </a>
+        </div>
+
+    </div>
+
+    <p class="text-muted small">
+        Cards show total workload counts and open unfiltered lists.
+        Filters below affect the dashboard list previews only.
+        “Due within” applies to in-progress tests with upcoming deadlines.
+        “View All” opens the full list, where you can apply its filters.
+    </p>
+
+    <!-- Dashboard list filters -->
+    <div class="row">
+        <div class="col-12">
+            <div class="filter-panel mb-4">
+                <div class="filter-body">
+
+                    <h2 class="panel-title mb-3">
+                        <i class="fas fa-filter" aria-hidden="true"></i>
+                        Filter workload
+                    </h2>
+
+                    <form method="get"
+                          asp-controller="Technician"
+                          asp-action="Dashboard"
+                          class="row g-2 align-items-end">
+
+                        <div class="col-md-2">
+                            <label for="urgency"
+                                   class="form-label small mb-1">
+                                Urgency
+                            </label>
+
+                            <select id="urgency"
+                                    name="urgency"
+                                    class="form-select form-select-sm">
+                                <option value="">-- All --</option>
+
+                                @foreach (var opt in Model.UrgencyOptions)
+                                {
+                                    <option value="@opt.Value"
+                                            selected="@(Model.Urgency?.ToString() == opt.Value)">
+                                        @opt.Text
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="categoryId"
+                                   class="form-label small mb-1">
+                                Category
+                            </label>
+
+                            <select id="categoryId"
+                                    name="categoryId"
+                                    class="form-select form-select-sm">
+                                <option value="">-- All --</option>
+
+                                @foreach (var opt in Model.CategoryOptions)
+                                {
+                                    <option value="@opt.Value"
+                                            selected="@(Model.CategoryId?.ToString() == opt.Value)">
+                                        @opt.Text
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="dueWindow"
+                                   class="form-label small mb-1">
+                                Due within
+                            </label>
+
+                            <select id="dueWindow"
+                                    name="dueWindow"
+                                    class="form-select form-select-sm">
+
+                                @foreach (var opt in Model.DueWindowOptions)
+                                {
+                                    <option value="@opt.Value"
+                                            selected="@(Model.DueWindow == opt.Value)">
+                                        @opt.Text
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label for="requestNumber"
+                                   class="form-label small mb-1">
+                                Request #
+                            </label>
+
+                            <input id="requestNumber"
+                                   type="number"
+                                   name="requestNumber"
+                                   value="@Model.RequestNumber"
+                                   class="form-control form-control-sm"
+                                   min="1"
+                                   step="1" />
+                        </div>
+
+                        <div class="col-md-2 d-grid">
+                            <button type="submit"
+                                    class="btn dashboard-apply">
+                                <i class="fas fa-filter"></i>
+                                Apply
+                            </button>
+                        </div>
+
+                        @if (Model.HasActiveFilters)
+                        {
+                            <div class="col-12">
+                                <a asp-controller="Technician"
+                                   asp-action="Dashboard"
+                                   class="dashboard-clear">
+                                    <i class="fas fa-times-circle"></i>
+                                    Clear filters
+                                </a>
+                            </div>
+                        }
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workload lists -->
+    <div class="row technician-lists">
+        <div class="col-12">
+
+            @await Html.PartialAsync("_DashboardList", new DashboardListSectionViewModel
+            {
+                Title = "In Progress (Mine)",
+                IconClass = "fa-pen-to-square dashboard-icon",
+                ViewAllAction = "InProgressTests",
+                Items = Model.InProgress,
+                TotalCount = Model.InProgressTotal
+            })
+
+            @await Html.PartialAsync("_DashboardList", new DashboardListSectionViewModel
+            {
+                Title = "Waiting to be Selected",
+                IconClass = "fa-clipboard-list dashboard-icon",
+                ViewAllAction = "WaitingTests",
+                Items = Model.WaitingToBeSelected,
+                TotalCount = Model.WaitingToBeSelectedTotal
+            })
+
+            @await Html.PartialAsync("_DashboardList", new DashboardListSectionViewModel
+            {
+                Title = "Awaiting Verification",
+                IconClass = "fa-check-double dashboard-icon",
+                ViewAllAction = "PendingVerifications",
+                Items = Model.AwaitingVerification,
+                TotalCount = Model.AwaitingVerificationTotal
+            })
+
+            @await Html.PartialAsync("_DashboardList", new DashboardListSectionViewModel
+            {
+                Title = "Awaiting Revision",
+                IconClass = "fa-undo dashboard-icon",
+                ViewAllAction = "ToBeReviewed",
+                Items = Model.AwaitingRevision,
+                TotalCount = Model.AwaitingRevisionTotal
+            })
+
+        </div>
+    </div>
+
+</div>

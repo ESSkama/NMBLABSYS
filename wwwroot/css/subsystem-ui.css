@@ -1,0 +1,539 @@
+﻿/* Balanced Admin and Patient presentation. Role-scoped; chart data and PDF documents retain their own rendering. */
+
+body:is(.admin-theme, .patient-theme) .app-content {
+    background: #f8f9fa;
+    color: #1f2937;
+    font-family: Arial,Helvetica,sans-serif;
+    line-height: 1.5;
+}
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.container,.container-fluid,.subsystem-page,.hl-reports) {
+        width: 100%;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content .subsystem-page {
+        padding: 24px 0;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.page-header,.workspace-page-header) {
+        margin-bottom: 24px;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.workspace-page-header h1,.page-header h1,.page-header h2,.page-header h3,.hl-report-hero h1,.welcome-title) {
+        font-family: Arial,Helvetica,sans-serif;
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.25;
+        color: #1f2937;
+        margin: 0 0 8px;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.workspace-card,.card,.master-panel,.form-card,.profile-card,.panel-card,.recent-panel,.list-card,.summary-panel,.recycle-panel,.trend-card,.test-card,.medical-card,.hl-filter,.admin-report-document,.patient-report-document) {
+        background: #fff;
+        color: #1f2937;
+        border: 1px solid #d1d5db;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px #00000006;
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.form-card,.profile-card) {
+        max-width: 860px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.workspace-card,.summary-panel,.hl-filter) {
+        padding: 24px;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.card-header-custom,.master-panel-header,.panel-header,.recent-panel-header,.trend-card-header,.test-card-header,.recycle-header,.card-header) {
+        background: #f9fafb !important;
+        color: #1f2937 !important;
+        border-bottom: 1px solid #d1d5db;
+        padding: 18px 24px;
+        gap: 12px;
+    }
+
+        body:is(.admin-theme, .patient-theme) .app-content :is(.card-header-custom,.master-panel-header,.panel-header,.recent-panel-header,.trend-card-header,.test-card-header,.recycle-header,.card-header) :is(h1,h2,h3,h4,h5,h6,.master-panel-title,.recent-panel-title,.test-card-name) {
+            color: #b52b49 !important;
+            font-family: Arial,Helvetica,sans-serif;
+            font-size: 1.1rem;
+            line-height: 1.4;
+            margin: 0;
+        }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.card-header-custom,.master-panel-header,.panel-header,.recent-panel-header) p {
+        color: #4b5563 !important;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.header-icon,.header-role,.header-count,.master-panel-count,.header-time-badge,.profile-avatar) {
+        background: #f8e9ee !important;
+        color: #b52b49 !important;
+        border-color: #e6bdc9;
+        box-shadow: none;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.card-body-custom,.master-panel-body,.panel-body,.recent-panel-body,.trend-card-body,.test-card-body,.card-body) {
+        padding: 24px;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.stat-card,.stat-card-accent) {
+        background: #fff !important;
+        color: #1f2937 !important;
+        border: 1px solid #d1d5db;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px #00000006;
+        transform: none !important;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content .stat-card::before {
+        background: #b52b49 !important;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.stat-icon,.stat-card-accent .stat-icon) {
+        background: #f8e9ee !important;
+        color: #b52b49 !important;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.stat-value,.stat-card-accent .stat-value) {
+        color: #1f2937 !important;
+        font-weight: 700;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.stat-label,.stat-sub,.stat-meta,.stat-card-accent .stat-label) {
+        color: #4b5563 !important;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.stat-card,.medical-card,.test-card,.trend-card):hover {
+        transform: none !important;
+        box-shadow: 0 2px 8px #00000006;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content .welcome-banner {
+        background: #fff !important;
+        color: #1f2937;
+        border: 1px solid #d1d5db;
+        border-left: 4px solid #b52b49;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: none;
+    }
+
+        body:is(.admin-theme, .patient-theme) .app-content .welcome-banner::before, .welcome-banner::after {
+            display: none;
+        }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.welcome-meta,.welcome-meta span) {
+        color: #4b5563 !important;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content .welcome-avatar {
+        background: #f8e9ee;
+        color: #b52b49;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.search-panel,.filter-panel,.filter-bar,.info-panel,.status-check-box) {
+        background: #f9fafb;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 24px;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.form-section-title,.hl-filter-title h2) {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #b52b49;
+        letter-spacing: normal;
+        text-transform: none;
+        margin-bottom: 16px;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.form-label,.form-label-custom,.filter-label,.info-label,.hl-filter label) {
+        font-size: .9rem;
+        color: #374151;
+        font-weight: 600;
+        text-transform: none;
+        letter-spacing: normal;
+        margin-bottom: 8px;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.form-control,.form-select,.form-control-custom,.filter-select,.hl-filter input,.hl-filter select) {
+        min-height: 44px;
+        color: #1f2937;
+        background: #fff;
+        border: 1px solid #9ca3af;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: .95rem;
+        width: 100%;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.form-control-sm,.form-select-sm) {
+        min-height: 36px;
+        padding: 6px 10px;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(input,textarea)::placeholder {
+        color: #4b5563;
+        opacity: 1;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.btn,.btn-add,.btn-crimson-custom,.btn-outline-crimson,.btn-secondary-custom,.btn-danger-custom,.btn-filter,.hl-primary,.hl-secondary) {
+        border-radius: 8px;
+        min-height: 44px;
+        padding: 10px 16px;
+        font-size: .9rem;
+        font-weight: 600;
+        box-shadow: none;
+        text-decoration: none;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.btn-sm,.btn-table-action,.btn-icon-edit,.btn-icon-delete) {
+        min-height: 36px;
+        padding: 6px 10px;
+        font-size: .85rem;
+        border-radius: 6px;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.btn-primary,.btn-dark,.btn-add,.btn-crimson,.btn-crimson-custom,.btn-filter,.hl-primary) {
+        background: #b52b49 !important;
+        color: #fff !important;
+        border: 1px solid #b52b49;
+    }
+
+        body:is(.admin-theme, .patient-theme) .app-content :is(.btn-primary,.btn-dark,.btn-add,.btn-crimson,.btn-crimson-custom,.btn-filter,.hl-primary):hover {
+            background: #94223b !important;
+            color: #fff !important;
+        }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.btn-secondary,.btn-outline-secondary,.btn-secondary-custom,.hl-secondary) {
+        background: #fff;
+        color: #374151;
+        border: 1px solid #9ca3af;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.btn-outline-primary,.btn-outline-dark,.btn-outline-crimson,.btn-table-action) {
+        background: #fff;
+        color: #b52b49;
+        border: 1px solid #b52b49;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.hl-primary,.hl-secondary) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.actions-bar,.hl-filter-actions) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid #d1d5db;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.table,.condition-table,.allergy-table,.table-custom,.test-table,.activity-table,.consent-table,.history-table,.summary-table,.recycle-table) {
+        width: 100%;
+        border-collapse: collapse;
+        color: #1f2937;
+        font-size: .95rem;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content table:not(.calendar) th {
+        background: #f3f4f6 !important;
+        color: #374151 !important;
+        font-size: .85rem;
+        font-weight: 700;
+        text-transform: none;
+        letter-spacing: normal;
+        padding: 12px 16px;
+        border-bottom: 1px solid #d1d5db;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content table:not(.calendar) td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #e5e7eb;
+        vertical-align: middle;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content table tbody tr:hover {
+        background: #f9fafb;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content .table-responsive {
+        overflow-x: auto;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.empty-state,.empty-state-small) {
+        padding: 32px 24px;
+        text-align: center;
+        color: #4b5563;
+        background: #f9fafb;
+        border-radius: 8px;
+    }
+
+        body:is(.admin-theme, .patient-theme) .app-content :is(.empty-state,.empty-state-small) i {
+            color: #b52b49;
+            font-size: 2rem;
+        }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.hl-report-hero) {
+        background: transparent;
+        padding: 0 0 24px;
+        color: #1f2937;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content .hl-hero-mark {
+        display: none;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content .hl-eyebrow {
+        display: block;
+        color: #b52b49;
+        font-size: .8rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content .hl-filter-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content .hl-step {
+        background: #f8e9ee;
+        color: #b52b49;
+        padding: 5px 8px;
+        border-radius: 6px;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content .hl-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 20px;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content .hl-filter label {
+        display: block;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content .hl-preview-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 24px 0;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content .workspace-details {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 8px 16px;
+        padding: 16px;
+        background: #f9fafb;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        margin-bottom: 24px;
+    }
+
+        body:is(.admin-theme, .patient-theme) .app-content .workspace-details dd {
+            margin: 0;
+        }
+
+    body:is(.admin-theme, .patient-theme) .app-content fieldset {
+        border-color: #d1d5db !important;
+        border-radius: 8px !important;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.hl-validation,.validation-message,.field-validation-error,.validation-summary-errors) {
+        color: #b91c1c;
+        font-size: .85rem;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.field-hint,.status-hint,.header-hint,.pending-text) {
+        color: #4b5563;
+        font-size: .85rem;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.modal-header,.modal-header-custom) {
+        background: #f9fafb;
+        color: #1f2937;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content .modal-header-danger {
+        background: #fef2f2;
+        color: #991b1b;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.modal-header,.modal-header-custom) .modal-title {
+        color: #1f2937;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.btn,.hl-primary,.hl-secondary):disabled {
+        opacity: .65;
+        cursor: not-allowed;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(input,select,textarea,button,a):focus-visible {
+        outline: 2px solid #b52b49;
+        outline-offset: 3px;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.badge-condition,.badge-allergy,.badge-medication,.badge-form,.badge-category,.badge-crimson) {
+        background: #f8e9ee;
+        color: #b52b49;
+    }
+
+@media(max-width:600px) {
+    body:is(.admin-theme, .patient-theme) .app-content :is(.workspace-card,.card-body-custom,.master-panel-body,.panel-body,.recent-panel-body,.hl-filter) {
+        padding: 16px;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content .hl-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content .workspace-details {
+        grid-template-columns: 1fr;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content .d-flex.gap-2 {
+        flex-wrap: wrap;
+    }
+
+    body:is(.admin-theme, .patient-theme) .app-content :is(.card-header-custom,.master-panel-header,.recent-panel-header,.panel-header) {
+        padding: 16px;
+        flex-wrap: wrap;
+    }
+}
+
+body:is(.admin-theme, .patient-theme) .app-content .workspace-form {
+    max-width: 860px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+body:is(.admin-theme, .patient-theme) .app-content :is(.page-title,.section-title) {
+    font-family: Arial,Helvetica,sans-serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1f2937;
+    line-height: 1.25;
+}
+
+body:is(.admin-theme, .patient-theme) .app-content :is(.page-subtitle,.category-desc,.search-hint) {
+    color: #4b5563;
+    font-size: .9rem;
+}
+
+body:is(.admin-theme, .patient-theme) .app-content :is(.category-table,.geo-table) {
+    width: 100%;
+    border-collapse: collapse;
+    color: #1f2937;
+    font-size: .95rem;
+}
+
+body:is(.admin-theme, .patient-theme) .app-content :is(.search-box,.search-input) {
+    width: 100%;
+    min-height: 44px;
+    color: #1f2937;
+    background: white;
+    border: 1px solid #9ca3af;
+    border-radius: 8px;
+    font-size: .95rem;
+}
+
+body:is(.admin-theme, .patient-theme) .app-content :is(.count-badge,.count-pill,.form-badge,.category-badge) {
+    color: #b52b49;
+    background: #f8e9ee;
+    border-radius: 6px;
+}
+
+body:is(.admin-theme, .patient-theme) .app-content .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+body:is(.admin-theme, .patient-theme) .app-content :is(.badge-success,.badge-active,.badge-available) {
+    color: #166534;
+    background: #eaf5ec;
+}
+
+body:is(.admin-theme, .patient-theme) .app-content :is(.badge-warning,.badge-pending) {
+    color: #92400e;
+    background: #fff7e6;
+}
+
+body:is(.admin-theme, .patient-theme) .app-content :is(.badge-danger,.badge-severe) {
+    color: #b91c1c;
+    background: #fef2f2;
+}
+
+body:is(.admin-theme, .patient-theme) .app-content :is(.badge-inactive,.badge-neutral,.badge-default) {
+    color: #4b5563;
+    background: #f3f4f6;
+}
+
+body:is(.admin-theme, .patient-theme) .app-content :is(.modal-header,.modal-header-custom,.modal-header-danger) .btn-close {
+    filter: none;
+    opacity: .7;
+}
+
+/* Restore the requested crimson headers and available page width. */
+body:is(.admin-theme,.patient-theme) .app-content :is(.container,.container-fluid,.subsystem-page,.hl-reports) {
+    max-width: none;
+}
+
+body:is(.admin-theme,.patient-theme) .app-content .hema-profile .profile-card {
+    max-width: none;
+    width: 100%;
+}
+
+body:is(.admin-theme,.patient-theme) .app-content :is(.card-header-custom,.master-panel-header,.panel-header,.recent-panel-header,.trend-card-header,.test-card-header,.recycle-header,.card-header) {
+    background: linear-gradient(135deg,#94223b,#b52b49) !important;
+    color: white !important;
+}
+
+    body:is(.admin-theme,.patient-theme) .app-content :is(.card-header-custom,.master-panel-header,.panel-header,.recent-panel-header,.trend-card-header,.test-card-header,.recycle-header,.card-header) :is(h1,h2,h3,h4,h5,h6,p,.master-panel-title,.recent-panel-title,.test-card-name) {
+        color: white !important;
+    }
+
+body:is(.admin-theme,.patient-theme) .app-content .welcome-banner {
+    background: radial-gradient(circle at 30% 30%,#b52b49 0%,#b52b49 55%,#94223b 100%) !important;
+    color: white;
+    border-color: #b52b49;
+}
+
+body:is(.admin-theme,.patient-theme) .app-content :is(.welcome-title,.welcome-meta,.welcome-meta span) {
+    color: white !important;
+}
+
+body:is(.admin-theme,.patient-theme) .app-content :is(.recent-panel-header,.master-panel-header,.panel-header) a:not(.btn) {
+    color: white !important;
+}
+
+body:is(.admin-theme,.patient-theme) .app-content .welcome-account-link {
+    color: white;
+}
+
+    body:is(.admin-theme,.patient-theme) .app-content .welcome-account-link a {
+        color: white !important;
+    }

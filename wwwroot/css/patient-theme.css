@@ -1,0 +1,362 @@
+﻿/* Shared patient palette. Scoped to patient sessions. */
+body.patient-theme {
+    --crimson: #b52b49;
+    --crimson-dark: #94223b;
+    --crimson-light: #b52b49;
+    --crimson-tint: #f8e9ee;
+    --crimson-tint-soft: #fcf4f6;
+    --crimson-tint-border: #e6bdc9;
+    --card-white: #ffffff;
+    --border-light: #d1d5db;
+    --background-gray: #f8f9fa;
+    --text-dark: #1f2937;
+    --text-muted: #4b5563;
+    --state-success: #166534;
+    --state-success-light: #166534;
+    --state-success-tint: #eaf5ec;
+    --state-danger: #b91c1c;
+    --state-danger-dark: #7f1d1d;
+    --state-danger-light: #b91c1c;
+    --state-danger-tint: #fef2f2;
+    --state-info: #155e8b;
+    --state-info-tint: #eaf3fb;
+    --state-warning: #92400e;
+    --state-warning-tint: #fff7e6;
+    --state-neutral: #4b5563;
+    --state-neutral-tint: #f3f4f6;
+    --state-violet: #b52b49;
+    --state-violet-tint: #f8e9ee;
+    color: var(--text-dark);
+}
+
+    body.patient-theme .app-content {
+        color: var(--text-dark);
+        background: var(--background-gray);
+    }
+
+        body.patient-theme .app-content a:not(.btn):not([class*="btn-"]):not(.stat-card):not(.patient-badge):not(.category-item) {
+            color: var(--crimson);
+        }
+
+        body.patient-theme .app-content .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        body.patient-theme .app-content .text-primary {
+            color: var(--crimson) !important;
+        }
+
+        body.patient-theme .app-content .text-danger {
+            color: var(--state-danger) !important;
+        }
+
+        body.patient-theme .app-content .text-success {
+            color: var(--state-success) !important;
+        }
+
+        body.patient-theme .app-content .text-warning {
+            color: var(--state-warning) !important;
+        }
+
+        body.patient-theme .app-content .btn-primary,
+        body.patient-theme .app-content .btn-add,
+        body.patient-theme .app-content .btn-crimson-custom {
+            background: var(--crimson);
+            border-color: var(--crimson);
+            color: #ffffff;
+            --bs-btn-disabled-bg: #b52b49;
+            --bs-btn-disabled-border-color: #b52b49;
+        }
+
+            body.patient-theme .app-content .btn-primary:hover,
+            body.patient-theme .app-content .btn-add:hover,
+            body.patient-theme .app-content .btn-crimson-custom:hover {
+                background: var(--crimson-dark);
+                border-color: var(--crimson-dark);
+                color: #ffffff;
+            }
+
+        body.patient-theme .app-content .btn-outline-primary,
+        body.patient-theme .app-content .btn-outline-crimson,
+        body.patient-theme .app-content .btn-icon-edit {
+            color: var(--crimson);
+            border-color: var(--crimson);
+            background: #ffffff;
+        }
+
+            body.patient-theme .app-content .btn-outline-primary:hover,
+            body.patient-theme .app-content .btn-outline-crimson:hover,
+            body.patient-theme .app-content .btn-icon-edit:hover {
+                color: #ffffff;
+                background: var(--crimson);
+                border-color: var(--crimson);
+            }
+
+        body.patient-theme .app-content .btn-outline-secondary,
+        body.patient-theme .app-content .btn-secondary-custom {
+            color: var(--text-dark);
+            background: #ffffff;
+            border-color: #6b7280;
+        }
+
+            body.patient-theme .app-content .btn-outline-secondary:hover,
+            body.patient-theme .app-content .btn-secondary-custom:hover {
+                background: #f3f4f6;
+                color: var(--text-dark);
+            }
+
+        body.patient-theme .app-content .btn-danger,
+        body.patient-theme .app-content .btn-danger-custom {
+            background: var(--state-danger);
+            color: #ffffff;
+            border-color: var(--state-danger);
+        }
+
+            body.patient-theme .app-content .btn-danger:hover,
+            body.patient-theme .app-content .btn-danger-custom:hover {
+                background: var(--state-danger-dark);
+                border-color: var(--state-danger-dark);
+            }
+
+        body.patient-theme .app-content .btn-outline-danger {
+            color: var(--state-danger);
+            border-color: var(--state-danger);
+            background: #ffffff;
+        }
+
+            body.patient-theme .app-content .btn-outline-danger:hover {
+                color: #ffffff;
+                background: var(--state-danger);
+            }
+
+        body.patient-theme .app-content .btn-outline-success {
+            color: var(--state-success);
+            border-color: var(--state-success);
+            background: #ffffff;
+        }
+
+            body.patient-theme .app-content .btn-outline-success:hover {
+                color: #ffffff;
+                background: var(--state-success);
+            }
+
+        body.patient-theme .app-content .alert-success {
+            color: #166534;
+            background: #eaf5ec;
+            border-color: #86b995;
+        }
+
+        body.patient-theme .app-content .alert-danger {
+            color: #991b1b;
+            background: #fef2f2;
+            border-color: #e7aaaa;
+        }
+
+        body.patient-theme .app-content .alert-warning {
+            color: #92400e;
+            background: #fff7e6;
+            border-color: #d9b57c;
+        }
+
+        body.patient-theme .app-content .alert-info {
+            color: #b52b49;
+            background: #f8e9ee;
+            border-color: #e6bdc9;
+        }
+
+        body.patient-theme .app-content .badge-active {
+            color: var(--state-success);
+            background: var(--state-success-tint);
+        }
+
+        body.patient-theme .app-content .badge-inactive,
+        body.patient-theme .app-content .badge-default {
+            color: var(--state-neutral);
+            background: var(--state-neutral-tint);
+        }
+        /* These identify catalogue items, rather than an error or success state. */
+        body.patient-theme .app-content .badge-condition,
+        body.patient-theme .app-content .badge-allergy,
+        body.patient-theme .app-content .badge-medication,
+        body.patient-theme .app-content .badge-patient,
+        body.patient-theme .app-content .patient-badge {
+            color: var(--crimson);
+            background: var(--crimson-tint);
+        }
+
+        body.patient-theme .app-content .table {
+            --bs-table-color: #1f2937;
+            --bs-table-bg: #ffffff;
+            --bs-table-striped-bg: #f8f9fa;
+            --bs-table-striped-color: #1f2937;
+        }
+
+            body.patient-theme .app-content .table thead {
+                color: #1f2937;
+                background: #f3f4f6;
+            }
+
+        body.patient-theme .app-content .form-control,
+        body.patient-theme .app-content .form-control-custom {
+            color: #1f2937;
+            border-color: #6b7280;
+        }
+
+        body.patient-theme .app-content input::placeholder {
+            color: #4b5563;
+            opacity: 1;
+        }
+
+        body.patient-theme .app-content .form-control:focus,
+        body.patient-theme .app-content .form-control-custom:focus {
+            border-color: #b52b49;
+            box-shadow: 0 0 0 3px #f8e9ee;
+        }
+
+        body.patient-theme .app-content :is(a, button, input, select, textarea):focus-visible {
+            outline: 3px solid #b52b49;
+            outline-offset: 3px;
+        }
+
+        body.patient-theme .app-content .form-check-input:checked {
+            background-color: #b52b49;
+            border-color: #b52b49;
+        }
+
+        body.patient-theme .app-content .summary-panel h3 {
+            color: var(--crimson);
+        }
+
+/* Patient pages, including recent progress/interpretation/appointment screens. */
+body.patient-theme {
+    --state-dark: #374151;
+    --state-dark-tint: #f3f4f6;
+}
+
+    body.patient-theme .app-content :is(.btn-dark, .btn-crimson) {
+        background: #b52b49;
+        border-color: #b52b49;
+        color: #fff;
+    }
+
+        body.patient-theme .app-content :is(.btn-dark, .btn-crimson):hover {
+            background: #94223b;
+            border-color: #94223b;
+            color: #fff;
+        }
+
+    body.patient-theme .app-content :is(.btn-outline-dark, .btn-table-action) {
+        color: #b52b49;
+        background: #fff;
+        border-color: #b52b49;
+    }
+
+        body.patient-theme .app-content :is(.btn-outline-dark, .btn-table-action):hover {
+            color: #fff;
+            background: #b52b49;
+            border-color: #b52b49;
+        }
+
+    body.patient-theme .app-content .btn-secondary {
+        background: #4b5563;
+        color: #fff;
+        border-color: #4b5563;
+    }
+
+        body.patient-theme .app-content .btn-secondary:hover {
+            background: #374151;
+            border-color: #374151;
+            color: #fff;
+        }
+
+    body.patient-theme .app-content .btn-icon-delete {
+        color: #b91c1c;
+        background: #fef2f2;
+        border-color: #b91c1c;
+    }
+
+        body.patient-theme .app-content .btn-icon-delete:hover {
+            color: #fff;
+            background: #b91c1c;
+        }
+
+    body.patient-theme .app-content :is(.validation-message, .field-validation-error, .validation-summary-errors) {
+        color: #b91c1c;
+    }
+
+    body.patient-theme .app-content .text-info {
+        color: #b52b49 !important;
+    }
+
+    body.patient-theme .app-content :is(.field-hint, .status-hint, .pending-text) {
+        color: #4b5563;
+    }
+
+    body.patient-theme .app-content :is(.badge-status-submitted, .badge-status-samplesreceived, .badge-status-inprogress, .badge-pending, .badge-soft-warning, .badge-soft-amber) {
+        color: #92400e;
+        background: #fff7e6;
+    }
+
+    body.patient-theme .app-content :is(.badge-status-completed, .badge-status-releasedbydoctor, .badge-available, .badge-soft-success) {
+        color: #166534;
+        background: #eaf5ec;
+    }
+
+    body.patient-theme .app-content :is(.badge-status-cancelled, .badge-soft-danger) {
+        color: #b91c1c;
+        background: #fef2f2;
+    }
+
+    body.patient-theme .app-content :is(.badge-status-default, .badge-soft, .badge-soft-gray, .badge-soft-secondary, .badge-soft-dark) {
+        color: #374151;
+        background: #f3f4f6;
+    }
+
+    body.patient-theme .app-content select {
+        color: #1f2937;
+        border-color: #6b7280;
+    }
+
+        body.patient-theme .app-content input:disabled,
+        body.patient-theme .app-content select:disabled {
+            color: #4b5563;
+            background: #f3f4f6;
+            opacity: 1;
+        }
+
+    body.patient-theme .app-content :is(input, textarea)[readonly] {
+        color: #374151;
+        background: #f3f4f6;
+    }
+
+    /* Medical record form headers: muted dusty rose, not solid crimson or white.
+   Scoped only to patient medical form cards. */
+    body.patient-theme .app-content .patient-review-page .form-card > .card-header-custom {
+        background: #f2dce3 !important;
+        background-image: none !important;
+        color: #67283c !important;
+        border-bottom: 1px solid #dfbcc8 !important;
+        box-shadow: none !important;
+        padding: 17px 24px !important;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+        body.patient-theme .app-content .patient-review-page .form-card > .card-header-custom :is(h1,h2,h3,h4,h5,h6) {
+            color: #67283c !important;
+            font-size: 1rem !important;
+            font-weight: 700 !important;
+            margin: 0 !important;
+        }
+
+        body.patient-theme .app-content .patient-review-page .form-card > .card-header-custom :is(.header-icon,.section-header-icon) {
+            background: #e8c4d0 !important;
+            color: #922a46 !important;
+            border-radius: 9px;
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }

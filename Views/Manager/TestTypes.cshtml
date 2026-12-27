@@ -1,0 +1,1389 @@
+﻿@model IEnumerable<TestType>
+
+@{
+    ViewData["Title"] = "Test Types";
+}
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">
+            <i class="fas fa-flask text-success me-2"></i> Test Types
+        </h2>
+        <div>
+            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addTestTypeModal">
+                <i class="fas fa-plus me-1"></i> Add New Test Type
+            </button>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text bg-white">
+                    <i class="fas fa-search text-muted"></i>
+                </span>
+                <input type="text" id="searchInput" class="form-control" placeholder="Search by test name..." />
+            </div>
+        </div>
+        <div class="col-md-6 text-end">
+            <span class="text-muted">Total: <strong>@Model.Count(t => t.IsActive)</strong> active test types</span>
+        </div>
+    </div>
+
+    <!-- Test Types Table -->
+    <div class="card shadow">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="testTypeTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>Test Name</th>
+                            <th>Category</th>
+                            <th>Sample Type</th>
+                            <th>Unit</th>
+                            <th>Normal Range</th>
+                            <th>Turnaround</th>
+                            <th>Consumables</th>
+                            <th>Technicians</th>
+                            <th>Status</th>
+                            <th style="width: 150px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            int counter = 1;
+                            var groupedTests = Model.GroupBy(t => t.TestCategory?.CategoryName ?? "Uncategorized");
+
+                            @foreach (var group in groupedTests)
+                            {
+                                var categoryName = group.Key;
+                                var activeCount = group.Count(t => t.IsActive);
+
+                                <!-- Folder icon removed here -->
+                                <tr class="category-header" data-category="@categoryName">
+                                    <td colspan="11" style="cursor: pointer;">
+                                        <strong>
+                                            @categoryName
+                                            <span class="badge bg-primary ms-2">@activeCount tests</span>
+                                        </strong>
+                                    </td>
+                                </tr>
+
+                                @foreach (var test in group)
+                                {
+                                    var isActive = test.IsActive;
+                                    var rowClass = isActive ? "" : "inactive-row";
+                                    var opacityStyle = isActive ? "" : "style=\"opacity: 0.6; background-color: #f5f5f5;\"";
+
+                                    <tr class="test-row @rowClass" data-category="@categoryName" data-test-name="@test.TestName.ToLower()" data-test-id="@test.TestTypeId" @Html.Raw(opacityStyle)>
+                                        <td class="text-center">@counter</td>
+                                        <td>
+                                            <strong>@test.TestName</strong>
+                                        </td>
+                                        <td>@test.TestCategory?.CategoryName</td>
+                                        <td>@test.SampleType?.SampleTypeName</td>
+                                        <td>@test.UnitsOfMeasurement</td>
+                                        <td>
+                                            @test.NormalRangeMin.ToString("F2") - @test.NormalRangeMax.ToString("F2")
+                                        </td>
+                                        <td>@test.TurnAroundTime min</td>
+                                        <td>
+                                            @{
+                                                var consumables = test.TestTypeConsumables?.Select(tc => new
+                                                {
+                                                    Name = tc.Consumable?.ConsumableName,
+                                                    Quantity = tc.Quantity
+                                                }).Where(x => x.Name != null).ToList();
+
+                                                if (consumables != null && consumables.Any())
+                                                {
+                                                    var displayList = consumables.Select(x =>
+    $"{x.Name} ({x.Quantity})"
+).ToList();
+                                                    <span>@string.Join(", ", displayList.Take(2))</span>
+                                                    if (displayList.Count() > 2)
+                                                    {
+                                                        <span class="badge bg-secondary ms-1">+@(displayList.Count() - 2)</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">—</span>
+                                                }
+                                            }
+                                        </td>
+                                        <td>
+                                            @{
+                                                var technicians = test.TechnicianTestTypes?.Select(tt => tt.Technician?.FirstName + " " + tt.Technician?.LastName).Where(n => n != null).ToList();
+                                                if (technicians != null && technicians.Any())
+                                                {
+                                                    <span>@string.Join(", ", technicians.Take(2))</span>
+                                                    if (technicians.Count() > 2)
+                                                    {
+                                                        <span class="badge bg-secondary ms-1">+@(technicians.Count() - 2)</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">—</span>
+                                                }
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (isActive)
+                                            {
+                                                <span class="badge bg-success">
+                                                    Active
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">
+                                                    Inactive
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (isActive)
+                                            {
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <button type="button"
+                                                            class="btn btn-outline-primary"
+                                                            title="Edit"
+                                                            onclick="openEditTestTypeModal(@test.TestTypeId)">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button type="button"
+                                                            class="btn btn-outline-info"
+                                                            title="View Assigned Technicians"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#viewTechniciansModal"
+                                                            data-test-id="@test.TestTypeId"
+                                                            data-test-name="@test.TestName">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                    <button type="button"
+                                                            class="btn btn-outline-danger"
+                                                            title="Deactivate"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#confirmTestTypeModal"
+                                                            data-id="@test.TestTypeId"
+                                                            data-name="@test.TestName">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <button type="button"
+                                                            class="btn btn-outline-success"
+                                                            title="Restore"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#restoreTestTypeModal"
+                                                            data-id="@test.TestTypeId"
+                                                            data-name="@test.TestName">
+                                                        <i class="fas fa-trash-restore"></i>
+                                                    </button>
+                                                </div>
+                                            }
+                                        </td>
+                                    </tr>
+                                    counter++;
+                                }
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="11" class="text-center py-4 text-muted">
+                                    <i class="fas fa-inbox fa-3x d-block mb-2"></i>
+                                    No test types found.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- ADD TEST TYPE MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="addTestTypeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-plus me-2"></i> Add Test Type
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="CreateTestType" method="post" id="createTestTypeForm" novalidate>
+                    @Html.AntiForgeryToken()
+                    <div id="validationSummary" class="text-danger"></div>
+
+                    <div class="form-group mb-3">
+                        <label for="TestName" class="form-label fw-bold">
+                            Test Name <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" id="TestName" name="TestName" class="form-control" placeholder="Enter test name" maxlength="100" autocomplete="off" />
+                        <span class="text-danger" id="TestNameError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="TestCategoryId" class="form-label fw-bold">
+                            Test Category <span class="text-danger">*</span>
+                        </label>
+                        <select id="TestCategoryId" name="TestCategoryId" class="form-select">
+                            <option value="">-- Select Category --</option>
+                            @if (ViewBag.Categories != null)
+                            {
+                                @foreach (var category in ViewBag.Categories as List<SelectListItem>)
+                                {
+                                    <option value="@category.Value">@category.Text</option>
+                                }
+                            }
+                        </select>
+                        <span class="text-danger" id="TestCategoryIdError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="SampleTypeId" class="form-label fw-bold">
+                            Sample Type <span class="text-danger">*</span>
+                        </label>
+                        <select id="SampleTypeId" name="SampleTypeId" class="form-select">
+                            <option value="">-- Select Sample Type --</option>
+                            @if (ViewBag.SampleTypes != null)
+                            {
+                                @foreach (var sampleType in ViewBag.SampleTypes as List<SelectListItem>)
+                                {
+                                    <option value="@sampleType.Value">@sampleType.Text</option>
+                                }
+                            }
+                        </select>
+                        <span class="text-danger" id="SampleTypeIdError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="UnitsOfMeasurement" class="form-label fw-bold">
+                            Units of Measurement <span class="text-danger">*</span>
+                        </label>
+                        <select id="UnitsOfMeasurement" name="UnitsOfMeasurement" class="form-select">
+                            <option value="">-- Select Unit --</option>
+                            <option value="µL">µL</option>
+                            <option value="mcL">mcL</option>
+                            <option value="g/dL">g/dL</option>
+                            <option value="g/L">g/L</option>
+                            <option value="g/mL">g/mL</option>
+                            <option value="k/µL">k/µL</option>
+                            <option value="x10³/µL">x10³/µL</option>
+                            <option value="mmol/L">mmol/L</option>
+                            <option value="%">%</option>
+                            <option value="seconds">seconds</option>
+                            <option value="ratio">ratio</option>
+                        </select>
+                        <span class="text-danger" id="UnitsOfMeasurementError"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="NormalRangeMin" class="form-label fw-bold">
+                                    Normal Range Min <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" step="any" id="NormalRangeMin" name="NormalRangeMin" class="form-control" placeholder="e.g., 12.0" />
+                                <span class="text-danger" id="NormalRangeMinError"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="NormalRangeMax" class="form-label fw-bold">
+                                    Normal Range Max <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" step="any" id="NormalRangeMax" name="NormalRangeMax" class="form-control" placeholder="e.g., 17.5" />
+                                <span class="text-danger" id="NormalRangeMaxError"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="TurnAroundTime" class="form-label fw-bold">
+                                    Turnaround Time (min) <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" id="TurnAroundTime" name="TurnAroundTime" class="form-control" placeholder="Enter minutes" step="1" min="1" max="1440" />
+                                <span class="text-danger" id="TurnAroundTimeError"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">
+                                <i class="fas fa-boxes me-2"></i> Consumables Used
+                                <small class="text-muted d-block">Select consumables and specify quantity per test</small>
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            @if (ViewBag.Consumables != null && ((List<Consumable>)ViewBag.Consumables).Any())
+                            {
+                                var consumablesList = ((List<Consumable>)ViewBag.Consumables).ToList();
+                                <div class="row">
+                                    @for (int i = 0; i < consumablesList.Count; i++)
+                                    {
+                                        var consumable = consumablesList[i];
+                                        <div class="col-md-6 mb-2">
+                                            <div class="input-group input-group-sm">
+                                                <div class="input-group-text">
+                                                    <input type="checkbox"
+                                                           class="form-check-input mt-0 consumable-checkbox"
+                                                           name="SelectedConsumableIds"
+                                                           value="@consumable.ConsumableId"
+                                                           data-index="@i"
+                                                           id="cb_@consumable.ConsumableId" />
+                                                </div>
+                                                <label class="form-control" for="cb_@consumable.ConsumableId" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="@consumable.ConsumableName">
+                                                    @consumable.ConsumableName
+                                                </label>
+                                                <input type="number"
+                                                       class="form-control consumable-quantity"
+                                                       name="ConsumableQuantities[@consumable.ConsumableId]"
+                                                       data-index="@i"
+                                                       value="0"
+                                                       min="0"
+                                                       step="1"
+                                                       style="max-width: 70px;"
+                                                       disabled />
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted mb-0">No consumables available.</p>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <strong>Assigned Technicians</strong>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                @if (ViewBag.Technicians != null && ((List<Technician>)ViewBag.Technicians).Any())
+                                {
+                                    int colCount = 0;
+                                    foreach (var technician in ViewBag.Technicians as List<Technician>)
+                                    {
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input type="checkbox" class="form-check-input"
+                                                       name="SelectedTechnicianIds"
+                                                       value="@technician.TechnicianId"
+                                                       id="technician_@technician.TechnicianId" />
+                                                <label class="form-check-label" for="technician_@technician.TechnicianId">
+                                                    @technician.FirstName @technician.LastName
+                                                </label>
+                                            </div>
+                                        </div>
+                                        colCount++;
+                                        if (colCount % 2 == 0)
+                                        {
+                                            <div class="w-100"></div>
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="text-muted">No technicians available.</div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success" id="submitBtn">
+                            <i class="fas fa-save me-1"></i> Create Test Type
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- EDIT TEST TYPE MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="editTestTypeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: #fff;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-edit me-2"></i> Edit Test Type
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="editLoadingIndicator" class="text-center text-muted py-4">
+                    <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
+                    <div>Loading test type...</div>
+                </div>
+
+                <form asp-action="EditTestType" method="post" id="editTestTypeForm" style="display:none;" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="editTestTypeId" name="TestTypeId" />
+                    <div id="editValidationSummary" class="text-danger"></div>
+
+                    <div class="form-group mb-3">
+                        <label for="editTestName" class="form-label fw-bold">
+                            Test Name <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" id="editTestName" name="TestName" class="form-control" maxlength="100" autocomplete="off" />
+                        <span class="text-danger" id="editTestNameError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="editTestCategoryId" class="form-label fw-bold">
+                            Test Category <span class="text-danger">*</span>
+                        </label>
+                        <select id="editTestCategoryId" name="TestCategoryId" class="form-select"></select>
+                        <span class="text-danger" id="editTestCategoryIdError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="editSampleTypeId" class="form-label fw-bold">
+                            Sample Type <span class="text-danger">*</span>
+                        </label>
+                        <select id="editSampleTypeId" name="SampleTypeId" class="form-select"></select>
+                        <span class="text-danger" id="editSampleTypeIdError"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="editUnitsOfMeasurement" class="form-label fw-bold">
+                            Units of Measurement <span class="text-danger">*</span>
+                        </label>
+                        <select id="editUnitsOfMeasurement" name="UnitsOfMeasurement" class="form-select">
+                            <option value="">-- Select Unit --</option>
+                            <option value="µL">µL</option>
+                            <option value="mcL">mcL</option>
+                            <option value="g/dL">g/dL</option>
+                            <option value="g/L">g/L</option>
+                            <option value="g/mL">g/mL</option>
+                            <option value="k/µL">k/µL</option>
+                            <option value="x10³/µL">x10³/µL</option>
+                            <option value="mmol/L">mmol/L</option>
+                            <option value="%">%</option>
+                            <option value="seconds">seconds</option>
+                            <option value="ratio">ratio</option>
+                        </select>
+                        <span class="text-danger" id="editUnitsOfMeasurementError"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="editNormalRangeMin" class="form-label fw-bold">
+                                    Normal Range Min <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" step="any" id="editNormalRangeMin" name="NormalRangeMin" class="form-control" />
+                                <span class="text-danger" id="editNormalRangeMinError"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="editNormalRangeMax" class="form-label fw-bold">
+                                    Normal Range Max <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" step="any" id="editNormalRangeMax" name="NormalRangeMax" class="form-control" />
+                                <span class="text-danger" id="editNormalRangeMaxError"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-3">
+                                <label for="editTurnAroundTime" class="form-label fw-bold">
+                                    Turnaround Time (min) <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" id="editTurnAroundTime" name="TurnAroundTime" class="form-control" step="1" min="1" max="1440" />
+                                <span class="text-danger" id="editTurnAroundTimeError"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">
+                                <i class="fas fa-boxes me-2"></i> Consumables Used
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div id="editConsumablesBody"></div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <strong>Assigned Technicians</strong>
+                        </div>
+                        <div class="card-body">
+                            <div class="row" id="editTechniciansBody"></div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:#fff;">
+                            <i class="fas fa-save me-1"></i> Update Test Type
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- VIEW ASSIGNED TECHNICIANS MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="viewTechniciansModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-user-md me-2"></i> Assigned Technicians
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="mb-3 fw-bold" style="color:#b02a37;">
+                    <i class="fas fa-flask me-2"></i> <span id="testNameDisplay">Test Name</span>
+                </h6>
+                <div id="techniciansList">
+                    <div class="text-center text-muted py-3">
+                        <i class="fas fa-spinner fa-spin me-2"></i> Loading technicians...
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- DEACTIVATE CONFIRMATION MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="confirmTestTypeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-exclamation-triangle me-2"></i> Deactivate Test Type
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to <strong style="color:#b02a37;">deactivate</strong> this test type?</p>
+                <p class="text-muted small mb-0">The test type will become inactive and will not appear in active lists.</p>
+                <p class="text-muted small mb-0 mt-2" id="deactivateTestName"></p>
+                <input type="hidden" id="deactivateTestId" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form asp-action="ToggleTestTypeStatus" method="post" style="display:inline;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="deactivateTestIdInput" value="" />
+                    <button type="submit" class="btn" style="background-color:#b02a37; color:#fff;">Deactivate</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- RESTORE CONFIRMATION MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="restoreTestTypeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-trash-restore me-2"></i> Restore Test Type
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to <strong style="color:#b02a37;">restore</strong> this test type?</p>
+                <p class="text-muted small mb-0">The test type will become active again.</p>
+                <p class="text-muted small mb-0 mt-2" id="restoreTestName"></p>
+                <input type="hidden" id="restoreTestId" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form asp-action="ToggleTestTypeStatus" method="post" style="display:inline;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="restoreTestIdInput" value="" />
+                    <button type="submit" class="btn" style="background-color:#b02a37; color:#fff;">Restore</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- JAVASCRIPT -->
+<!-- ============================================ -->
+<script>
+    // ============================================
+    // EXISTING TEST NAMES (for duplicate check)
+    // ============================================
+    var existingTestNames = [
+            @Html.Raw(string.Join(",", Model.Select(t => "\"" + System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(t.TestName.ToLower()) + "\"")))
+        ];
+
+    // ============================================
+    // VALIDATION HELPERS
+    // ============================================
+    var TEST_NAME_REGEX = /^[A-Z][A-Za-z0-9\s\-',.()\/&]*$/;
+
+    function validateTestName(value, currentId) {
+        var trimmed = (value || '').trim();
+        if (!trimmed) return 'Test name is required';
+
+        if (/[0-9]/.test(trimmed) && !/[a-zA-Z]/.test(trimmed)) {
+            return 'Test name cannot contain numbers';
+        }
+
+        if (/[^A-Za-z0-9\s\-',.()\/&]/.test(trimmed)) {
+            return 'Test name cannot contain special characters';
+        }
+
+        if (!/^[A-Z]/.test(trimmed)) {
+            return 'Test name must start with a capital letter';
+        }
+
+        if (trimmed.length < 2) return 'Test name must be at least 2 characters';
+        if (trimmed.length > 100) return 'Test name cannot exceed 100 characters';
+
+        var lower = trimmed.toLowerCase();
+        var currentName = '';
+        if (currentId) {
+            var row = document.querySelector('#testTypeTable tr[data-test-id="' + currentId + '"]');
+            if (row) currentName = (row.getAttribute('data-test-name') || '').toLowerCase();
+        }
+        if (lower !== currentName && existingTestNames.indexOf(lower) !== -1) {
+            return "A test type named '" + trimmed + "' already exists";
+        }
+
+        return '';
+    }
+
+    function validateRange(min, max) {
+        var minVal = parseFloat(min);
+        var maxVal = parseFloat(max);
+        if (isNaN(minVal) || isNaN(maxVal)) return '';
+        if (minVal >= maxVal) return 'Minimum must be less than maximum';
+        return '';
+    }
+
+    function showFieldError(inputEl, errorEl, message) {
+        if (message) {
+            errorEl.textContent = message;
+            inputEl.classList.add('is-invalid');
+        } else {
+            errorEl.textContent = '';
+            inputEl.classList.remove('is-invalid');
+        }
+    }
+
+    // ============================================
+    // SEARCH FILTER
+    // ============================================
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+        var searchValue = this.value.toLowerCase();
+        var rows = document.querySelectorAll('#testTypeTable tbody tr.test-row');
+
+        rows.forEach(function(row) {
+            var text = row.textContent.toLowerCase();
+            var categoryName = row.getAttribute('data-category');
+            var categoryRow = document.querySelector('tr.category-header[data-category="' + categoryName + '"]');
+
+            if (text.includes(searchValue)) {
+                row.style.display = '';
+                if (categoryRow) { categoryRow.style.display = ''; }
+            } else {
+                row.style.display = 'none';
+                var categoryRows = document.querySelectorAll('tr.test-row[data-category="' + categoryName + '"]');
+                var anyVisible = false;
+                categoryRows.forEach(function(r) {
+                    if (r.style.display !== 'none') { anyVisible = true; }
+                });
+                if (categoryRow && !anyVisible) { categoryRow.style.display = 'none'; }
+            }
+        });
+    });
+
+    // ============================================
+    // TOGGLE CATEGORY ROWS
+    // ============================================
+    document.querySelectorAll('.category-header').forEach(function(header) {
+        header.addEventListener('click', function() {
+            var categoryName = this.getAttribute('data-category');
+            var rows = document.querySelectorAll('tr.test-row[data-category="' + categoryName + '"]');
+
+            rows.forEach(function(row) {
+                row.style.display = row.style.display === 'none' ? '' : 'none';
+            });
+        });
+    });
+
+    // ============================================
+    // EDIT MODAL — OPEN + POPULATE
+    // ============================================
+    function openEditTestTypeModal(testTypeId) {
+        var loadingEl = document.getElementById('editLoadingIndicator');
+        var formEl = document.getElementById('editTestTypeForm');
+
+        loadingEl.style.display = 'block';
+        formEl.style.display = 'none';
+
+        var modal = new bootstrap.Modal(document.getElementById('editTestTypeModal'));
+        modal.show();
+
+        // 👇 FIXED URL ACTION 👇
+        fetch('@Url.Action("GetTestTypeForEditJson", "Manager")?id=' + testTypeId)
+            .then(function(response) {
+                if (!response.ok) throw new Error('Failed to load test type');
+                return response.json();
+            })
+            .then(function(data) {
+                document.getElementById('editTestTypeId').value = data.testTypeId;
+                document.getElementById('editTestName').value = data.testName;
+                document.getElementById('editUnitsOfMeasurement').value = data.unitsOfMeasurement;
+                document.getElementById('editNormalRangeMin').value = data.normalRangeMin;
+                document.getElementById('editNormalRangeMax').value = data.normalRangeMax;
+                document.getElementById('editTurnAroundTime').value = data.turnAroundTime;
+
+                var catSelect = document.getElementById('editTestCategoryId');
+                catSelect.innerHTML = '<option value="">-- Select Category --</option>';
+                data.categories.forEach(function(c) {
+                    var opt = document.createElement('option');
+                    opt.value = c.value;
+                    opt.textContent = c.text;
+                    if (c.value === data.testCategoryId) opt.selected = true;
+                    catSelect.appendChild(opt);
+                });
+
+                var sampSelect = document.getElementById('editSampleTypeId');
+                sampSelect.innerHTML = '<option value="">-- Select Sample Type --</option>';
+                data.sampleTypes.forEach(function(s) {
+                    var opt = document.createElement('option');
+                    opt.value = s.value;
+                    opt.textContent = s.text;
+                    if (s.value === data.sampleTypeId) opt.selected = true;
+                    sampSelect.appendChild(opt);
+                });
+
+                var consBody = document.getElementById('editConsumablesBody');
+                if (data.consumables.length === 0) {
+                    consBody.innerHTML = '<p class="text-muted mb-0">No consumables available.</p>';
+                } else {
+                    var html = '<div class="row">';
+                    data.consumables.forEach(function(c, index) {
+                        var displayQty = c.isSelected ? c.quantity : 0;
+                        html += '<div class="col-md-6 mb-2">';
+                        html += '<div class="input-group input-group-sm">';
+                        html += '<div class="input-group-text">';
+                        html += '<input type="checkbox" class="form-check-input mt-0 edit-consumable-checkbox" name="ConsumableQuantities[' + index + '].IsSelected" value="true" ' + (c.isSelected ? 'checked' : '') + ' onchange="toggleEditQty(this, ' + index + ')" />';
+                        html += '<input type="hidden" name="ConsumableQuantities[' + index + '].ConsumableId" value="' + c.consumableId + '" />';
+                        html += '</div>';
+                        html += '<label class="form-control" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="' + escapeHtml(c.consumableName) + '">' + escapeHtml(c.consumableName) + '</label>';
+                        html += '<input type="number" class="form-control edit-consumable-qty" id="editQty_' + index + '" name="ConsumableQuantities[' + index + '].Quantity" value="' + displayQty + '" min="0" ' + (c.isSelected ? '' : 'disabled') + ' style="max-width: 70px;" />';
+                        html += '</div>';
+                        html += '</div>';
+                    });
+                    html += '</div>';
+                    consBody.innerHTML = html;
+                }
+
+                var techBody = document.getElementById('editTechniciansBody');
+                if (data.technicians.length === 0) {
+                    techBody.innerHTML = '<div class="text-muted">No technicians available.</div>';
+                } else {
+                    var thtml = '';
+                    data.technicians.forEach(function(t) {
+                        thtml += '<div class="col-md-6">';
+                        thtml += '<div class="form-check">';
+                        thtml += '<input type="checkbox" class="form-check-input" name="SelectedTechnicianIds" value="' + t.technicianId + '" id="editTech_' + t.technicianId + '" ' + (t.isSelected ? 'checked' : '') + ' />';
+                        thtml += '<label class="form-check-label" for="editTech_' + t.technicianId + '">' + escapeHtml(t.name) + '</label>';
+                        thtml += '</div></div>';
+                    });
+                    techBody.innerHTML = thtml;
+                }
+
+                // Clear all errors when loading
+                document.querySelectorAll('#editTestTypeForm .text-danger').forEach(function(el) { el.innerHTML = ''; });
+                document.querySelectorAll('#editTestTypeForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
+                loadingEl.style.display = 'none';
+                formEl.style.display = 'block';
+            })
+            .catch(function(err) {
+                console.error(err);
+                loadingEl.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>Error loading test type.</div>';
+            });
+    }
+
+    function toggleEditQty(checkbox, index) {
+        var qtyInput = document.getElementById('editQty_' + index);
+        if (qtyInput) {
+            qtyInput.disabled = !checkbox.checked;
+            if (!checkbox.checked) qtyInput.value = 0;
+        }
+    }
+
+    function escapeHtml(text) {
+        if (text === null || text === undefined) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    // ============================================
+    // MODAL SCRIPTS + VALIDATION
+    // ============================================
+    document.addEventListener('DOMContentLoaded', function() {
+        var deactivateModal = document.getElementById('confirmTestTypeModal');
+        if (deactivateModal) {
+            deactivateModal.addEventListener('show.bs.modal', function(event) {
+                var button = event.relatedTarget;
+                document.getElementById('deactivateTestIdInput').value = button.getAttribute('data-id');
+                document.getElementById('deactivateTestName').innerHTML = '<strong>' + button.getAttribute('data-name') + '</strong>';
+            });
+        }
+
+        var restoreModal = document.getElementById('restoreTestTypeModal');
+        if (restoreModal) {
+            restoreModal.addEventListener('show.bs.modal', function(event) {
+                var button = event.relatedTarget;
+                document.getElementById('restoreTestIdInput').value = button.getAttribute('data-id');
+                document.getElementById('restoreTestName').innerHTML = '<strong>' + button.getAttribute('data-name') + '</strong>';
+            });
+        }
+
+        var techniciansModal = document.getElementById('viewTechniciansModal');
+        if (techniciansModal) {
+            techniciansModal.addEventListener('show.bs.modal', function(event) {
+                var button = event.relatedTarget;
+                var testId = button.getAttribute('data-test-id');
+                var testName = button.getAttribute('data-test-name');
+
+                document.getElementById('testNameDisplay').textContent = testName;
+
+                var list = document.getElementById('techniciansList');
+                list.innerHTML = '<div class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin me-2"></i> Loading technicians...</div>';
+
+                // 👇 FIXED URL ACTION 👇
+                fetch('@Url.Action("GetTechniciansByTestType", "Manager")?testId=' + testId)
+                    .then(function(response) {
+                        if (!response.ok) throw new Error('Network response was not ok');
+                        return response.json();
+                    })
+                    .then(function(data) {
+                        if (!data || data.length === 0) {
+                            list.innerHTML = '<div class="text-center text-muted py-4"><i class="fas fa-user-slash fa-2x d-block mb-2"></i>No technicians assigned to this test.</div>';
+                            return;
+                        }
+
+                        var html = '';
+                        data.forEach(function(tech, index) {
+                            var fullName = tech.technicianName || (tech.firstName && tech.lastName ? tech.firstName + ' ' + tech.lastName : 'Technician ' + (index + 1));
+                            var isActive = tech.isActive !== undefined ? tech.isActive : true;
+                            var statusBadge = isActive ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>';
+
+                            html += '<div class="d-flex justify-content-between align-items-center py-2 border-bottom">';
+                            html += '<div><i class="fas fa-user-circle me-2" style="color:#b02a37;"></i><strong>' + escapeHtml(fullName) + '</strong></div>';
+                            html += '<div>' + statusBadge + '</div>';
+                            html += '</div>';
+                        });
+
+                        list.innerHTML = '<div class="mb-2 text-muted small"><i class="fas fa-users me-1"></i>' + data.length + ' technician(s) assigned</div>' + html;
+                    })
+                    .catch(function(error) {
+                        console.error('Error loading technicians:', error);
+                        list.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>Error loading technicians.</div>';
+                    });
+            });
+        }
+
+        // ============================================
+        // ADD FORM VALIDATION
+        // ============================================
+        var addForm = document.getElementById('createTestTypeForm');
+        var addNameInput = document.getElementById('TestName');
+        var addNameError = document.getElementById('TestNameError');
+        var addMinInput = document.getElementById('NormalRangeMin');
+        var addMinError = document.getElementById('NormalRangeMinError');
+        var addMaxInput = document.getElementById('NormalRangeMax');
+        var addMaxError = document.getElementById('NormalRangeMaxError');
+
+        if (addNameInput) {
+            addNameInput.addEventListener('input', function() {
+                showFieldError(addNameInput, addNameError, validateTestName(addNameInput.value, null));
+            });
+        }
+
+        if (addMinInput && addMaxInput) {
+            var checkRange = function() {
+                var msg = validateRange(addMinInput.value, addMaxInput.value);
+                showFieldError(addMinInput, addMinError, msg);
+                showFieldError(addMaxInput, addMaxError, msg);
+            };
+            addMinInput.addEventListener('input', checkRange);
+            addMaxInput.addEventListener('input', checkRange);
+        }
+
+        // 👇 INSTANT VALIDATION FOR TURNAROUND (ADD MODAL) 👇
+        var addTurnaroundInput = document.getElementById('TurnAroundTime');
+        var addTurnaroundError = document.getElementById('TurnAroundTimeError');
+
+        if (addTurnaroundInput) {
+            addTurnaroundInput.addEventListener('input', function() {
+                var val = addTurnaroundInput.value.trim();
+                var msg = '';
+
+                if (!val) {
+                    msg = 'Required';
+                } else if (!/^\d+$/.test(val)) {
+                    msg = 'Must be a whole number (no decimals)';
+                } else {
+                    var num = parseInt(val, 10);
+                    if (num < 1 || num > 1440) {
+                        msg = 'Must be between 1 and 1440 minutes';
+                    }
+                }
+                showFieldError(addTurnaroundInput, addTurnaroundError, msg);
+            });
+        }
+        // 👆 END INSTANT VALIDATION 👆
+
+        if (addForm) {
+            addForm.addEventListener('submit', function(e) {
+                document.querySelectorAll('.text-danger').forEach(function(el) { el.innerHTML = ''; });
+                document.querySelectorAll('.is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
+                var hasError = false;
+
+                var nameMsg = validateTestName(addNameInput.value, null);
+                if (nameMsg) {
+                    addNameError.textContent = nameMsg;
+                    addNameInput.classList.add('is-invalid');
+                    hasError = true;
+                }
+
+                if (!document.getElementById('TestCategoryId').value) {
+                    document.getElementById('TestCategoryIdError').textContent = 'Please select a category';
+                    document.getElementById('TestCategoryId').classList.add('is-invalid');
+                    hasError = true;
+                }
+                if (!document.getElementById('SampleTypeId').value) {
+                    document.getElementById('SampleTypeIdError').textContent = 'Please select a sample type';
+                    document.getElementById('SampleTypeId').classList.add('is-invalid');
+                    hasError = true;
+                }
+                if (!document.getElementById('UnitsOfMeasurement').value) {
+                    document.getElementById('UnitsOfMeasurementError').textContent = 'Please select a unit';
+                    document.getElementById('UnitsOfMeasurement').classList.add('is-invalid');
+                    hasError = true;
+                }
+                if (!addMinInput.value) {
+                    addMinError.textContent = 'Required';
+                    addMinInput.classList.add('is-invalid');
+                    hasError = true;
+                }
+                if (!addMaxInput.value) {
+                    addMaxError.textContent = 'Required';
+                    addMaxInput.classList.add('is-invalid');
+                    hasError = true;
+                }
+
+                var rangeMsg = validateRange(addMinInput.value, addMaxInput.value);
+                if (rangeMsg) {
+                    addMinError.textContent = rangeMsg;
+                    addMaxError.textContent = rangeMsg;
+                    addMinInput.classList.add('is-invalid');
+                    addMaxInput.classList.add('is-invalid');
+                    hasError = true;
+                }
+
+                var turnaround = document.getElementById('TurnAroundTime');
+                var turnaroundVal = turnaround.value.trim();
+                if (!turnaroundVal) {
+                    document.getElementById('TurnAroundTimeError').textContent = 'Required';
+                    turnaround.classList.add('is-invalid');
+                    hasError = true;
+                } else if (!/^\d+$/.test(turnaroundVal)) {
+                    document.getElementById('TurnAroundTimeError').textContent = 'Must be a whole number (no decimals)';
+                    turnaround.classList.add('is-invalid');
+                    hasError = true;
+                } else {
+                    var turnaroundNum = parseInt(turnaroundVal, 10);
+                    if (turnaroundNum < 1 || turnaroundNum > 1440) {
+                        document.getElementById('TurnAroundTimeError').textContent = 'Must be between 1 and 1440 minutes';
+                        turnaround.classList.add('is-invalid');
+                        hasError = true;
+                    }
+                }
+
+                // 👇 VALIDATE CONSUMABLE QUANTITIES 👇
+                var consumableValid = true;
+                var consumableCheckboxes = addForm.querySelectorAll('.consumable-checkbox');
+                consumableCheckboxes.forEach(function(cb) {
+                    if (cb.checked) {
+                        var index = cb.getAttribute('data-index');
+                        var qtyInput = addForm.querySelector('.consumable-quantity[data-index="' + index + '"]');
+                        if (qtyInput) {
+                            var qtyVal = parseInt(qtyInput.value.trim(), 10);
+                            if (isNaN(qtyVal) || qtyVal < 1) {
+                                qtyInput.classList.add('is-invalid');
+                                consumableValid = false;
+                            } else {
+                                qtyInput.classList.remove('is-invalid');
+                            }
+                        }
+                    }
+                });
+
+                if (!consumableValid) {
+                    document.getElementById('validationSummary').textContent = 'Please enter a valid quantity (at least 1) for all selected consumables.';
+                    hasError = true;
+                } else {
+                    document.getElementById('validationSummary').textContent = '';
+                }
+
+                if (hasError) { e.preventDefault(); return false; }
+                return true;
+            });
+        }
+
+        // ============================================
+        // EDIT FORM VALIDATION
+        // ============================================
+        var editForm = document.getElementById('editTestTypeForm');
+        var editNameInput = document.getElementById('editTestName');
+        var editNameError = document.getElementById('editTestNameError');
+        var editMinInput = document.getElementById('editNormalRangeMin');
+        var editMinError = document.getElementById('editNormalRangeMinError');
+        var editMaxInput = document.getElementById('editNormalRangeMax');
+        var editMaxError = document.getElementById('editNormalRangeMaxError');
+
+        if (editNameInput) {
+            editNameInput.addEventListener('input', function() {
+                var currentId = document.getElementById('editTestTypeId').value;
+                showFieldError(editNameInput, editNameError, validateTestName(editNameInput.value, currentId));
+            });
+        }
+
+        if (editMinInput && editMaxInput) {
+            var checkEditRange = function() {
+                var msg = validateRange(editMinInput.value, editMaxInput.value);
+                showFieldError(editMinInput, editMinError, msg);
+                showFieldError(editMaxInput, editMaxError, msg);
+            };
+            editMinInput.addEventListener('input', checkEditRange);
+            editMaxInput.addEventListener('input', checkEditRange);
+        }
+
+        // 👇 INSTANT VALIDATION FOR TURNAROUND (EDIT MODAL) 👇
+        var editTurnaroundInput = document.getElementById('editTurnAroundTime');
+        var editTurnaroundError = document.getElementById('editTurnAroundTimeError');
+
+        if (editTurnaroundInput) {
+            editTurnaroundInput.addEventListener('input', function() {
+                var val = editTurnaroundInput.value.trim();
+                var msg = '';
+
+                if (!val) {
+                    msg = 'Required';
+                } else if (!/^\d+$/.test(val)) {
+                    msg = 'Must be a whole number (no decimals)';
+                } else {
+                    var num = parseInt(val, 10);
+                    if (num < 1 || num > 1440) {
+                        msg = 'Must be between 1 and 1440 minutes';
+                    }
+                }
+                showFieldError(editTurnaroundInput, editTurnaroundError, msg);
+            });
+        }
+        // 👆 END INSTANT VALIDATION 👆
+
+        if (editForm) {
+            editForm.addEventListener('submit', function(e) {
+                document.querySelectorAll('#editTestTypeForm .text-danger').forEach(function(el) { el.innerHTML = ''; });
+                document.querySelectorAll('#editTestTypeForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
+                var hasError = false;
+                var currentId = document.getElementById('editTestTypeId').value;
+
+                var nameMsg = validateTestName(editNameInput.value, currentId);
+                if (nameMsg) {
+                    editNameError.textContent = nameMsg;
+                    editNameInput.classList.add('is-invalid');
+                    hasError = true;
+                }
+
+                if (!document.getElementById('editTestCategoryId').value) {
+                    document.getElementById('editTestCategoryIdError').textContent = 'Please select a category';
+                    document.getElementById('editTestCategoryId').classList.add('is-invalid');
+                    hasError = true;
+                }
+                if (!document.getElementById('editSampleTypeId').value) {
+                    document.getElementById('editSampleTypeIdError').textContent = 'Please select a sample type';
+                    document.getElementById('editSampleTypeId').classList.add('is-invalid');
+                    hasError = true;
+                }
+                if (!document.getElementById('editUnitsOfMeasurement').value) {
+                    document.getElementById('editUnitsOfMeasurementError').textContent = 'Please select a unit';
+                    document.getElementById('editUnitsOfMeasurement').classList.add('is-invalid');
+                    hasError = true;
+                }
+                if (!editMinInput.value) {
+                    editMinError.textContent = 'Required';
+                    editMinInput.classList.add('is-invalid');
+                    hasError = true;
+                }
+                if (!editMaxInput.value) {
+                    editMaxError.textContent = 'Required';
+                    editMaxInput.classList.add('is-invalid');
+                    hasError = true;
+                }
+
+                var rangeMsg = validateRange(editMinInput.value, editMaxInput.value);
+                if (rangeMsg) {
+                    editMinError.textContent = rangeMsg;
+                    editMaxError.textContent = rangeMsg;
+                    editMinInput.classList.add('is-invalid');
+                    editMaxInput.classList.add('is-invalid');
+                    hasError = true;
+                }
+
+                var turnaround = document.getElementById('editTurnAroundTime');
+                var turnaroundVal = turnaround.value.trim();
+                if (!turnaroundVal) {
+                    document.getElementById('editTurnAroundTimeError').textContent = 'Required';
+                    turnaround.classList.add('is-invalid');
+                    hasError = true;
+                } else if (!/^\d+$/.test(turnaroundVal)) {
+                    document.getElementById('editTurnAroundTimeError').textContent = 'Must be a whole number (no decimals)';
+                    turnaround.classList.add('is-invalid');
+                    hasError = true;
+                } else {
+                    var turnaroundNum = parseInt(turnaroundVal, 10);
+                    if (turnaroundNum < 1 || turnaroundNum > 1440) {
+                        document.getElementById('editTurnAroundTimeError').textContent = 'Must be between 1 and 1440 minutes';
+                        turnaround.classList.add('is-invalid');
+                        hasError = true;
+                    }
+                }
+
+                // 👇 FIXED VALIDATION FOR CONSUMABLE QUANTITIES 👇
+                var editConsumableValid = true;
+                var editConsumableCheckboxes = editForm.querySelectorAll('input[type="checkbox"][name^="ConsumableQuantities"]');
+                editConsumableCheckboxes.forEach(function(cb) {
+                    if (cb.checked) {
+                        var inputGroup = cb.closest('.input-group');
+                        var qtyInput = inputGroup.querySelector('.edit-consumable-qty');
+                        if (qtyInput) {
+                            var qtyVal = parseInt(qtyInput.value.trim(), 10);
+                            if (isNaN(qtyVal) || qtyVal < 1) {
+                                qtyInput.classList.add('is-invalid');
+                                editConsumableValid = false;
+                            } else {
+                                qtyInput.classList.remove('is-invalid');
+                            }
+                        }
+                    }
+                });
+
+                if (!editConsumableValid) {
+                    document.getElementById('editValidationSummary').textContent = 'Please enter a valid quantity (at least 1) for all selected consumables.';
+                    hasError = true;
+                }
+                // 👆 END FIXED VALIDATION 👆
+
+                if (hasError) { e.preventDefault(); return false; }
+                return true;
+            });
+        }
+
+        // Consumables toggle
+        var checkboxes = document.querySelectorAll('.consumable-checkbox');
+        var quantityInputs = document.querySelectorAll('.consumable-quantity');
+
+        checkboxes.forEach(function(cb, index) {
+            cb.addEventListener('change', function() {
+                var qtyInput = quantityInputs[index];
+                if (qtyInput) {
+                    qtyInput.disabled = !this.checked;
+                    if (!this.checked) qtyInput.value = 0;
+                }
+            });
+        });
+
+        var addModal = document.getElementById('addTestTypeModal');
+        if (addModal) {
+            addModal.addEventListener('hidden.bs.modal', function() {
+                document.getElementById('createTestTypeForm').reset();
+                document.querySelectorAll('.text-danger').forEach(function(el) { el.innerHTML = ''; });
+                document.querySelectorAll('.is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+                document.querySelectorAll('.consumable-quantity').forEach(function(qty) { qty.disabled = true; qty.value = 0; });
+                document.querySelectorAll('.consumable-checkbox').forEach(function(cb) { cb.checked = false; });
+            });
+        }
+    });
+</script>
+
+<style>
+    /* 👇 UPDATED CATEGORY HEADER STYLES 👇 */
+    .category-header {
+        background-color: #f0f0f0 !important; /* Light gray background */
+        border-bottom: 1px solid #ddd !important;
+    }
+
+        .category-header:hover {
+            background-color: #e2e2e2 !important; /* Slightly darker gray on hover */
+        }
+
+        .category-header td {
+            padding: 10px 15px !important;
+            color: #b02a37 !important; /* Crimson text */
+            font-size: 1.05rem;
+        }
+
+        /* Crimson pill badge for the test count */
+        .category-header .badge.bg-primary {
+            background-color: #333 !important; /* Dark badge */
+            color: #fff !important;
+            font-weight: 500 !important;
+            font-size: 0.85rem;
+            padding: 5px 10px;
+        }
+
+    /* 👇 REST OF YOUR STYLES REMAIN UNTOUCHED 👇 */
+    .inactive-row {
+        opacity: 0.6;
+        background-color: #f5f5f5;
+    }
+
+        .inactive-row:hover {
+            opacity: 0.8;
+            background-color: #eeeeee;
+        }
+
+    .modal-header {
+        border-radius: 8px 8px 0 0;
+    }
+
+    .modal-content {
+        border-radius: 8px;
+        border: none;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+
+    .modal-body {
+        padding: 25px;
+        font-size: 1.05rem;
+    }
+
+    .modal-footer {
+        padding: 15px 25px;
+    }
+
+    .btn-group .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+        border-radius: 0.2rem;
+    }
+
+        .btn-group .btn:not(:last-child) {
+            border-radius: 0.2rem 0 0 0.2rem;
+        }
+
+        .btn-group .btn:not(:first-child) {
+            border-radius: 0 0.2rem 0.2rem 0;
+        }
+
+    .btn-group {
+        gap: 2px;
+    }
+
+    .border-bottom {
+        border-bottom: 1px solid #e9ecef !important;
+    }
+
+    .py-2 {
+        padding-top: 0.75rem !important;
+        padding-bottom: 0.75rem !important;
+    }
+
+    .btn-close-white {
+        filter: brightness(0) invert(1);
+    }
+
+    .modal-lg {
+        max-width: 800px;
+    }
+
+    /* ============================================
+                                   Page title icon — crimson
+                                   ============================================ */
+    .fa-flask.text-success {
+        color: #b02a37 !important;
+    }
+
+    /* ============================================
+                                   "Add New Test Type" button — crimson
+                                   ============================================ */
+    .btn-success {
+        background-color: #b02a37 !important;
+        border-color: #b02a37 !important;
+        color: #fff !important;
+    }
+
+        .btn-success:hover,
+        .btn-success:focus,
+        .btn-success:active {
+            background-color: #8b1e2a !important;
+            border-color: #8b1e2a !important;
+        }
+
+    /* ============================================
+                                   Field-level validation (red border)
+                                   ============================================ */
+    .form-control.is-invalid,
+    .form-select.is-invalid {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.15rem rgba(220, 53, 69, 0.15) !important;
+    }
+
+    .text-danger[id$="Error"] {
+        display: block;
+        font-size: 0.85rem;
+        margin-top: 4px;
+        min-height: 0;
+    }
+</style>

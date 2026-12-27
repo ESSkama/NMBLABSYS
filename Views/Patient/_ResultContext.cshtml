@@ -1,0 +1,35 @@
+﻿@model NMHL.Models.ViewModels.PatientResultContextViewModel
+@using NMHL.Models.ViewModels
+<div class="hr-result-context">
+    <dl class="hr-context-facts">
+        <div><dt>Age</dt><dd>@Model.Age</dd></div>
+        <div><dt>@(Model.UsesRequestDate ? "Request date" : "Result date")</dt><dd>@Model.TestDate.ToString("dd MMM yyyy")</dd></div>
+        <div><dt>Reference range</dt><dd>@Model.ReferenceRange @Model.Units</dd></div>
+    </dl>
+    <section class="hr-medical-summary">
+        <div class="hr-context-heading"><h3>Current medical history</h3><span>As of @Model.HistoryAsOf.ToString("dd MMM yyyy")</span></div>
+        <dl class="hr-medical-list">
+            <div><dt>Conditions</dt><dd>@PatientResultContextViewModel.ListText(Model.Conditions)</dd></div>
+            <div><dt>Medications</dt><dd>@PatientResultContextViewModel.ListText(Model.Medications)</dd></div>
+            <div><dt>Allergies</dt><dd>@PatientResultContextViewModel.ListText(Model.Allergies)</dd></div>
+        </dl>
+    </section>
+    @foreach (var group in Model.Notes.GroupBy(n => n.Heading))
+    {
+        <section class="hr-clinical-notes">
+            <h3>@group.Key</h3>
+            <div class="hr-author-notes">
+                @foreach (var author in group.GroupBy(n => n.Author))
+                {
+                    <article class="hr-author-note">
+                        <h4>@author.Key</h4>
+                        @foreach (var text in author.Select(n => n.Text).Distinct())
+                        {
+                            <p>@text</p>
+                        }
+                    </article>
+                }
+            </div>
+        </section>
+    }
+</div>

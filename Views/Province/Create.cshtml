@@ -1,0 +1,24 @@
+@model NMHL.Models.ViewModels.ProvinceFormViewModel
+@{
+    ViewData["Title"] = "Add Province";
+}
+<partial name="_AdminConsistencyStyles" />
+<div class="subsystem-page">
+    <partial name="_AdminBackLink" />
+    <partial name="_SubsystemPageHeader" />
+    <div class="workspace-card workspace-form">
+        <p>Add a province to make it available when creating cities. Existing active and inactive names and codes cannot be added again.</p>
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ProvinceId" />
+            <partial name="_ProvinceFields" model="Model" />
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary btn-sm admin-action admin-action--primary">Save Province</button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm admin-action admin-action--neutral">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

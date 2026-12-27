@@ -1,0 +1,27 @@
+﻿@model NMHL.Models.ViewModels.OfferConsultationViewModel
+@{
+    ViewData["Title"] = "Offer appointment dates";
+}
+<div class="container py-4">
+    <h2>Offer appointment dates</h2><p>@Model.PatientName · Request @Model.RequestNumber</p>
+    <p>Offer up to three dates and times in South African time (SAST). The patient chooses one. Offering an appointment does not release results.</p>
+    <form asp-action="Create" method="post">
+        <input asp-for="TestRequestId" type="hidden" />
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <label asp-for="PatientMessage" class="form-label"></label>
+<textarea asp-for="PatientMessage" class="form-control mb-3" maxlength="300"></textarea>
+        <p>This message is visible to the patient. Use it to arrange the appointment.</p>
+        @for (var i = 0; i < 3; i++)
+        {
+            <div class="mb-3">
+                <label for="slot-@i" class="form-label">Option @(i + 1) (SAST)</label>
+                <input name="ProposedDates[@i]" id="slot-@i" type="datetime-local" class="form-control" value="@(Model.ProposedDates != null && Model.ProposedDates.Count > i ? Model.ProposedDates[i]?.ToString("yyyy-MM-ddTHH:mm") : "")" />
+            </div>
+        }
+        <button class="btn btn-dark" type="submit">Send appointment options</button>
+        <a asp-action="Index" class="btn btn-secondary">Back to appointments</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

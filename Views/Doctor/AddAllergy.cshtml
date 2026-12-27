@@ -1,0 +1,524 @@
+﻿@model NMHL.Models.ViewModels.DoctorAddPatientAllergyViewModel
+
+@{
+    ViewData["Title"] = "Add Allergy";
+}
+
+<style>
+    /* Scoped to this page to avoid changing other Doctor views. */
+    .doctor-allergy-page {
+        --allergy-crimson: #a01e2d;
+        --allergy-crimson-dark: #7a1522;
+        --allergy-crimson-light: #c93044;
+        --allergy-crimson-soft: rgba(160, 30, 45, 0.07);
+        --allergy-border: #e5e7eb;
+        --allergy-text: #1f2937;
+        --allergy-muted: #6b7280;
+        padding: 1.5rem 0 2.5rem;
+    }
+
+    .doctor-allergy-page .allergy-content {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .doctor-allergy-page .allergy-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.3rem;
+    }
+
+    .doctor-allergy-page .allergy-page-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        color: var(--allergy-text);
+        font-size: 1.3rem;
+        font-weight: 700;
+    }
+
+    .doctor-allergy-page .allergy-page-title i,
+    .doctor-allergy-page .allergy-section-title i {
+        color: var(--allergy-crimson);
+    }
+
+    .doctor-allergy-page .allergy-page-subtitle {
+        margin: 5px 0 0;
+        color: var(--allergy-muted);
+        font-size: 0.81rem;
+    }
+
+    .doctor-allergy-page .allergy-back,
+    .doctor-allergy-page .allergy-cancel {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 14px;
+        border: 1px solid var(--allergy-border);
+        border-radius: 9px;
+        background: #fff;
+        color: var(--allergy-muted);
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .doctor-allergy-page .allergy-back:hover,
+    .doctor-allergy-page .allergy-cancel:hover {
+        color: var(--allergy-crimson);
+        background: var(--allergy-crimson-soft);
+    }
+
+    .doctor-allergy-page .allergy-card {
+        background: #fff;
+        border: 1px solid var(--allergy-border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .doctor-allergy-page .allergy-card-header {
+        padding: 1rem 1.4rem;
+        border-bottom: 1px solid var(--allergy-border);
+        background: linear-gradient(90deg, var(--allergy-crimson-soft), #fff);
+    }
+
+    .doctor-allergy-page .allergy-card-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0;
+        color: var(--allergy-text);
+        font-size: 0.96rem;
+        font-weight: 700;
+    }
+
+    .doctor-allergy-page .allergy-card-title i {
+        color: var(--allergy-crimson);
+    }
+
+    .doctor-allergy-page .allergy-card-description {
+        margin: 5px 0 0;
+        color: var(--allergy-muted);
+        font-size: 0.76rem;
+    }
+
+    .doctor-allergy-page .allergy-card-body {
+        padding: 1.5rem 1.4rem 0;
+    }
+
+    .doctor-allergy-page .allergy-section {
+        padding-bottom: 1.4rem;
+        margin-bottom: 1.4rem;
+        border-bottom: 1px solid var(--allergy-border);
+    }
+
+    .doctor-allergy-page .allergy-section:last-child {
+        margin-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .doctor-allergy-page .allergy-section-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 1rem;
+        color: var(--allergy-text);
+        font-size: 0.87rem;
+        font-weight: 700;
+    }
+
+    .doctor-allergy-page .form-label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--allergy-text);
+        font-size: 0.79rem;
+        font-weight: 600;
+    }
+
+    .doctor-allergy-page .required-indicator {
+        color: var(--allergy-crimson);
+    }
+
+    .doctor-allergy-page .form-select,
+    .doctor-allergy-page .form-control {
+        width: 100%;
+        min-height: 40px;
+        padding: 9px 11px;
+        border: 1px solid #d9dde3;
+        border-radius: 9px;
+        background-color: #fff;
+        color: var(--allergy-text);
+        font-size: 0.83rem;
+    }
+
+    .doctor-allergy-page .form-select:focus,
+    .doctor-allergy-page .form-control:focus {
+        border-color: rgba(160, 30, 45, 0.55);
+        box-shadow: 0 0 0 0.18rem rgba(160, 30, 45, 0.10);
+    }
+
+    .doctor-allergy-page .form-select:disabled {
+        background-color: #f3f4f6;
+        color: var(--allergy-muted);
+    }
+
+    .doctor-allergy-page textarea.form-control {
+        min-height: 80px;
+        resize: vertical;
+    }
+
+    .doctor-allergy-page .field-hint {
+        display: block;
+        margin-top: 5px;
+        color: var(--allergy-muted);
+        font-size: 0.72rem;
+    }
+
+    .doctor-allergy-page .text-danger {
+        font-size: 0.74rem;
+    }
+
+    .doctor-allergy-page .allergy-card-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        padding: 1.1rem 1.4rem;
+        border-top: 1px solid var(--allergy-border);
+        background: #fff;
+    }
+
+    .doctor-allergy-page .allergy-submit {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 19px;
+        border: 0;
+        border-radius: 9px;
+        background: linear-gradient(135deg, var(--allergy-crimson-dark), var(--allergy-crimson-light));
+        color: #fff;
+        font-size: 0.82rem;
+        font-weight: 600;
+        box-shadow: 0 2px 6px rgba(160, 30, 45, 0.20);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .doctor-allergy-page .allergy-submit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(160, 30, 45, 0.28);
+    }
+
+    @@media (max-width: 767.98px) {
+        .doctor-allergy-page .allergy-card-body {
+            padding: 1.2rem 1rem 0;
+        }
+
+        .doctor-allergy-page .allergy-card-header,
+        .doctor-allergy-page .allergy-card-footer {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .doctor-allergy-page .allergy-back {
+            width: 100%;
+        }
+
+        .doctor-allergy-page .allergy-card-footer {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .doctor-allergy-page .allergy-cancel,
+        .doctor-allergy-page .allergy-submit {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container-fluid doctor-allergy-page">
+    <div class="allergy-content">
+        <!-- Page header -->
+        <div class="allergy-page-header">
+            <div>
+                <h4 class="allergy-page-title">
+                    <i class="fas fa-allergies" aria-hidden="true"></i>
+                    Add Allergy
+                </h4>
+                <p class="allergy-page-subtitle">
+                    Record an allergy in the patient's medical history.
+                </p>
+            </div>
+
+            <a asp-controller="Doctor"
+               asp-action="PatientDetails"
+               asp-route-id="@Model.PatientId"
+               class="allergy-back">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                Patient Record
+            </a>
+        </div>
+
+        <form asp-controller="Doctor" asp-action="AddAllergy" method="post">
+            @Html.AntiForgeryToken()
+            <input asp-for="PatientId" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="allergy-card">
+                <div class="allergy-card-header">
+                    <h5 class="allergy-card-title">
+                        <i class="fas fa-shield-alt" aria-hidden="true"></i>
+                        Allergy Details
+                    </h5>
+                    <p class="allergy-card-description">
+                        Select the allergen and record the patient's reaction details.
+                    </p>
+                </div>
+
+                <div class="allergy-card-body">
+                    <!-- Allergy category and allergen -->
+                    <section class="allergy-section" aria-labelledby="allergy-information-heading">
+                        <h6 id="allergy-information-heading" class="allergy-section-title">
+                            <i class="fas fa-list-alt" aria-hidden="true"></i>
+                            Allergy Information
+                        </h6>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label asp-for="CategoryAllergyId" class="form-label">
+                                    Allergy Category <span class="required-indicator">*</span>
+                                </label>
+                                <select asp-for="CategoryAllergyId"
+                                        id="allergyCategory"
+                                        class="form-select">
+                                    <option value="">-- Select Category --</option>
+                                    @if (ViewBag.AllergyCategories != null)
+                                    {
+                                        foreach (var category in ViewBag.AllergyCategories)
+                                        {
+                                            <option value="@category.CategoryAllergyId">@category.CategoryName</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="CategoryAllergyId" class="text-danger"></span>
+                                <small class="field-hint">Choose a category to see its allergies.</small>
+                            </div>
+
+                            <div class="col-md-8">
+                                <label asp-for="AllergyId" class="form-label">
+                                    Allergy <span class="required-indicator">*</span>
+                                </label>
+                                <select asp-for="AllergyId"
+                                        id="allergySelect"
+                                        class="form-select">
+                                    <option value="">
+                                        @(Model.CategoryAllergyId.HasValue
+                                            ? "-- Select Allergy --"
+                                            : "-- Select a category first --")
+                                    </option>
+                                    @if (ViewBag.Allergies != null)
+                                    {
+                                        foreach (var allergy in ViewBag.Allergies)
+                                        {
+                                            <option value="@allergy.AllergyId">@allergy.AllergyName</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="AllergyId" class="text-danger"></span>
+                                <small class="field-hint" id="allergyLoadMessage" aria-live="polite">
+                                    Allergies are displayed alphabetically for the selected category.
+                                </small>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Severity and first reaction -->
+                    <section class="allergy-section" aria-labelledby="allergy-reaction-heading">
+                        <h6 id="allergy-reaction-heading" class="allergy-section-title">
+                            <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                            Reaction Details
+                        </h6>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="Severity" class="form-label">
+                                    Severity <span class="required-indicator">*</span>
+                                </label>
+                                <select asp-for="Severity" class="form-select">
+                                    <option value="">-- Select Severity --</option>
+                                    <option value="Mild">Mild</option>
+                                    <option value="Moderate">Moderate</option>
+                                    <option value="Severe">Severe</option>
+                                </select>
+                                <span asp-validation-for="Severity" class="text-danger"></span>
+                                <small class="field-hint">Select the recorded severity of the reaction.</small>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="FirstReactionDate" class="form-label">
+                                    First Reaction Date
+                                </label>
+                                <input asp-for="FirstReactionDate"
+                                       type="date"
+                                       class="form-control"
+                                       max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="FirstReactionDate" class="text-danger"></span>
+                                <small class="field-hint">Optional. Leave blank if the date is unknown.</small>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Description -->
+                    <section class="allergy-section" aria-labelledby="allergy-description-heading">
+                        <h6 id="allergy-description-heading" class="allergy-section-title">
+                            <i class="fas fa-file-medical" aria-hidden="true"></i>
+                            Reaction Description
+                        </h6>
+
+                        <label asp-for="ReactionDescription" class="form-label">
+                            Symptoms or Reaction (optional)
+                        </label>
+                        <textarea asp-for="ReactionDescription"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Describe the reaction, for example rash, swelling or difficulty breathing..."></textarea>
+                        <span asp-validation-for="ReactionDescription" class="text-danger"></span>
+                        <small class="field-hint">Record any known symptoms or reaction details.</small>
+                    </section>
+                </div>
+
+                <div class="allergy-card-footer">
+                    <a asp-controller="Doctor"
+                       asp-action="PatientDetails"
+                       asp-route-id="@Model.PatientId"
+                       class="allergy-cancel">Cancel</a>
+                    <button type="submit" class="allergy-submit">
+                        <i class="fas fa-save" aria-hidden="true"></i>
+                        Add Allergy
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            // Retain the existing category-dependent allergy dropdown.
+            const categorySelect = document.getElementById("allergyCategory");
+            const allergySelect = document.getElementById("allergySelect");
+            const allergyMessage = document.getElementById("allergyLoadMessage");
+            let currentRequest = null;
+
+            if (!categorySelect || !allergySelect) return;
+
+            allergySelect.disabled = !categorySelect.value;
+
+            categorySelect.addEventListener("change", async function () {
+                const categoryId = this.value;
+
+                if (currentRequest) currentRequest.abort();
+
+                allergySelect.innerHTML = "";
+                allergySelect.add(new Option(
+                    categoryId ? "-- Loading allergies --" : "-- Select a category first --", ""));
+                allergySelect.disabled = true;
+
+                if (allergyMessage) {
+                    allergyMessage.textContent = categoryId
+                        ? "Loading allergies..."
+                        : "Choose a category to see its allergies.";
+                }
+
+                if (!categoryId) return;
+
+                currentRequest = new AbortController();
+                try {
+                    const response = await fetch(
+                        '@Url.Action("GetAllergiesByCategory", "Doctor")'
+                            + '?categoryId=' + encodeURIComponent(categoryId),
+                        { signal: currentRequest.signal });
+
+                    if (!response.ok) throw new Error("Could not load allergies.");
+
+                    const allergies = await response.json();
+                    if (categorySelect.value !== categoryId) return;
+
+                    allergySelect.innerHTML = "";
+                    allergySelect.add(new Option("-- Select Allergy --", ""));
+                    allergies.forEach(function (allergy) {
+                        allergySelect.add(new Option(allergy.name, allergy.id));
+                    });
+                    allergySelect.disabled = false;
+
+                    if (allergyMessage) {
+                        allergyMessage.textContent = allergies.length
+                            ? "Allergies are displayed alphabetically for the selected category."
+                            : "No allergies are available in this category.";
+                    }
+                } catch (error) {
+                    if (error.name === "AbortError") return;
+                    allergySelect.innerHTML = "";
+                    allergySelect.add(new Option("-- Unable to load allergies --", ""));
+                    if (allergyMessage) {
+                        allergyMessage.textContent = "Unable to load allergies. Try selecting the category again.";
+                    }
+                    console.error(error);
+                }
+            });
+        })();
+    </script>
+    <script>
+      // Convenience warning only. The controller still checks all duplicates on POST.
+      document.addEventListener("DOMContentLoaded", function () {
+        const dropdown = document.getElementById("allergySelect");
+        const form = dropdown?.closest("form");
+        if (!dropdown || !form) return;
+        const save = form.querySelector('button[type="submit"]');
+        const warning = document.createElement("div");
+        warning.className = "alert alert-warning d-none mt-2";
+        warning.setAttribute("role", "status");
+        dropdown.insertAdjacentElement("afterend", warning);
+        let seq = 0;
+        async function checkExisting() {
+          const requestId = ++seq;
+          save.disabled = false;
+          warning.classList.add("d-none");
+          if (!dropdown.value) return;
+          try {
+            const qs = new URLSearchParams({
+              patientId: "@Model.PatientId", type: "Allergy", catalogueItemId: dropdown.value
+            });
+            const response = await fetch('@Url.Action("CheckExistingClinicalRecord", "Doctor")' + '?' + qs);
+            if (!response.ok) return;
+            const data = await response.json();
+            if (requestId !== seq) return;
+            if (data.exists) {
+              save.disabled = true;
+              warning.classList.remove("d-none");
+              warning.textContent = "Already recorded for this patient (active or inactive). Use Patient Details to reactivate, restart, or add a clinical update.";
+              const link = document.createElement("a");
+              link.href = data.detailsUrl;
+              link.className = "d-block mt-2 fw-semibold";
+              link.textContent = "Open Patient Details";
+              warning.appendChild(link);
+            }
+          } catch (error) { console.warn("Duplicate lookup unavailable; server validation remains active.", error); }
+        }
+        dropdown.addEventListener("change", checkExisting);
+        if (dropdown.value) checkExisting();
+      });
+    </script>
+
+}

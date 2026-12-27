@@ -1,0 +1,202 @@
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    ViewData["Title"] = "HemaLab | Haematology testing and patient results";
+    Layout = null;
+    var address = Configuration["LaboratoryContact:Address"] ?? "18 Marrow Lane, Summerstrand";
+    var location = Configuration["LaboratoryContact:Location"] ?? "Gqeberha, Eastern Cape, 6001, South Africa";
+    var phone = Configuration["LaboratoryContact:Phone"] ?? "041 000 0000";
+    var email = Configuration["LaboratoryContact:Email"] ?? "support@hemalab.com";
+    var hasAddress = !string.IsNullOrWhiteSpace(address);
+    var hasPhone = !string.IsNullOrWhiteSpace(phone);
+    var hasEmail = !string.IsNullOrWhiteSpace(email);
+}
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#B52B49" />
+    <meta name="description" content="Follow your blood testing journey with HemaLab. Follow test progress, view doctor-released results and manage access to selected test results." />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/hemalab-home.css" asp-append-version="true" />
+</head>
+<body>
+    <svg class="svg-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="brand-drop" viewBox="0 0 40 48">
+            <path d="M20 3C16 11 5 21 5 30a15 15 0 0 0 30 0C35 21 24 11 20 3Z" fill="currentColor" />
+            <path d="M12 30a8 8 0 0 0 8 8" fill="none" stroke="#fbf1ef" stroke-width="2" stroke-linecap="round" />
+            <circle cx="26" cy="25" r="3" fill="#e35d6c" />
+        </symbol>
+    </svg>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="utility">
+        <div class="container utility-inner">
+            <span>Nelson Mandela Bay Haematology Diagnostic Laboratories</span>
+            <a href="#contact">Contact &amp; location <span aria-hidden="true">↗</span></a>
+        </div>
+    </div>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" asp-controller="Home" asp-action="Index" aria-label="HemaLab home">
+                <svg aria-hidden="true"><use href="#brand-drop" /></svg>
+                <span><strong>Hema<span>Lab</span></strong><small>Science with care</small></span>
+            </a>
+            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-navigation" hidden>Menu <span aria-hidden="true">☰</span></button>
+            <nav id="main-navigation" aria-label="Main navigation">
+                <a href="#about">About HemaLab</a>
+                <a href="#journey">How it works</a>
+                <a href="#patients">For patients</a>
+                <a href="#contact">Contact</a>
+                <a class="button button-small" asp-controller="Account" asp-action="Login">Sign in <span aria-hidden="true">↗</span></a>
+            </nav>
+        </div>
+    </header>
+    <main id="main">
+        <section class="hero">
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <p class="eyebrow"><span class="line"></span> Haematology, connected</p>
+                    <h1>Blood tests.<br /><span>Connected care.</span></h1>
+                    <p class="lead">From a doctor’s test request to your released results, HemaLab brings your laboratory journey together.</p>
+                    <p class="hero-description">Follow your tests, review your results and choose which test results to share with a doctor—all through your patient account.</p>
+                    <div class="actions">
+                        <a class="button" asp-controller="Account" asp-action="Login">Sign in to HemaLab <span aria-hidden="true">↗</span></a>
+                        <a class="text-link" asp-controller="Account" asp-action="Register">Register as a patient <span aria-hidden="true">→</span></a>
+                    </div>
+                    <p class="access-note"><span aria-hidden="true">●</span> Results become available after doctor release.</p>
+                </div>
+                <div class="hero-visual">
+                    <img src="~/images/hemalab-scientist.webp" asp-append-version="true" width="1536" height="1024"
+                         alt="Illustrative laboratory scene of a scientist examining a sample through a microscope" fetchpriority="high" />
+                    <div class="image-caption"><span class="caption-label">OUR FOCUS</span><strong>Haematology testing.<br />A connected laboratory journey.</strong><span>Your tests · Your results · Your next step</span></div>
+                    <span class="image-credit">Laboratory illustration</span>
+                </div>
+            </div>
+        </section>
+        <div class="container access-strip" aria-label="Account access">
+            <div><span class="small-label">YOUR PATIENT ACCOUNT.</span><p>What would you like to do today?</p></div>
+            <a asp-controller="Account" asp-action="Login"><span>Track my tests<small>Follow each test’s progress</small></span><span aria-hidden="true">↗</span></a>
+            <a asp-controller="Account" asp-action="Login"><span>View my results<small>Access doctor-released results</small></span><span aria-hidden="true">↗</span></a>
+            <a asp-controller="Account" asp-action="Login"><span>Manage sharing<small>Choose which results to share</small></span><span aria-hidden="true">↗</span></a>
+        </div>
+        <section id="about" class="section">
+            <div class="container">
+                <div class="section-heading"><div><p class="eyebrow">ABOUT HEMALAB</p><h2>A clearer path from<br />request to result.</h2></div><p>HemaLab helps you stay informed throughout your blood testing journey. Follow your tests, access the results your doctor releases and keep your health information together.</p></div>
+                <div class="feature-grid">
+                    <article class="feature"><span class="feature-number">01 / COORDINATION</span><h3>Know your test progress</h3><p>See the tests your doctor has requested and follow the recorded progress of each test from your patient account.</p></article>
+                    <article class="feature"><span class="feature-number">02 / VISIBILITY</span><h3>Results with context</h3><p>Once released, view your test results, recorded reference ranges and available interpretation notes together.</p></article>
+                    <article class="feature"><span class="feature-number">03 / CHOICE</span><h3>Control over sharing</h3><p>Choose specific test results to share with a doctor and manage or revoke that access from your account.</p></article>
+                </div>
+            </div>
+        </section>
+        <section id="journey" class="section journey">
+            <div class="container">
+                <div class="section-heading"><div><p class="eyebrow">HOW IT WORKS</p><h2>Know what happens next.</h2></div><p>Test progress and result availability are shown separately. A completed test becomes available to you only after verification and doctor release.</p></div>
+                <ol class="steps">
+                    <li><span class="step-number">1</span><h3>Your doctor requests tests</h3><p>The request identifies the tests needed. Follow the instructions provided for your sample collection.</p></li>
+                    <li><span class="step-number">2</span><h3>Follow each test</h3><p>Check the recorded progress of individual tests in your patient account.</p></li>
+                    <li><span class="step-number">3</span><h3>Review released results</h3><p>Access completed, verified results after your doctor releases them, including available notes and PDF downloads.</p></li>
+                    <li><span class="step-number">4</span><h3>Continue your care</h3><p>If your doctor requests an appointment, choose from the dates offered in your account.</p></li>
+                </ol>
+            </div>
+        </section>
+        <section id="patients" class="section">
+            <div class="container patient-grid">
+                <div class="patient-panel">
+                    <p class="eyebrow">YOUR PATIENT ACCOUNT</p><h2>Your results.<br />Your history.<br /><span>Your next step.</span></h2>
+                    <p>Keep your laboratory information together, with access to the results your doctor has released.</p>
+                    <a class="button button-white" asp-controller="Account" asp-action="Login">Open my account <span aria-hidden="true">↗</span></a>
+                </div>
+                <div class="patient-features">
+                    <article><span class="feature-symbol" aria-hidden="true">↗</span><div><h3>See changes over time</h3><p>Compare available released results for the same test, alongside the recorded reference range.</p></div></article>
+                    <article><span class="feature-symbol" aria-hidden="true">↓</span><div><h3>Keep a copy of your results</h3><p>Download PDF reports of eligible released results for your records.</p></div></article>
+                    <article><span class="feature-symbol" aria-hidden="true">⇄</span><div><h3>Manage access by test</h3><p>Share selected test results with a doctor. You do not need to share every test in a request.</p></div></article>
+                    <article><span class="feature-symbol" aria-hidden="true">+</span><div><h3>Keep your health details current</h3><p>Update your profile, medications, allergies and conditions through your patient account.</p></div></article>
+                </div>
+            </div>
+        </section>
+        <section id="faq" class="section faq-section">
+            <div class="container faq-grid">
+                <div><p class="eyebrow">PATIENT HELP</p><h2>A few things<br />worth knowing.</h2><p class="supporting">Understand your account before you get started.</p></div>
+                <div class="faq-list">
+                    <details><summary>When can I see my test results?</summary><p>Results, interpretations, graphs and PDFs become available only for tests that are completed, verified and released by your doctor. Different tests in the same request may become available at different times.</p></details>
+                    <details><summary>Can I choose which results to share?</summary><p>Yes. You can grant access to selected test types within a request and revoke that access through the consent area of your account.</p></details>
+                    <details><summary>How do follow-up appointments work?</summary><p>An appointment appears when your doctor requests one. You can choose an offered date or indicate that none of the proposed dates suit you. An appointment request does not automatically release results.</p></details>
+                    <details><summary>My doctor created my account. What should I do?</summary><p>Follow the account activation or first-login instructions sent to your email address. Complete the required profile details when prompted.</p></details>
+                </div>
+            </div>
+        </section>
+        <section id="contact" class="section contact-section">
+            <div class="container">
+                <div class="section-heading"><div><p class="eyebrow">CONTACT &amp; LOCATION</p><h2>Find HemaLab.<br />Plan your next step.</h2></div><p>Have a question about your visit or patient account? Find our location and contact information below.</p></div>
+                <div class="contact-grid">
+                    <article class="contact-card">
+                        <span class="small-label">01 / VISIT</span><h3>Laboratory address</h3>
+                        @if (hasAddress)
+                        {
+                            <address>@address</address>
+                        }
+                        else
+                        {
+
+                            <p>Street address awaiting confirmation.</p>
+                        }
+                        <p class="contact-detail">@(string.IsNullOrWhiteSpace(location) ? "Nelson Mandela Bay, South Africa" : location)</p>
+                    </article>
+                    <article class="contact-card">
+                        <span class="small-label">02 / CALL</span><h3>Telephone enquiries</h3>
+                        @if (hasPhone)
+                        {
+                            <span class="contact-value">@phone</span>
+                        }
+                        else
+                        {
+
+                            <p>Contact number awaiting confirmation.</p>
+                        }
+                        <p class="contact-detail">For questions about your visit or general laboratory enquiries.</p>
+                    </article>
+                    <article class="contact-card">
+                        <span class="small-label">03 / EMAIL</span><h3>Get in touch</h3>
+                        @if (hasEmail)
+                        {
+                            <span class="contact-value">@email</span>
+                        }
+                        else
+                        {
+
+                            <p>Email address awaiting confirmation.</p>
+                        }
+                        <p class="contact-detail">For help with your patient account. View and share your results through your signed-in account.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer class="footer">
+        <div class="container footer-grid">
+            <div class="footer-about">
+                <a class="brand" asp-controller="Home" asp-action="Index" aria-label="HemaLab home"><svg aria-hidden="true"><use href="#brand-drop" /></svg><span><strong>Hema<span>Lab</span></strong><small>Science with care</small></span></a>
+                <p>Nelson Mandela Bay Haematology Diagnostic Laboratories</p>
+                <p class="footer-tagline">Blood tests. Connected care.</p>
+            </div>
+            <div><h2>Explore</h2><a href="#about">About HemaLab</a><a href="#journey">How it works</a><a href="#patients">For patients</a><a href="#faq">Patient help</a></div>
+            <div><h2>Your account</h2><a asp-controller="Account" asp-action="Login">Sign in</a><a asp-controller="Account" asp-action="Register">Patient registration</a><a asp-controller="Home" asp-action="Privacy">Privacy policy</a></div>
+            <div>
+                <h2>Contact</h2><p>@(string.IsNullOrWhiteSpace(location) ? "Nelson Mandela Bay, South Africa" : location)</p>
+                @if (hasPhone)
+                {
+                    <p>@phone</p>
+                }
+                @if (hasEmail)
+                {
+                    <p>@email</p>
+                }
+                <a href="#contact">Address &amp; contact information <span aria-hidden="true">↗</span></a>
+            </div>
+        </div>
+        <div class="container footer-bottom"><span>&copy; @DateTime.Now.Year HemaLab. All rights reserved.</span><span>Your tests. Your results. Connected care.</span></div>
+    </footer>
+    <script src="~/js/hemalab-home.js" asp-append-version="true" defer></script>
+</body>
+</html>

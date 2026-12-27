@@ -1,0 +1,24 @@
+@model NMHL.Models.ViewModels.ProvinceFormViewModel
+@{
+    ViewData["Title"] = "Edit Province";
+}
+<partial name="_AdminConsistencyStyles" />
+<div class="subsystem-page">
+    <partial name="_AdminBackLink" />
+    <partial name="_SubsystemPageHeader" />
+    <div class="workspace-card workspace-form">
+        <p>Province names already used in patient addresses cannot be renamed here. You can still edit the code or deactivate the province.</p>
+        <form asp-action="Edit" asp-route-id="@Model.ProvinceId" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ProvinceId" />
+            <partial name="_ProvinceFields" model="Model" />
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary btn-sm admin-action admin-action--primary">Save Province</button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm admin-action admin-action--neutral">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

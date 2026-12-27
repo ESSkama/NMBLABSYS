@@ -1,0 +1,17 @@
+﻿@model NMHL.Models.ViewModels.LaboratoryReportViewModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
+@{
+    Layout = null;
+    var css = System.IO.File.ReadAllText(System.IO.Path.Combine(Environment.WebRootPath, "css", "admin-reports.css"));
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>HemaLab Medical Catalogue Report</title>
+    <style>@Html.Raw(css)</style>
+</head>
+<body>
+    @await Html.PartialAsync("/Views/Reports/_AdminDocument.cshtml", Model)
+</body>
+</html>

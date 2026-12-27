@@ -1,0 +1,551 @@
+﻿@model List<ConditionListViewModel>
+<partial name="_AdminConsistencyStyles" />
+
+@{
+    ViewData["Title"] = "Manage Conditions";
+    var totalCount = Model?.Count ?? 0;
+}
+
+<style>
+    :root {
+        /* Brand */
+        --crimson: #b52b49;
+        --crimson-dark: #94223b;
+        --crimson-light: #c93044;
+        --crimson-tint: rgba(181, 43, 73, 0.12);
+        --crimson-tint-soft: rgba(181, 43, 73, 0.06);
+        --crimson-tint-border: rgba(181, 43, 73, 0.15);
+        /* Neutrals */
+        --card-white: #ffffff;
+        --border-light: #e5e7eb;
+        --background-gray: #f8f9fa;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        /* Semantic */
+        --state-info: #2874a6;
+        --state-info-tint: rgba(40, 116, 166, 0.12);
+        --state-warning: #b45309;
+        --state-warning-tint: rgba(245, 158, 11, 0.14);
+        --state-danger: #b91c1c;
+        --state-danger-dark: #7f1d1d;
+        --state-danger-light: #dc2626;
+        --state-neutral: #6b7280;
+        --state-neutral-tint: rgba(107, 114, 128, 0.12);
+    }
+
+    /* ============================================ */
+    /* PAGE HEADER                                  */
+    /* ============================================ */
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .page-title {
+        color: var(--crimson);
+        font-weight: 700;
+        font-size: 1.15rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+    }
+
+        .page-title i {
+            color: var(--crimson);
+        }
+
+    /* ============================================ */
+    /* SEARCH PANEL                                 */
+    /* ============================================ */
+    .search-panel {
+        background: var(--card-white);
+        border-radius: 16px;
+        border: 1px solid var(--border-light);
+        padding: 14px 18px;
+        margin-bottom: 18px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .search-box {
+        background: var(--background-gray);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.88rem;
+        width: 100%;
+        transition: all 0.2s;
+    }
+
+        .search-box:focus {
+            border-color: var(--crimson);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(181, 43, 73, 0.1);
+            background: white;
+        }
+
+    .count-pill {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    /* ============================================ */
+    /* MASTER PANEL                                 */
+    /* ============================================ */
+    .master-panel {
+        background: var(--card-white);
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+        padding: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    /* ============================================ */
+    /* BUTTONS                                      */
+    /* ============================================ */
+    .btn-add {
+        background: none;
+        border: 1px solid var(--border-light);
+        color: var(--crimson);
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+        .btn-add:hover {
+            background: var(--crimson);
+            color: white;
+            border-color: var(--crimson);
+        }
+
+    .btn-icon {
+        background: none;
+        border: none;
+        padding: 6px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.78rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .btn-icon-edit {
+        color: var(--crimson);
+    }
+
+        .btn-icon-edit:hover {
+            background: var(--crimson);
+            color: white;
+        }
+
+    /* Delete keeps semantic red — destructive action */
+    .btn-icon-delete {
+        color: var(--state-danger-light);
+    }
+
+        .btn-icon-delete:hover {
+            background: var(--state-danger-light);
+            color: white;
+        }
+
+    /* ============================================ */
+    /* TABLE                                        */
+    /* ============================================ */
+    .condition-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .condition-table thead th {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 12px 12px;
+            border-bottom: 1px solid var(--border-light);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .condition-table tbody td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.86rem;
+            color: var(--text-dark);
+            vertical-align: middle;
+        }
+
+        .condition-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .condition-table tbody tr {
+            transition: background 0.15s;
+        }
+
+            .condition-table tbody tr:hover {
+                background: var(--background-gray);
+            }
+
+    .condition-name {
+        font-weight: 600;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .condition-name i {
+            color: var(--crimson);
+            font-size: 0.85rem;
+        }
+
+    .condition-desc {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+        display: block;
+    }
+
+    /* ============================================ */
+    /* BADGES                                       */
+    /* ============================================ */
+    .category-badge {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    /* Chronic = info blue (long-term, ongoing) */
+    .badge-chronic {
+        background: var(--state-info-tint);
+        color: var(--state-info);
+    }
+
+    /* Acute = warning amber (short-term, needs attention) */
+    .badge-acute {
+        background: var(--state-warning-tint);
+        color: var(--state-warning);
+    }
+
+    .patient-badge {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .patient-badge-empty {
+        background: var(--state-neutral-tint);
+        color: var(--state-neutral);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .date-cell {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+
+    /* ============================================ */
+    /* EMPTY STATE                                  */
+    /* ============================================ */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+    }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+            color: var(--crimson);
+            display: block;
+        }
+
+        .empty-state h6 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+</style>
+
+<div class="container-fluid py-4">
+    <partial name="_AdminBackLink" />
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fas fa-notes-medical"></i> Manage Conditions
+        </h1>
+        <div class="d-flex gap-2">
+            <a asp-action="DeletedConditions" class="btn-add admin-action admin-action--neutral" title="Inactive Records">
+                <i class="fas fa-trash-restore"></i> Inactive Records
+            </a>
+            <a asp-action="CreateCondition" class="btn-add admin-action admin-action--primary">
+                <i class="fas fa-plus"></i> Add Condition
+            </a>
+        </div>
+    </div>
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Search Panel -->
+    <div class="search-panel">
+        <div class="row align-items-center g-3">
+            <div class="col-md-8">
+                <input type="text" id="liveSearchInput" class="search-box"
+                       placeholder="Search conditions by name, category, or description..."
+                       autocomplete="off" oninput="filterConditions()" />
+            </div>
+            <div class="col-md-4 text-md-end">
+                <span class="count-pill">
+                    <i class="fas fa-notes-medical"></i>
+                    Showing <strong id="visibleCount">@totalCount</strong> of <strong>@totalCount</strong>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Panel -->
+    <div class="master-panel">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="condition-table" id="conditionsTable">
+                    <thead>
+                        <tr>
+                            <th scope="col">Condition</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Patients</th>
+                            <th scope="col">Created</th>
+                            <th class="text-center" scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var condition in Model)
+                        {
+                            <tr class="condition-row"
+                                data-search="@(($"{condition.ConditionName} {condition.CategoryName} {condition.Description}").ToLower())">
+                                <td>
+                                    <span class="condition-name">
+                                        <i class="fas fa-notes-medical"></i> @condition.ConditionName
+                                    </span>
+                                    @if (!string.IsNullOrEmpty(condition.Description))
+                                    {
+                                        <span class="condition-desc">@condition.Description</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="category-badge">
+                                        <i class="fas fa-folder"></i> @condition.CategoryName
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (condition.IsChronic)
+                                    {
+                                        <span class="status-badge badge-chronic">
+                                            <i class="fas fa-clock"></i> Chronic
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge badge-acute">
+                                            <i class="fas fa-bolt"></i> Acute
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (condition.PatientCount > 0)
+                                    {
+                                        <span class="patient-badge">
+                                            <i class="fas fa-user-injured"></i> @condition.PatientCount
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="patient-badge-empty">0</span>
+                                    }
+                                </td>
+                                <td class="date-cell">
+                                    @condition.CreatedDate.ToString("dd MMM yyyy")
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="EditCondition" asp-route-id="@condition.Id"
+                                       class="btn-icon btn-icon-edit admin-action admin-action--edit admin-action--compact" title="Edit" aria-label="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button type="button" class="btn-icon btn-icon-delete admin-action admin-action--warning admin-action--compact" title="Deactivate condition" aria-label="Deactivate condition"
+                                            onclick="openDeleteConditionModal(@condition.Id, @System.Text.Json.JsonSerializer.Serialize(condition.ConditionName));">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <!-- No Results -->
+                <div id="noResults" class="empty-state" style="display:none;">
+                    <i class="fas fa-search-minus"></i>
+                    <h6>No conditions found</h6>
+                    <p>Try a different search term.</p>
+                    <button class="btn btn-add admin-action admin-action--neutral" onclick="clearSearch()">
+                        <i class="fas fa-undo"></i> Clear Search
+                    </button>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-notes-medical"></i>
+                <h6>No conditions yet</h6>
+                <p>Click "Add Condition" to create your first one.</p>
+                <a asp-action="CreateCondition" class="btn btn-add admin-action admin-action--primary">
+                    <i class="fas fa-plus"></i> Add Condition
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- MODAL: Delete Condition Confirmation         -->
+<!-- ============================================ -->
+<div class="modal fade admin-confirm--warning" id="deleteConditionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, var(--state-danger-dark) 0%, var(--state-danger-light) 100%); color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-trash me-2"></i> Deactivate Condition
+                </h5>
+                <button type="button" class="btn-close " data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <p class="mb-0">Deactivate <strong id="deleteConditionName">-</strong>? Existing patient records will remain unchanged. This condition will no longer be available for new selections and can be reactivated from the inactive records.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary admin-action admin-action--neutral" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteConditionForm" asp-action="DeleteCondition" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="deleteConditionId" />
+                    <button type="submit" class="btn text-white admin-action admin-action--warning">
+                        <i class="fas fa-trash me-1"></i> Deactivate
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterConditions() {
+            var searchTerm = document.getElementById('liveSearchInput').value.toLowerCase().trim();
+            var rows = document.querySelectorAll('.condition-row');
+            var visibleCount = 0;
+
+            rows.forEach(function (row) {
+                var searchText = row.getAttribute('data-search') || '';
+                if (searchText.includes(searchTerm)) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            document.getElementById('visibleCount').textContent = visibleCount;
+
+            var noResults = document.getElementById('noResults');
+            var table = document.getElementById('conditionsTable');
+            if (visibleCount === 0 && rows.length > 0) {
+                noResults.style.display = 'block';
+                table.style.display = 'none';
+            } else {
+                noResults.style.display = 'none';
+                table.style.display = '';
+            }
+        }
+
+        function clearSearch() {
+            document.getElementById('liveSearchInput').value = '';
+            filterConditions();
+            document.getElementById('liveSearchInput').focus();
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('liveSearchInput').focus();
+        });
+
+        // ============================================
+        // OPEN DELETE CONDITION MODAL
+        // ============================================
+        function openDeleteConditionModal(conditionId, conditionName) {
+            document.getElementById('deleteConditionId').value = conditionId;
+            document.getElementById('deleteConditionName').textContent = conditionName;
+            var modal = new bootstrap.Modal(document.getElementById('deleteConditionModal'));
+            modal.show();
+        }
+    </script>
+}

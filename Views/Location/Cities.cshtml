@@ -1,0 +1,43 @@
+﻿@model IEnumerable<NMHL.Models.City>
+<partial name="_AdminConsistencyStyles" />
+@{
+    ViewData["Title"] = "Cities and Towns";
+}
+<div class="subsystem-page">
+    <partial name="_AdminBackLink" />
+    <partial name="_SubsystemPageHeader" />
+    <div class="workspace-card">
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+        }
+        <div class="d-flex flex-wrap gap-2 my-3">
+            <a asp-action="CreateCity" class="btn btn-primary admin-action admin-action--primary">Add City / Town</a>
+            <a asp-action="Create" class="btn btn-outline-primary admin-action admin-action--primary">Add Suburb</a>
+            <a asp-action="Index" class="btn btn-outline-secondary admin-action admin-action--neutral">Manage Suburbs</a>
+            <a asp-action="DeletedCities" class="btn btn-outline-secondary admin-action admin-action--neutral">Inactive Cities</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead><tr><th scope="col">City / Town</th><th scope="col">Province</th><th scope="col">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var city in Model)
+                    {
+                        <tr>
+                            <td>@city.CityName</td>
+                            <td>@city.Province.ProvinceName</td>
+                            <td>
+                                <a asp-action="EditCity" asp-route-id="@city.CityId" class="btn btn-sm btn-outline-primary admin-action admin-action--edit admin-action--compact">Edit</a>
+                                <a asp-action="DeleteCity" asp-route-id="@city.CityId" class="btn btn-sm btn-outline-danger admin-action admin-action--warning admin-action--compact">Deactivate</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (!Model.Any())
+        {
+            <p>No cities or towns to display.</p>
+        }
+    </div>
+</div>

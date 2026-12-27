@@ -1,0 +1,528 @@
+/* Dashboard and tracking only. Other patient screens keep their approved styling. */
+body.patient-theme .app-content .pt-refresh {
+    --accent: #b93655;
+    --soft: #fff3f6;
+    --line: #e9e2e5;
+    --ink: #393438;
+    --muted: #696168;
+}
+
+    body.patient-theme .app-content .pt-refresh :is(.welcome-banner,.page-header) {
+        background: linear-gradient(110deg,#fff,#fff5f7) !important;
+        border: 1px solid var(--line) !important;
+        border-radius: 18px !important;
+        padding: 28px !important;
+        margin-bottom: 24px;
+    }
+
+    body.patient-theme .app-content .pt-refresh .welcome-greeting {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+    }
+
+    body.patient-theme .app-content .pt-refresh .welcome-meta {
+        margin: 8px 0 0;
+        line-height: 1.65;
+    }
+
+    body.patient-theme .app-content .pt-refresh .welcome-account-link {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: .85rem;
+    }
+
+        body.patient-theme .app-content .pt-refresh .welcome-account-link a {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+    body.patient-theme .app-content .pt-refresh .stat-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 100%;
+        min-height: 126px;
+        text-decoration: none;
+        padding: 22px !important;
+        border-radius: 16px !important;
+    }
+
+    body.patient-theme .app-content .pt-refresh .stat-card-inner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        gap: 12px;
+    }
+
+    body.patient-theme .app-content .pt-refresh :is(.stat-label,.stat-sub,.stat-unit,.trend-summary) {
+        color: var(--muted) !important;
+        font-size: .82rem;
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    body.patient-theme .app-content .pt-refresh .stat-label > i {
+        display: none;
+    }
+
+    body.patient-theme .app-content .pt-refresh .stat-value {
+        font-size: 1.8rem !important;
+        font-weight: 650;
+        line-height: 1.25;
+        margin: 8px 0 4px;
+    }
+
+    body.patient-theme .app-content .pt-refresh .stat-value-text {
+        font-size: 1.12rem !important;
+        margin: 8px 0;
+        font-weight: 600;
+    }
+
+    body.patient-theme .app-content .pt-refresh .stat-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 12px;
+        background: #fff1f5 !important;
+        color: var(--accent) !important;
+        font-size: 1.1rem !important;
+    }
+
+    body.patient-theme .app-content .pt-refresh .pt-stat-success .stat-icon {
+        background: #eff8f1 !important;
+        color: #267345 !important;
+    }
+
+    body.patient-theme .app-content .pt-refresh .pt-stat-warning .stat-icon {
+        background: #fff6e7 !important;
+        color: #8b6017 !important;
+    }
+
+    body.patient-theme .app-content .pt-refresh .quick-actions {
+        margin-bottom: 24px;
+    }
+
+    body.patient-theme .app-content .pt-refresh .quick-actions-label {
+        font-size: .8rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 10px;
+    }
+
+    body.patient-theme .app-content .pt-refresh .quick-actions-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    body.patient-theme .app-content .pt-refresh :is(.btn-quick,.btn-view-all,.btn-table-action,.btn-trend,.btn-secondary-custom,.btn-reset-chart) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        width: auto !important;
+        padding: 9px 13px !important;
+        border: 1px solid #dfd5da !important;
+        border-radius: 9px;
+        background: #fff !important;
+        color: #554a51 !important;
+        font-size: .82rem !important;
+        font-weight: 600;
+        text-decoration: none;
+        line-height: 1.4;
+        box-shadow: none !important;
+    }
+
+    body.patient-theme .app-content .pt-refresh .btn-trend {
+        margin-top: 16px;
+        background: var(--soft) !important;
+        color: #a62c49 !important;
+        border-color: #f0d4de !important;
+    }
+
+    body.patient-theme .app-content .pt-refresh :is(.btn-quick,.btn-view-all,.btn-table-action,.btn-trend,.btn-secondary-custom,.btn-reset-chart):hover {
+        background: #fff0f4 !important;
+        border-color: #c95775 !important;
+    }
+
+    body.patient-theme .app-content .pt-refresh a:focus-visible, body.patient-theme .app-content .pt-refresh button:focus-visible {
+        outline: 3px solid #b93655;
+        outline-offset: 3px;
+    }
+
+    body.patient-theme .app-content .pt-refresh :is(.recent-panel,.master-panel) {
+        margin-bottom: 24px;
+        overflow: hidden;
+        border-radius: 16px !important;
+    }
+
+    body.patient-theme .app-content .pt-refresh :is(.recent-panel-header,.master-panel-header) {
+        background: white !important;
+        padding: 18px 22px !important;
+    }
+
+    body.patient-theme .app-content .pt-refresh :is(.recent-panel-title,.master-panel-title) {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 1rem !important;
+        margin: 0;
+    }
+
+    body.patient-theme .app-content .pt-refresh :is(.recent-panel-title i,.master-panel-title i) {
+        color: var(--accent) !important;
+    }
+
+    body.patient-theme .app-content .pt-refresh .master-panel-body {
+        padding: 22px;
+    }
+
+    body.patient-theme .app-content .pt-refresh .title-icon {
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    body.patient-theme .app-content .pt-refresh .recent-list {
+        list-style: none;
+        padding: 0 20px;
+        margin: 0;
+    }
+
+    body.patient-theme .app-content .pt-refresh .recent-item {
+        padding: 16px 0;
+        border-bottom: 1px solid #f0eaed;
+    }
+
+        body.patient-theme .app-content .pt-refresh .recent-item:last-child {
+            border-bottom: 0;
+        }
+
+    body.patient-theme .app-content .pt-refresh :is(.recent-item-top,.trend-card-header) {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    body.patient-theme .app-content .pt-refresh .recent-item-name {
+        font-size: .92rem;
+        font-weight: 600;
+        margin: 0 0 6px;
+    }
+
+    body.patient-theme .app-content .pt-refresh :is(.recent-item-meta,.trend-test-category,.trend-meta,.ref-range,.ref-range-cell) {
+        font-size: .8rem;
+        line-height: 1.7;
+        color: var(--muted);
+    }
+
+    body.patient-theme .app-content .pt-refresh :is(.status-badge,.badge-soft,.count-badge,.legend-badge,.trend-pill,.master-panel-count) {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: .75rem;
+        font-weight: 600;
+        line-height: 1.5;
+        background: #f3f1f3;
+        color: #625861;
+    }
+
+    body.patient-theme .app-content .pt-refresh :is(.badge-active,.badge-soft-green,.count-normal,.legend-normal,.badge-status-normal,.badge-status-completed,.badge-status-releasedbydoctor,.badge-severity-mild) {
+        background: #edf7ef !important;
+        color: #216139 !important;
+    }
+
+    body.patient-theme .app-content .pt-refresh :is(.badge-soft-red,.count-abnormal,.legend-abnormal,.badge-status-abnormal,.badge-severity-moderate,.badge-status-inprogress,.badge-status-submitted,.stat-pending) {
+        background: #fff5e5 !important;
+        color: #805515 !important;
+    }
+
+    body.patient-theme .app-content .pt-refresh :is(.badge-severity-severe,.badge-status-cancelled) {
+        background: #fff0f0 !important;
+        color: #a12737 !important;
+    }
+    /* Direction is descriptive: an increase or decrease is not automatically good or bad. */
+    body.patient-theme .app-content .pt-refresh .trend-pill {
+        background: #f2f0f4 !important;
+        color: #66546d !important;
+    }
+
+    body.patient-theme .app-content .pt-refresh :is(.test-table,.summary-table,.history-table) {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: .86rem;
+    }
+
+        body.patient-theme .app-content .pt-refresh :is(.test-table,.summary-table,.history-table) th {
+            background: #faf8f9 !important;
+            color: #625861 !important;
+            font-weight: 600;
+            font-size: .77rem;
+            text-transform: none;
+            letter-spacing: 0;
+            padding: 13px 18px;
+            text-align: left;
+            border-bottom: 1px solid var(--line);
+        }
+
+        body.patient-theme .app-content .pt-refresh :is(.test-table,.summary-table,.history-table) td {
+            padding: 15px 18px;
+            color: var(--ink);
+            border-bottom: 1px solid #f0eaed;
+            vertical-align: middle;
+        }
+
+        body.patient-theme .app-content .pt-refresh :is(.test-table,.summary-table,.history-table) tbody tr:hover {
+            background: #fdfafb;
+        }
+
+    body.patient-theme .app-content .pt-refresh .trend-card {
+        height: 100%;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: none;
+    }
+
+    body.patient-theme .app-content .pt-refresh .trend-card-body {
+        padding: 20px;
+    }
+
+    body.patient-theme .app-content .pt-refresh .trend-test-name {
+        font-size: 1rem;
+        font-weight: 650;
+        color: var(--ink);
+        text-decoration: none;
+    }
+
+    body.patient-theme .app-content .pt-refresh .trend-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin: 15px 0 12px;
+    }
+
+    body.patient-theme .app-content .pt-refresh .empty-state, body.patient-theme .app-content .pt-refresh .empty-state-small {
+        text-align: center;
+        padding: 30px 20px;
+        color: var(--muted);
+    }
+
+    body.patient-theme .app-content .pt-refresh :is(.empty-state,.empty-state-small) > i {
+        display: block;
+        color: var(--accent);
+        font-size: 1.5rem;
+        margin-bottom: 12px;
+        opacity: 1;
+    }
+
+    body.patient-theme .app-content .pt-refresh .tracking-filter {
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: white;
+    }
+
+        body.patient-theme .app-content .pt-refresh .tracking-filter .btn-primary {
+            background: #b93655 !important;
+            border-color: #b93655 !important;
+            color: #fff !important;
+        }
+
+    body.patient-theme .app-content .pt-refresh .chart-wrapper {
+        position: relative;
+        width: 100%;
+        height: 390px;
+    }
+
+    body.patient-theme .app-content .pt-refresh .master-panel-actions, body.patient-theme .app-content .pt-refresh .range-chart-key {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+    }
+
+    body.patient-theme .app-content .pt-refresh .range-chart-key {
+        color: var(--muted);
+        font-size: .8rem;
+        margin-bottom: 12px;
+    }
+
+        body.patient-theme .app-content .pt-refresh .range-chart-key b {
+            display: inline-block;
+            width: 20px;
+            height: 8px;
+            margin-right: 6px;
+            border-radius: 3px;
+        }
+
+    body.patient-theme .app-content .pt-refresh .key-result {
+        background: #b93655;
+    }
+
+    body.patient-theme .app-content .pt-refresh .key-band {
+        background: #e6f1eb;
+        border: 1px solid #6d9980;
+    }
+
+    body.patient-theme .app-content .pt-refresh #chartMessage {
+        color: var(--muted);
+        font-size: .82rem;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+body.patient-theme .app-content .patient-result-identity {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 20px;
+    background: #fff;
+    padding: 20px 24px;
+    border: 1px solid #e9e2e5;
+    border-radius: 12px;
+    margin: 0 0 20px;
+}
+
+    body.patient-theme .app-content .patient-result-identity dt {
+        color: #696168;
+        font-size: .8rem;
+        font-weight: 500;
+        margin-bottom: 5px;
+    }
+
+    body.patient-theme .app-content .patient-result-identity dd {
+        color: #393438;
+        font-size: 1rem;
+        font-weight: 600;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+@media(max-width:767px) {
+    body.patient-theme .app-content .pt-refresh :is(.welcome-banner,.page-header) {
+        padding: 20px !important;
+    }
+
+    body.patient-theme .app-content .pt-refresh .welcome-greeting {
+        align-items: flex-start;
+    }
+
+    body.patient-theme .app-content .pt-refresh .chart-wrapper {
+        height: 310px;
+    }
+
+    body.patient-theme .app-content .pt-refresh .master-panel-body {
+        padding: 14px;
+    }
+
+    body.patient-theme .app-content .patient-result-identity {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+}
+
+/* Override shared subsystem header rules, including their important declarations. */
+body.patient-theme .app-content .pt-tracking .trend-card-header {
+    background: #fff4f7 !important;
+    color: #393438 !important;
+    border: 0 !important;
+    border-bottom: 1px solid #f0dce3 !important;
+    border-radius: 10px 10px 0 0;
+    padding: 16px !important;
+    margin: -4px -4px 14px;
+}
+
+    body.patient-theme .app-content .pt-tracking .trend-card-header .trend-test-name {
+        color: #7b263f !important;
+        font-weight: 700;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    body.patient-theme .app-content .pt-tracking .trend-card-header .trend-test-category {
+        color: #63575e !important;
+        margin-top: 4px;
+    }
+
+    body.patient-theme .app-content .pt-tracking .trend-card-header .trend-test-name:hover {
+        text-decoration: underline;
+    }
+
+body.patient-theme .app-content .pt-dashboard .welcome-banner {
+    background: linear-gradient(105deg,#fff0f5 0%,#fff7f9 65%,#fff 100%) !important;
+    border-left: 5px solid #b93655 !important;
+    box-shadow: 0 5px 18px rgb(185 54 85 / 7%) !important;
+}
+
+body.patient-theme .app-content .pt-dashboard .welcome-title {
+    color: #8c2945 !important;
+}
+
+body.patient-theme .app-content .pt-dashboard .welcome-avatar {
+    background: #b93655 !important;
+    color: #fff !important;
+    border-color: #b93655;
+}
+
+body.patient-theme .app-content .pt-dashboard .stat-card {
+    border-top: 3px solid #ce6480 !important;
+}
+
+body.patient-theme .app-content .pt-dashboard .stat-value {
+    color: #a32e4c !important;
+}
+
+body.patient-theme .app-content .pt-dashboard .recent-panel-header {
+    background: #fff5f8 !important;
+}
+
+body.patient-theme .app-content .pt-dashboard .recent-panel-title {
+    color: #853149 !important;
+}
+
+body.patient-theme .app-content .pt-dashboard .quick-actions-buttons .btn-quick:nth-child(2) {
+    background: #b93655 !important;
+    border-color: #b93655 !important;
+    color: white !important;
+}
+
+    body.patient-theme .app-content .pt-dashboard .quick-actions-buttons .btn-quick:nth-child(2):hover {
+        background: #a02e49 !important;
+    }
+
+body.patient-theme .app-content .pt-refresh .key-result {
+    background: #267345;
+}
+
+body.patient-theme .app-content .pt-refresh .key-abnormal {
+    background: #b42332;
+}
+
+body.patient-theme .app-content .patient-pdf-preview {
+    width: 100%;
+    height: 78vh;
+    min-height: 440px;
+    border: 1px solid #e3dce0;
+    border-radius: 12px;
+    background: #faf8f9;
+}
+
+body.patient-theme .app-content .patient-pdf-help {
+    color: #63575e;
+    font-size: .85rem;
+    margin: 12px 0;
+}

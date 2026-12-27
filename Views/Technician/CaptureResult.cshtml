@@ -1,0 +1,639 @@
+﻿@using NMHL.Models
+@using NMHL.Models.ViewModels
+@model CaptureResultViewModel
+
+@{
+    ViewData["Title"] = $"Capture Result - {Model.TestName}";
+
+    var clinicalDate = Model.ClinicalInformationRetrievedAt ?? DateTime.Now;
+
+    var requestNumber = string.IsNullOrWhiteSpace(Model.RequestNumber)
+        ? $"#{Model.TestRequestId}"
+        : Model.RequestNumber;
+
+    string DisplayText(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? "Not recorded" : value;
+}
+
+<style>
+    /* Styling is scoped to this view. */
+    .capture-result-page {
+        color: #1f2937;
+    }
+
+        /* Content panels */
+        .capture-result-page .tech-panel {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
+        }
+
+        .capture-result-page .tech-panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            background: linear-gradient( 90deg, rgba(160, 30, 45, .06), transparent );
+        }
+
+            .capture-result-page .tech-panel-header h2 {
+                margin: 0;
+                font-size: .85rem;
+                font-weight: 700;
+            }
+
+            .capture-result-page .tech-panel-header i {
+                color: #a01e2d;
+                margin-right: 6px;
+            }
+
+        .capture-result-page .tech-panel-body {
+            padding: 20px;
+            font-size: .85rem;
+        }
+
+            .capture-result-page .tech-panel-body h3 {
+                font-size: .85rem;
+                font-weight: 700;
+            }
+
+        .capture-result-page .tech-context-toggle {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #a01e2d;
+            font-size: .85rem;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .capture-result-page .tech-notes {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        /* Form controls */
+        .capture-result-page .form-label {
+            font-size: .78rem;
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .capture-result-page .form-control {
+            border-color: #e5e7eb;
+            border-radius: 8px;
+            min-height: 40px;
+            font-size: .85rem;
+        }
+
+            .capture-result-page .form-control:focus {
+                border-color: #a01e2d;
+                box-shadow: 0 0 0 3px rgba(160, 30, 45, .12);
+            }
+
+        .capture-result-page .input-group > .form-control:not(:last-child) {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .capture-result-page .input-group-text {
+            background: #f8f9fa;
+            border-color: #e5e7eb;
+            font-size: .82rem;
+        }
+
+        .capture-result-page .form-text {
+            font-size: .75rem;
+        }
+
+        /* Buttons */
+        .capture-result-page .tech-primary,
+        .capture-result-page .tech-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 8px;
+            border: 1px solid #a01e2d;
+            font-size: .78rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .capture-result-page .tech-primary {
+            background: #a01e2d;
+            color: white;
+        }
+
+            .capture-result-page .tech-primary:hover {
+                background: #7a1522;
+                border-color: #7a1522;
+                color: white;
+            }
+
+        .capture-result-page .tech-secondary {
+            background: white;
+            color: #a01e2d;
+            border-color: #e5e7eb;
+        }
+
+            .capture-result-page .tech-secondary:hover {
+                background: #a01e2d;
+                border-color: #a01e2d;
+                color: white;
+            }
+
+        /* Validation messages */
+        .capture-result-page .field-validation-error {
+            display: block;
+            margin-top: 6px;
+            color: #b91c1c;
+            font-size: .78rem;
+        }
+
+        .capture-result-page .validation-summary-errors {
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(220, 38, 38, .2);
+            border-radius: 10px;
+            background: rgba(220, 38, 38, .06);
+            color: #b91c1c;
+            font-size: .82rem;
+        }
+
+            .capture-result-page .validation-summary-errors ul {
+                margin-bottom: 0;
+                padding-left: 18px;
+            }
+
+        .capture-result-page .input-validation-error {
+            border-color: #b91c1c;
+        }
+
+        .capture-result-page .validation-summary-valid {
+            display: none;
+        }
+
+        /* Keyboard accessibility */
+        .capture-result-page a:focus-visible,
+        .capture-result-page button:focus-visible {
+            outline: 3px solid #a01e2d;
+            outline-offset: 3px;
+        }
+</style>
+
+<div class="container-fluid py-4 capture-result-page">
+
+    <!-- Page header pill -->
+    <h2 class="mb-0">
+        <i class="fas fa-microscope" aria-hidden="true"></i>
+        Capture Result — @Model.TestName
+    </h2>
+
+    <p class="text-muted small mb-3">
+        Review the test reference and enter your result.
+    </p>
+
+    <!-- Clinical context -->
+    <div class="tech-panel">
+        <div class="tech-panel-header">
+            <h2>
+                <button type="button"
+                        class="tech-context-toggle"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#patientContext"
+                        aria-expanded="true"
+                        aria-controls="patientContext">
+                    <i class="fas fa-notes-medical" aria-hidden="true"></i>
+                    Clinical Information and Doctor's Notes
+                </button>
+            </h2>
+        </div>
+
+        <div class="collapse show" id="patientContext">
+            <div class="tech-panel-body">
+                <p class="mb-3">
+                    <strong>Patient age:</strong>
+                    @(Model.PatientAge.HasValue
+                        ? $"{Model.PatientAge.Value} years"
+                        : "Not available")
+                </p>
+                <p class="text-muted">
+                    Clinical records linked to this request's patient.
+                    Current and historical entries are labelled below.
+                </p>
+
+                @if (Model.ClinicalInformationRetrievedAt.HasValue)
+                {
+                    <p class="text-muted small">
+                        Retrieved:
+                        @Model.ClinicalInformationRetrievedAt.Value.ToString("yyyy-MM-dd HH:mm")
+                    </p>
+                }
+
+                <!-- Request-specific doctor's notes -->
+                <div class="border rounded p-3 mb-4">
+                    <h3>
+                        <i class="fas fa-user-md me-1" aria-hidden="true"></i>
+                        Doctor's Clinical Notes
+                    </h3>
+
+                    <p class="text-muted mb-2">
+                        Requesting doctor: @DisplayText(Model.DoctorName)
+                    </p>
+
+                    <p class="tech-notes mb-0">@(string.IsNullOrWhiteSpace(Model.ClinicalNotes) ? "No clinical notes recorded for this request." : Model.ClinicalNotes)</p>
+                </div>
+
+                <!-- Medical conditions -->
+                <h3 class="mb-3">
+                    Medical Conditions (@Model.ConditionDetails.Count)
+                </h3>
+
+                @if (Model.ConditionDetails.Any())
+                {
+                    <div class="table-responsive mb-4">
+                        <table class="table table-hover align-middle"
+                               aria-label="Patient medical conditions">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">Condition</th>
+                                    <th scope="col">Diagnosis</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Discontinuation Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var condition in Model.ConditionDetails)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@DisplayText(condition.ConditionName)</strong>
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <strong>Date:</strong>
+                                                @condition.DiagnosisDate.ToString("yyyy-MM-dd")
+                                            </div>
+                                            <div>
+                                                <strong>Diagnosed by:</strong>
+                                                @DisplayText(condition.DiagnosedBy)
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge rounded-pill @(condition.IsCurrent ? "bg-success" : "bg-secondary")">
+                                                @condition.StatusText
+                                            </span>
+                                        </td>
+                                        <td>
+                                            @if (!condition.IsCurrent)
+                                            {
+                                                <div>
+                                                    <strong>Date:</strong>
+                                                    @(condition.DiscontinuedDate?.ToString("yyyy-MM-dd") ?? "Not recorded")
+                                                </div>
+                                                <div class="tech-notes"><strong>Reason:</strong> @DisplayText(condition.DiscontinuedReason)</div>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Not applicable</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-4">
+                        No medical conditions recorded.
+                    </p>
+                }
+
+                <!-- Allergies -->
+                <h3 class="mb-3">
+                    Allergies (@Model.AllergyDetails.Count)
+                </h3>
+
+                @if (Model.AllergyDetails.Any())
+                {
+                    <div class="table-responsive mb-4">
+                        <table class="table table-hover align-middle"
+                               aria-label="Patient allergies">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">Allergy</th>
+                                    <th scope="col">Severity and Reaction</th>
+                                    <th scope="col">History</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Deactivation Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var allergy in Model.AllergyDetails)
+                                {
+                                    var severityClass =
+                                        allergy.Severity == AllergySeverity.Severe
+                                            ? "bg-danger"
+                                            : allergy.Severity == AllergySeverity.Moderate
+                                                ? "bg-warning text-dark"
+                                                : "bg-secondary";
+
+                                    <tr>
+                                        <td>
+                                            <strong>@DisplayText(allergy.AllergyName)</strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge rounded-pill @severityClass mb-2">
+                                                @allergy.Severity
+                                            </span>
+                                            <div class="tech-notes"><strong>Reaction:</strong> @DisplayText(allergy.ReactionDescription)</div>
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <strong>First reaction:</strong>
+                                                @(allergy.FirstReactionDate?.ToString("yyyy-MM-dd") ?? "Not recorded")
+                                            </div>
+                                            <div>
+                                                <strong>Diagnosed by:</strong>
+                                                @DisplayText(allergy.DiagnosedBy)
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge rounded-pill @(allergy.IsCurrent ? "bg-danger" : "bg-secondary")">
+                                                @allergy.StatusText
+                                            </span>
+                                        </td>
+                                        <td>
+                                            @if (!allergy.IsCurrent)
+                                            {
+                                                <div>
+                                                    <strong>Date:</strong>
+                                                    @(allergy.DeactivatedDate?.ToString("yyyy-MM-dd") ?? "Not recorded")
+                                                </div>
+                                                <div class="tech-notes"><strong>Reason:</strong> @DisplayText(allergy.DeactivatedReason)</div>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Not applicable</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-4">
+                        No allergy records available. This does not confirm
+                        that the patient has no known allergies.
+                    </p>
+                }
+
+                <!-- Medications -->
+                <h3 class="mb-3">
+                    Medications (@Model.MedicationDetails.Count)
+                </h3>
+
+                @if (Model.MedicationDetails.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle"
+                               aria-label="Patient medications">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">Medication</th>
+                                    <th scope="col">Dosage and Schedule</th>
+                                    <th scope="col">Treatment Dates</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Notes and Discontinuation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var medication in Model.MedicationDetails)
+                                {
+                                    var isCurrent = medication.IsCurrentOn(clinicalDate);
+
+                                    <tr>
+                                        <td>
+                                            <strong>@DisplayText(medication.MedicationName)</strong>
+                                            <div class="mt-1">
+                                                <strong>Prescribed by:</strong>
+                                                @DisplayText(medication.PrescribedBy)
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <strong>Dosage:</strong>
+                                                @DisplayText(medication.Dosage)
+                                            </div>
+                                            <div>
+                                                <strong>Frequency:</strong>
+                                                @DisplayText(medication.Frequency)
+                                            </div>
+                                            <div>
+                                                <strong>Timing:</strong>
+                                                @DisplayText(medication.Timing)
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <strong>Start:</strong>
+                                                @medication.StartDate.ToString("yyyy-MM-dd")
+                                            </div>
+                                            <div>
+                                                <strong>End:</strong>
+                                                @(medication.EndDate?.ToString("yyyy-MM-dd") ?? "Not recorded")
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge rounded-pill @(isCurrent ? "bg-success" : "bg-secondary")">
+                                                @medication.GetStatusText(clinicalDate)
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="tech-notes"><strong>Notes:</strong> @DisplayText(medication.Notes)</div>
+
+                                            @if (!medication.IsActive ||
+                                                 medication.DiscontinuedDate.HasValue)
+                                            {
+                                                <div class="mt-2">
+                                                    <strong>Discontinued:</strong>
+                                                    @(medication.DiscontinuedDate?.ToString("yyyy-MM-dd") ?? "Date not recorded")
+                                                </div>
+                                                <div class="tech-notes"><strong>Reason:</strong> @DisplayText(medication.DiscontinuedReason)</div>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">
+                        No medications recorded.
+                    </p>
+                }
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Test reference -->
+    <div class="tech-panel">
+        <div class="tech-panel-header">
+            <h2>
+                <i class="fas fa-flask" aria-hidden="true"></i>
+                Test Reference
+            </h2>
+        </div>
+
+        <div class="tech-panel-body">
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <p class="mb-2">
+                        <strong>Request Number:</strong>
+                        @requestNumber
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Doctor:</strong>
+                        @Model.DoctorName
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <p class="mb-2">
+                        <strong>Category:</strong>
+                        @Model.CategoryName
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Normal Range:</strong>
+
+                        @if (Model.IsQualitative)
+                        {
+                            <span>@Model.NormalQualitativeValue</span>
+                        }
+                        else
+                        {
+                            <span>
+                                @Model.NormalRangeMin – @Model.NormalRangeMax @Model.Units
+                            </span>
+                        }
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Capture result form -->
+    <div class="tech-panel">
+        <div class="tech-panel-header">
+            <h2>
+                <i class="fas fa-pen" aria-hidden="true"></i>
+                Result Details
+            </h2>
+        </div>
+
+        <div class="tech-panel-body">
+            <form asp-controller="Technician"
+                  asp-action="CaptureResult"
+                  method="post"
+                  asp-antiforgery="true">
+
+                <!-- Displays errors returned by the controller or model validation. -->
+                <div asp-validation-summary="All" role="alert"></div>
+
+                <input asp-for="TestRequestDetailId" type="hidden" />
+
+                <div class="mb-3">
+                    <label asp-for="InputResultValue" class="form-label">
+                        Result Value
+                        <span class="text-danger">*</span>
+                    </label>
+
+                    <div class="input-group">
+                        <input asp-for="InputResultValue"
+                               type="text"
+                               class="form-control"
+                               autocomplete="off"
+                               required
+                               aria-describedby="resultHelp resultError" />
+
+                        @if (!Model.IsQualitative && !string.IsNullOrEmpty(Model.Units))
+                        {
+                            <span class="input-group-text">
+                                @Model.Units
+                            </span>
+                        }
+                    </div>
+
+                    <span asp-validation-for="InputResultValue"
+                          id="resultError"></span>
+
+                    <div class="form-text" id="resultHelp">
+                        @if (Model.IsQualitative)
+                        {
+                            <span>
+                                Enter the qualitative result
+                                (e.g., "@Model.NormalQualitativeValue").
+                            </span>
+                        }
+                        else
+                        {
+                            <span>
+                                Enter a numeric value. The system will flag
+                                Low / High / Normal automatically.
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="InputResultNotes" class="form-label">
+                        Notes
+                    </label>
+
+                    <textarea asp-for="InputResultNotes"
+                              class="form-control"
+                              rows="4"
+                              maxlength="1000"
+                              aria-describedby="notesHelp notesError"></textarea>
+
+                    <span asp-validation-for="InputResultNotes"
+                          id="notesError"></span>
+
+                    <div class="form-text" id="notesHelp">
+                        Optional. Maximum 1,000 characters.
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="tech-primary">
+                        <i class="fas fa-save" aria-hidden="true"></i>
+                        Save Result
+                    </button>
+
+                    <a asp-controller="Technician"
+                       asp-action="InProgressTests"
+                       class="tech-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>

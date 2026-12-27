@@ -1,0 +1,2141 @@
+﻿@model NMHL.Models.ViewModels.DoctorPatientDetailsViewModel
+
+@{
+    ViewData["Title"] = "Patient Details";
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var patientAge = today.Year - Model.Patient.DOB.Year;
+    if (Model.Patient.DOB.AddYears(patientAge) > today) patientAge--;
+    // Consent is tracked per test request, not per patient.
+    var pendingConsentIds = (ViewBag.PendingResultConsentRequestIds as IEnumerable<int>
+        ?? Enumerable.Empty<int>()).ToHashSet();
+    var recentConsentIds = (ViewBag.RecentResultConsentRequestIds as IEnumerable<int>
+        ?? Enumerable.Empty<int>()).ToHashSet();
+
+    // One table: accessible requests plus released-but-locked requests from other doctors.
+    var lockedRequests = ViewBag.RestrictedPastRequests as IEnumerable<NMHL.Models.ViewModels.DoctorPatientPastRequestViewModel>
+        ?? Enumerable.Empty<NMHL.Models.ViewModels.DoctorPatientPastRequestViewModel>();
+    var accessibleIds = Model.PastTestRequests.Select(p => p.TestRequestId).ToHashSet();
+    // Requests may be partly shared. Retain them in lockedIds so that the
+    // clinician can ask for the released results they still cannot see.
+    var lockedIds = lockedRequests.Select(l => l.TestRequestId).ToHashSet();
+    var tableRows = Model.PastTestRequests
+        .Concat(lockedRequests.Where(l => !accessibleIds.Contains(l.TestRequestId)))
+        .GroupBy(r => r.TestRequestId)
+        .Select(g => g.First())
+        .OrderByDescending(r => r.RequestDate)
+        .ToList();
+}
+
+<style>
+    .patient-details-page {
+        --crimson: #a01e2d;
+        --crimson-dark: #7a1522;
+        --crimson-soft: rgba(160, 30, 45, 0.07);
+        --crimson-border: rgba(160, 30, 45, 0.18);
+        --border: #e5e7eb;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        padding: 1.5rem 0 2.5rem;
+        max-width: 1200px;
+        margin-inline: auto;
+    }
+
+        .patient-details-page .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.3rem;
+        }
+
+        .patient-details-page .page-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+            .patient-details-page .page-title i,
+            .patient-details-page .details-card-title i,
+            .patient-details-page .section-heading i {
+                color: var(--crimson);
+            }
+
+        .patient-details-page .page-subtitle {
+            margin: 4px 0 0;
+            color: var(--text-muted);
+            font-size: .8rem;
+        }
+
+        .patient-details-page .header-actions {
+            display: flex;
+            align-items: center;
+            gap: .55rem;
+            flex-wrap: wrap;
+        }
+
+        .patient-details-page .btn-back,
+        .patient-details-page .btn-create-request {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 8px;
+            padding: 8px 13px;
+            font-size: .8rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .patient-details-page .btn-back {
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            background: #fff;
+        }
+
+            .patient-details-page .btn-back:hover {
+                color: var(--crimson);
+                border-color: var(--crimson-border);
+                background: var(--crimson-soft);
+            }
+
+        .patient-details-page .btn-create-request {
+            background: var(--crimson);
+            color: white;
+            border: 1px solid var(--crimson);
+        }
+
+            .patient-details-page .btn-create-request:hover {
+                background: var(--crimson-dark);
+                color: #fff;
+            }
+
+        .patient-details-page .details-card {
+            margin-bottom: 1.2rem;
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .04);
+        }
+
+        .patient-details-page .details-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: .7rem;
+            flex-wrap: wrap;
+            padding: .88rem 1.1rem;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(90deg, var(--crimson-soft), white);
+        }
+
+        .patient-details-page .details-card-title {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-dark);
+            font-weight: 700;
+            font-size: .9rem;
+        }
+
+        .patient-details-page .details-card-body {
+            padding: 1.1rem;
+        }
+
+        .patient-details-page .btn-edit-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: transparent;
+            border: 0;
+            border-radius: 7px;
+            color: var(--crimson);
+            text-decoration: none;
+            font-size: 1rem;
+        }
+
+            .patient-details-page .btn-edit-icon:hover,
+            .patient-details-page .btn-edit-icon:focus-visible {
+                background: var(--crimson-soft);
+                color: var(--crimson-dark);
+            }
+
+        .patient-details-page .patient-name-banner {
+            display: flex;
+            align-items: center;
+            gap: .85rem;
+            margin-bottom: 1rem;
+            padding: .8rem 1rem;
+            border: 1px solid var(--crimson-border);
+            border-radius: 10px;
+            background: var(--crimson-soft);
+        }
+
+        .patient-details-page .patient-avatar {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: var(--crimson);
+            color: white;
+        }
+
+        .patient-details-page .patient-name-banner h5 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .patient-details-page .patient-name-banner p {
+            margin: 3px 0 0;
+            color: var(--text-muted);
+            font-size: .75rem;
+        }
+
+        .patient-details-page .info-label {
+            margin-bottom: 3px;
+            font-weight: 700;
+            font-size: .68rem;
+            letter-spacing: .3px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .patient-details-page .info-value {
+            font-size: .83rem;
+            font-weight: 500;
+            overflow-wrap: anywhere;
+            color: var(--text-dark);
+        }
+
+        .patient-details-page .section-heading {
+            font-size: .98rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin: 1.4rem 0 .9rem;
+        }
+
+            .patient-details-page .section-heading span {
+                display: block;
+                margin-top: 4px;
+                font-size: .77rem;
+                font-weight: 400;
+                color: var(--text-muted);
+            }
+
+        .patient-details-page .history-count {
+            font-size: .72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .patient-details-page .btn-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--crimson);
+            color: #fff;
+            border: 0;
+            border-radius: 7px;
+            padding: 6px 11px;
+            font-size: .76rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+            .patient-details-page .btn-add:hover {
+                background: var(--crimson-dark);
+                color: #fff;
+            }
+
+        /* Plain crimson add icons match the Patient Information edit icon. */
+        .patient-details-page .btn-add-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--crimson);
+            text-decoration: none;
+            font-size: 1rem;
+        }
+
+            .patient-details-page .btn-add-icon:hover,
+            .patient-details-page .btn-add-icon:focus-visible {
+                background: var(--crimson-soft);
+                color: var(--crimson-dark);
+            }
+
+        .patient-details-page .history-item + .history-item {
+            border-top: 1px solid var(--border);
+        }
+
+        .patient-details-page .history-item > summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: .95rem 1.1rem;
+        }
+
+            .patient-details-page .history-item > summary::-webkit-details-marker {
+                display: none;
+            }
+
+            .patient-details-page .history-item > summary:hover {
+                background: #fafafa;
+            }
+
+            .patient-details-page .history-item > summary:focus-visible {
+                outline: 2px solid var(--crimson);
+                outline-offset: -2px;
+            }
+
+        .patient-details-page .record-main {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .patient-details-page .record-name {
+            font-size: .85rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .patient-details-page .record-subtitle {
+            font-size: .75rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+            margin-top: 3px;
+            overflow-wrap: anywhere;
+        }
+
+        .patient-details-page .record-side {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            gap: .85rem;
+        }
+
+        .patient-details-page .record-chevron {
+            color: #6b7280;
+            font-size: .8rem;
+            transition: transform .18s ease;
+        }
+
+        .patient-details-page .history-item[open] > summary .record-chevron {
+            transform: rotate(180deg);
+        }
+
+        .patient-details-page .record-expanded {
+            margin: 0 1.1rem 1rem;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #f9fafb;
+            color: var(--text-dark);
+        }
+
+        .patient-details-page .record-detail-value {
+            font-size: .8rem;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .patient-details-page .record-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: .85rem;
+            padding-top: .85rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .patient-details-page .status-badge,
+        .patient-details-page .severity-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            font-size: .68rem;
+            font-weight: 700;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .patient-details-page .status-active {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .patient-details-page .status-inactive {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .patient-details-page .severity-severe {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .patient-details-page .severity-moderate {
+            background: #fff3cd;
+            color: #664d03;
+        }
+
+        .patient-details-page .severity-mild {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .patient-details-page .empty-state {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            color: var(--text-muted);
+            font-size: .8rem;
+        }
+
+            .patient-details-page .empty-state i {
+                color: var(--crimson);
+                opacity: .65;
+            }
+
+            .patient-details-page .empty-state h6 {
+                margin: .7rem 0 .3rem;
+                font-weight: 700;
+                color: var(--text-dark);
+            }
+
+        .patient-details-page .btn-track-request {
+            border: 1px solid var(--crimson-border);
+            background: #fff;
+            color: var(--crimson);
+        }
+
+            .patient-details-page .btn-track-request:hover {
+                border-color: var(--crimson);
+                background: var(--crimson-soft);
+                color: var(--crimson-dark);
+            }
+
+        .patient-details-page .btn-small-action {
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: .72rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .patient-details-page .medical-table {
+            margin: 0;
+        }
+
+            .patient-details-page .medical-table thead th {
+                color: var(--text-muted);
+                background: #f9fafb;
+                font-size: .68rem;
+                text-transform: uppercase;
+                padding: 9px 10px;
+                white-space: nowrap;
+            }
+
+            .patient-details-page .medical-table tbody td {
+                font-size: .79rem;
+                padding: 10px;
+                vertical-align: middle;
+                color: var(--text-dark);
+            }
+
+            .patient-details-page .medical-table td:last-child {
+                white-space: nowrap;
+            }
+
+                .patient-details-page .medical-table td:last-child .btn {
+                    margin: 2px;
+                }
+
+    @@media (max-width: 768px) {
+        .patient-details-page .header-actions {
+            width: 100%;
+        }
+
+            .patient-details-page .header-actions a {
+                flex: 1;
+                justify-content: center;
+            }
+
+        .patient-details-page .history-item > summary {
+            align-items: flex-start;
+        }
+
+        .patient-details-page .record-side {
+            gap: .45rem;
+        }
+
+        .patient-details-page .record-subtitle {
+            font-size: .72rem;
+        }
+    }
+
+    .patient-details-page .record-actions {
+        gap: .6rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .patient-details-page .clinical-pen {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        color: var(--crimson);
+        text-decoration: none;
+        border-radius: 7px;
+    }
+
+        .patient-details-page .clinical-pen:hover {
+            background: var(--crimson-soft);
+            color: var(--crimson-dark);
+        }
+
+    .patient-details-page .clinical-confirm {
+        margin-top: 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 10px;
+    }
+
+        .patient-details-page .clinical-confirm > summary {
+            font-size: .77rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .patient-details-page .clinical-confirm label {
+            display: block;
+            margin-top: 9px;
+            font-size: .75rem;
+            font-weight: 600;
+        }
+
+        .patient-details-page .clinical-confirm textarea {
+            width: 100%;
+            font-size: .8rem;
+            min-height: 58px;
+            padding: 8px;
+            border: 1px solid #d9dde3;
+            border-radius: 7px;
+        }
+
+    .patient-details-page .clinical-timeline {
+        margin-top: 14px;
+        border-top: 1px solid var(--border);
+        padding-top: 12px;
+    }
+
+    .patient-details-page .clinical-timeline-item {
+        padding: 8px 0;
+        font-size: .78rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+        .patient-details-page .clinical-timeline-item:last-child {
+            border-bottom: none;
+        }
+
+        .patient-details-page .clinical-timeline-item small {
+            color: #6b7280;
+            display: block;
+            margin-top: 3px;
+        }
+
+    .patient-details-page .course-history {
+        margin-top: 12px;
+    }
+
+    .patient-details-page .course-row {
+        padding: 10px;
+        margin-top: 8px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: .8rem;
+    }
+
+    /* Allow the hover label to float beyond card edges without clipping. */
+    .patient-details-page .details-card {
+        overflow: visible;
+    }
+
+    .patient-details-page .details-card-header {
+        border-radius: 13px 13px 0 0;
+    }
+
+    /* Clean clinical records: one primary row, consistent buttons, no active badges */
+    .patient-details-page .record-heading-line {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        max-width: 100%;
+    }
+
+    .patient-details-page .catalogue-info-trigger {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: #929aa5; /* intentionally grey, not crimson */
+        font-size: .78rem;
+        vertical-align: middle;
+        cursor: pointer;
+    }
+
+        .patient-details-page .catalogue-info-trigger:hover,
+        .patient-details-page .catalogue-info-trigger:focus-visible {
+            color: #687483;
+            background: #f0f2f4;
+        }
+
+        .patient-details-page .catalogue-info-trigger:focus-visible {
+            outline: 2px solid #687483;
+            outline-offset: 1px;
+        }
+        /* Hover explanation; the actual catalogue description opens on click. */
+        .patient-details-page .catalogue-info-trigger::after {
+            content: attr(data-hint);
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            width: max-content;
+            max-width: 240px;
+            padding: 5px 8px;
+            background: #293241;
+            color: #fff;
+            font-weight: 500;
+            font-size: .7rem;
+            border-radius: 5px;
+            z-index: 12;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .12s;
+        }
+
+        .patient-details-page .catalogue-info-trigger:hover::after,
+        .patient-details-page .catalogue-info-trigger:focus-visible::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+    .catalogue-popover {
+        max-width: min(300px, calc(100vw - 25px));
+    }
+
+        .catalogue-popover .popover-header {
+            font-size: .78rem;
+            font-weight: 700;
+        }
+
+        .catalogue-popover .popover-body {
+            font-style: italic;
+            color: #606b79;
+            font-size: .77rem;
+            overflow-wrap: anywhere;
+        }
+
+    .patient-details-page .record-expanded {
+        padding: .9rem 1rem;
+    }
+
+    .patient-details-page .record-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 1rem;
+        padding-top: .9rem;
+        border-top: 1px solid var(--border);
+    }
+
+    .patient-details-page .record-action-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .patient-details-page .clinical-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 33px;
+        border: 1px solid #d5dbe2;
+        border-radius: 7px;
+        background: #fff;
+        padding: 6px 10px;
+        font-size: .74rem;
+        font-weight: 600;
+        color: #414c5a;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+        .patient-details-page .clinical-action-btn:hover,
+        .patient-details-page .clinical-action-btn:focus-visible {
+            background: #f1f3f5;
+            border-color: #bbc4ce;
+            color: #263142;
+        }
+
+        .patient-details-page .clinical-action-btn.is-danger {
+            color: #a01e2d;
+            border-color: #e5c6cc;
+        }
+
+            .patient-details-page .clinical-action-btn.is-danger:hover {
+                background: #fff1f3;
+            }
+
+        .patient-details-page .clinical-action-btn.is-primary {
+            background: var(--crimson);
+            border-color: var(--crimson);
+            color: #fff;
+        }
+
+            .patient-details-page .clinical-action-btn.is-primary:hover {
+                background: var(--crimson-dark);
+            }
+    /* Only the password confirmation button turns green on hover/focus. */
+    .patient-details-page #regenerate-password-confirm .clinical-action-btn.is-primary {
+        transition: background-color .18s ease, border-color .18s ease;
+    }
+
+        .patient-details-page #regenerate-password-confirm .clinical-action-btn.is-primary:hover,
+        .patient-details-page #regenerate-password-confirm .clinical-action-btn.is-primary:focus-visible {
+            background: #198754;
+            border-color: #198754;
+            color: #fff;
+        }
+    /* Consent cancellation popups: wrap long text and request numbers
+           without affecting other clinical dialogs or their buttons. */
+    .patient-details-page .consent-cancel-dialog .clinical-dialog-heading > div {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .patient-details-page .consent-cancel-dialog .clinical-dialog-heading h5,
+    .patient-details-page .consent-cancel-dialog .clinical-dialog-heading p,
+    .patient-details-page .consent-cancel-dialog .clinical-dialog-content,
+    .patient-details-page .consent-cancel-dialog .clinical-dialog-content p {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        line-height: 1.55;
+    }
+
+    .patient-details-page .consent-cancel-dialog .clinical-dialog-close {
+        flex-shrink: 0;
+    }
+
+    .patient-details-page .consent-cancel-dialog .clinical-dialog-footer .clinical-action-btn {
+        white-space: normal;
+        text-align: center;
+        min-width: 0;
+    }
+        /* Only the "Cancel Request" confirmation turns green on hover/focus. */
+        .patient-details-page .consent-cancel-dialog .clinical-dialog-footer .clinical-action-btn.is-primary {
+            transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+        }
+
+            .patient-details-page .consent-cancel-dialog .clinical-dialog-footer .clinical-action-btn.is-primary:hover,
+            .patient-details-page .consent-cancel-dialog .clinical-dialog-footer .clinical-action-btn.is-primary:focus-visible {
+                background: #198754;
+                border-color: #198754;
+                color: #fff;
+            }
+
+    @@media (max-width: 420px) {
+        .patient-details-page .consent-cancel-dialog .clinical-dialog-footer {
+            align-items: stretch;
+        }
+
+            .patient-details-page .consent-cancel-dialog .clinical-dialog-footer .clinical-action-btn {
+                flex: 1 1 100%;
+            }
+    }
+
+    .patient-details-page .clinical-action-btn i {
+        font-size: .72rem;
+    }
+
+    .patient-details-page .record-detail-value {
+        white-space: pre-wrap;
+    }
+
+    .patient-details-page .clinical-dialog {
+        border: 0;
+        border-radius: 13px;
+        padding: 0;
+        width: min(570px, calc(100vw - 24px));
+        max-height: min(85vh, 780px);
+        overflow-y: auto;
+        background: #fff;
+        color: var(--text-dark);
+        box-shadow: 0 20px 70px rgba(13, 24, 38, .32);
+    }
+
+        .patient-details-page .clinical-dialog::backdrop {
+            background: rgba(17,24,39,.6);
+        }
+
+    .patient-details-page .clinical-dialog-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 12px;
+        padding: 17px 19px;
+        border-bottom: 1px solid var(--border);
+    }
+
+        .patient-details-page .clinical-dialog-heading h5 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 750;
+        }
+
+        .patient-details-page .clinical-dialog-heading p {
+            font-size: .76rem;
+            color: var(--text-muted);
+            margin: 4px 0 0;
+        }
+
+    .patient-details-page .clinical-dialog-close {
+        border: 0;
+        background: transparent;
+        color: #737c87;
+        padding: 2px 5px;
+        border-radius: 5px;
+    }
+
+        .patient-details-page .clinical-dialog-close:hover {
+            background: #f3f4f6;
+        }
+
+    .patient-details-page .clinical-dialog-content {
+        padding: 16px 19px;
+    }
+
+    .patient-details-page .clinical-dialog-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        border-top: 1px solid var(--border);
+        padding: 12px 19px;
+    }
+
+        .patient-details-page .clinical-dialog-footer.with-note {
+            justify-content: space-between;
+        }
+
+    .patient-details-page .clinical-dialog-section-title {
+        font-size: .78rem;
+        font-weight: 700;
+        margin: 0 0 10px;
+    }
+
+    .patient-details-page .clinical-history-event {
+        position: relative;
+        padding: 0 0 16px 22px;
+        border-left: 1px solid #e4e7eb;
+        margin-left: 5px;
+        overflow-wrap: anywhere;
+    }
+
+        .patient-details-page .clinical-history-event:last-child {
+            padding-bottom: 0;
+            border-left-color: transparent;
+        }
+
+        .patient-details-page .clinical-history-event::before {
+            content: '';
+            position: absolute;
+            left: -5px;
+            top: 4px;
+            height: 9px;
+            width: 9px;
+            border: 2px solid var(--crimson);
+            background: #fff;
+            border-radius: 50%;
+        }
+
+        .patient-details-page .clinical-history-event strong {
+            font-size: .8rem;
+        }
+
+    .patient-details-page .clinical-history-meta {
+        display: block;
+        font-size: .73rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
+    .patient-details-page .clinical-history-note {
+        margin: 7px 0 0;
+        padding: 8px 10px;
+        border-radius: 6px;
+        background: #f7f8fa;
+        font-size: .76rem;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .patient-details-page .clinical-course {
+        background: #fafbfc;
+        border: 1px solid var(--border);
+        padding: 11px;
+        border-radius: 8px;
+        font-size: .78rem;
+        margin-bottom: 9px;
+    }
+
+        .patient-details-page .clinical-course > strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .patient-details-page .clinical-course p {
+            margin: 3px 0;
+        }
+
+    .patient-details-page .clinical-reason-label {
+        font-weight: 600;
+        font-size: .8rem;
+        margin-bottom: 5px;
+        display: block;
+    }
+
+    .patient-details-page .clinical-reason-input {
+        min-height: 90px;
+        font-size: .83rem;
+    }
+
+    .patient-details-page .clinical-description-note {
+        font-size: .75rem;
+        color: var(--text-muted);
+    }
+
+    @@media (max-width: 575px) {
+        .patient-details-page .record-actions {
+            align-items: stretch;
+        }
+
+            .patient-details-page .record-actions > .clinical-action-btn {
+                width: 100%;
+            }
+
+        .patient-details-page .record-action-group {
+            width: 100%;
+        }
+
+            .patient-details-page .record-action-group > .clinical-action-btn {
+                flex: 1;
+            }
+
+        .patient-details-page .clinical-dialog-footer.with-note {
+            align-items: stretch;
+        }
+    }
+
+</style>
+
+<div class="container-fluid patient-details-page">
+    @if (TempData["WarningMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            @TempData["WarningMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="page-header">
+        <div>
+            <h4 class="page-title"><i class="fas fa-user-injured" aria-hidden="true"></i>Patient Record</h4>
+            <p class="page-subtitle">Patient details, medical history and past test requests.</p>
+        </div>
+        <div class="header-actions">
+            <a asp-controller="Doctor" asp-action="Patients" class="btn-back">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i> Patients
+            </a>
+            <a asp-controller="Doctor" asp-action="CreateTestRequest"
+               asp-route-patientId="@Model.Patient.PatientId"
+               asp-route-idNumber="@Model.Patient.IDNumber"
+               class="btn-create-request">
+                <i class="fas fa-plus" aria-hidden="true"></i> Create Test Request
+            </a>
+        </div>
+    </div>
+
+    <section class="details-card" aria-labelledby="patient-info-title">
+        <div class="details-card-header">
+            <h6 class="details-card-title" id="patient-info-title">
+                <i class="fas fa-id-card" aria-hidden="true"></i> Patient Information
+            </h6>
+            @if (Model.IsCreatedByCurrentDoctor)
+            {
+                <div class="d-flex align-items-center gap-1">
+                    @if (ViewBag.CanRegeneratePatientPassword is true)
+                    {
+                        <button type="button" class="btn-edit-icon"
+                                data-clinical-dialog-open="regenerate-password-confirm"
+                                aria-haspopup="dialog"
+                                aria-controls="regenerate-password-confirm"
+                                aria-label="Regenerate temporary password"
+                                title="Regenerate temporary password">
+                            <i class="fas fa-key" aria-hidden="true"></i>
+                        </button>
+                    }
+                    <a asp-controller="Doctor" asp-action="EditPatient"
+                       asp-route-id="@Model.Patient.PatientId"
+                       class="btn-edit-icon" aria-label="Edit patient details" title="Edit patient details">
+                        <i class="fas fa-pen" aria-hidden="true"></i>
+                    </a>
+                </div>
+            }
+        </div>
+        <div class="details-card-body">
+            <div class="patient-name-banner">
+                <div class="patient-avatar"><i class="fas fa-user" aria-hidden="true"></i></div>
+                <div>
+                    <h5>@Model.Patient.FirstName @Model.Patient.LastName</h5>
+                    <p>Patient ID: @Model.Patient.PatientId</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6 d-flex flex-column gap-3">
+                    <div>
+                        <div class="info-label">South African ID Number</div>
+                        <div class="info-value">@Model.Patient.IDNumber</div>
+                    </div>
+                    <div>
+                        <div class="info-label">Date of Birth</div>
+                        <div class="info-value">@Model.Patient.DOB.ToString("dd MMMM yyyy")</div>
+                    </div>
+                    <div>
+                        <div class="info-label">Age</div>
+                        <div class="info-value">@patientAge years</div>
+                    </div>
+                </div>
+                <div class="col-md-6 d-flex flex-column gap-3">
+                    <div>
+                        <div class="info-label">Cellphone Number</div>
+                        <div class="info-value"><i class="fas fa-phone-alt me-1 text-muted" aria-hidden="true"></i> @Model.Patient.PhoneNumber</div>
+                    </div>
+                    <div>
+                        <div class="info-label">Email Address</div>
+                        <div class="info-value">
+                            <i class="fas fa-envelope me-1 text-muted" aria-hidden="true"></i>
+                            <a href="mailto:@Model.Patient.Email" class="text-decoration-none">@Model.Patient.Email</a>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="info-label">Registration Date</div>
+                        <div class="info-value">@Model.Patient.RegistrationDate.ToString("dd MMM yyyy")</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @if (Model.HasHiddenProtectedRecords)
+    {
+        <section class="details-card" aria-labelledby="history-locked-title">
+            <div class="details-card-body text-center py-4 px-3">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-light mb-3"
+                      style="width:58px;height:58px;color:#a01e2d">
+                    <i class="fas @(Model.MedicalHistoryConsentStatus == "Pending" ? "fa-clock" : "fa-lock") fa-lg" aria-hidden="true"></i>
+                </span>
+                <h5 id="history-locked-title" class="fw-bold">
+                    @(Model.MedicalHistoryConsentStatus == "Pending" ? "Patient Consent Pending" : "Patient Consent Required")
+                </h5>
+                <p class="small text-muted mx-auto" style="max-width:540px">
+                    Some previous medical history is not shared with you.
+                    You can still create test requests and record new conditions, allergies and medications.
+                    All records already accessible to you appear below.
+                </p>
+                @if (Model.MedicalHistoryConsentStatus == "NotRequested" ||
+                     Model.MedicalHistoryConsentStatus == "Declined" ||
+                     Model.MedicalHistoryConsentStatus == "Revoked")
+                {
+                    <form asp-controller="Doctor" asp-action="RequestProtectedRecordsConsent" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="patientId" value="@Model.Patient.PatientId" />
+                        <input type="hidden" name="idNumber" value="@Model.Patient.IDNumber" />
+                        <button type="submit" class="btn btn-sm text-white px-3" style="background:#a01e2d">
+                            <i class="fas fa-user-shield me-1" aria-hidden="true"></i> Request Patient Consent
+                        </button>
+                    </form>
+                }
+                else if (Model.MedicalHistoryConsentStatus == "Pending")
+                {
+                    <div class="d-flex flex-wrap align-items-center justify-content-center gap-2">
+                        <span class="text-muted small"><i class="fas fa-clock me-1" aria-hidden="true"></i>Awaiting patient approval</span>
+                        <button type="button" class="btn btn-outline-danger btn-sm"
+                                data-clinical-dialog-open="cancel-history-consent-confirm"
+                                aria-label="Cancel medical history consent request">
+                            <i class="fas fa-times-circle me-1" aria-hidden="true"></i>Cancel Request
+                        </button>
+                    </div>
+                }
+                <p class="small text-muted mt-3 mb-0">Individual released test results require separate patient-selected consent.</p>
+            </div>
+        </section>
+    }
+
+    <div class="section-heading">
+        Medical History
+        <span>Request patient consent to access any files you dont have authority to access.</span>
+    </div>
+
+    <!-- MEDICAL CONDITIONS -->
+    <section class="details-card" aria-labelledby="conditions-title">
+        <div class="details-card-header">
+            <h6 id="conditions-title" class="details-card-title">
+                <i class="fas fa-notes-medical" aria-hidden="true"></i> Medical Conditions
+                <span class="history-count">(@((Model.Conditions?.Count ?? 0) + Model.ClinicalEntries.Count(e => e.RecordType == "Condition")))</span>
+            </h6>
+            @if (Model.CanRecordNewCare)
+            {
+                <a asp-controller="Doctor" asp-action="AddCondition"
+                   asp-route-patientId="@Model.Patient.PatientId" class="btn-add-icon"
+                   aria-label="Add condition" title="Add condition">
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                </a>
+            }
+        </div>
+        @if (Model.Conditions != null && Model.Conditions.Any())
+        {
+            @foreach (var condition in Model.Conditions.OrderByDescending(c => c.IsActive).ThenByDescending(c => c.DiagnosisDate))
+            {
+                <details class="history-item clinical-record">
+                    <summary>
+                        <span class="record-main">
+                            <span class="record-heading-line">
+                                <span class="record-name">@condition.ConditionName</span>
+                                <button type="button" class="catalogue-info-trigger"
+                                        aria-label="More information about this condition"
+                                        title="More information about this condition"
+                                        data-hint="More information about this condition"
+                                        data-bs-title="About this condition"
+                                        data-bs-content="@(string.IsNullOrWhiteSpace(condition.Description) ? "No catalogue description available." : condition.Description)">
+                                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                                </button>
+                            </span>
+                            <span class="record-subtitle d-block">@condition.Category · Diagnosed @condition.DiagnosisDate.ToString("dd MMM yyyy")</span>
+                        </span>
+                        <span class="record-side">
+                            @if (!condition.IsActive)
+                            {
+                                <span class="status-badge status-inactive">Inactive</span>
+                            }
+                            <i class="fas fa-chevron-down record-chevron" aria-hidden="true"></i>
+                        </span>
+                    </summary>
+                    <div class="record-expanded">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="info-label">Diagnosed By</div>
+                                <div class="record-detail-value">@(string.IsNullOrWhiteSpace(condition.DiagnosedBy) ? "Not recorded" : condition.DiagnosedBy)</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-label">Diagnosis Date</div>
+                                <div class="record-detail-value">@condition.DiagnosisDate.ToString("dd MMM yyyy")</div>
+                            </div>
+                            <div class="col-12">
+                                <div class="info-label">Clinical Notes</div>
+                                <div class="record-detail-value">@(string.IsNullOrWhiteSpace(condition.Notes) ? "No additional notes recorded." : condition.Notes)</div>
+                            </div>
+                        </div>
+                        <div class="record-actions">
+                            <button type="button" class="clinical-action-btn"
+                                    data-clinical-dialog-open="condition-history-@condition.ConditionId">
+                                <i class="fas fa-history" aria-hidden="true"></i> View History
+                            </button>
+                            @if (Model.CanRecordNewCare)
+                            {
+                                <div class="record-action-group">
+                                    @if (condition.CanEditOriginal)
+                                    {
+                                        <a asp-controller="Doctor" asp-action="EditCondition"
+                                           asp-route-patientId="@Model.Patient.PatientId"
+                                           asp-route-conditionId="@condition.ConditionId"
+                                           class="clinical-action-btn" title="Correct original condition record">
+                                            <i class="fas fa-pen" aria-hidden="true"></i> Edit
+                                        </a>
+                                    }
+                                    @if (condition.IsActive)
+                                    {
+                                        <button type="button" class="clinical-action-btn is-danger"
+                                                data-clinical-dialog-open="condition-deactivate-@condition.ConditionId">
+                                            <i class="fas fa-ban" aria-hidden="true"></i> Deactivate
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="Doctor" asp-action="ReactivateCondition"
+                                           asp-route-patientId="@Model.Patient.PatientId"
+                                           asp-route-conditionId="@condition.ConditionId"
+                                           class="clinical-action-btn is-primary">
+                                            <i class="fas fa-rotate" aria-hidden="true"></i> Reactivate
+                                        </a>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Native modal: stays outside the expandable record, never clutters the page. -->
+                <dialog id="condition-history-@condition.ConditionId" class="clinical-dialog"
+                        aria-labelledby="condition-history-title-@condition.ConditionId">
+                    <div class="clinical-dialog-heading">
+                        <div>
+                            <h5 id="condition-history-title-@condition.ConditionId">Clinical History</h5>
+                            <p>@condition.ConditionName · Condition history</p>
+                        </div>
+                        <button type="button" class="clinical-dialog-close" data-clinical-dialog-close aria-label="Close popup">
+                            <i class="fas fa-times" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div class="clinical-dialog-content">
+                        @if (condition.History != null && condition.History.Any())
+                        {
+                            @foreach (var evt in condition.History)
+                            {
+                                <div class="clinical-history-event">
+                                    <strong>@evt.EventType</strong>
+                                    <span class="clinical-history-meta">
+                                        @(evt.EffectiveDate?.ToString("dd MMM yyyy") ?? evt.OccurredUtc.ToString("dd MMM yyyy")) · @evt.ActorName
+                                    </span>
+                                    @if (!string.IsNullOrWhiteSpace(evt.Reason))
+                                    {
+                                        <p class="clinical-history-note">@evt.Reason</p>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(evt.Details))
+                                    {
+                                        <p class="clinical-history-note"><strong>Clinical observation:</strong> @evt.Details</p>
+                                    }
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="clinical-description-note mb-0">No clinical history events have been recorded.</p>
+                        }
+                    </div>
+                    <div class="clinical-dialog-footer @(Model.CanViewPreviousMedicalHistory ? "with-note" : "")">
+                        @if (Model.CanRecordNewCare)
+                        {
+                            <a asp-controller="Doctor" asp-action="AddClinicalUpdate"
+                               asp-route-patientId="@Model.Patient.PatientId" asp-route-recordType="Condition"
+                               asp-route-catalogueItemId="@condition.ConditionId" class="clinical-action-btn is-primary">
+                                <i class="fas fa-plus" aria-hidden="true"></i> Add Clinical Note
+                            </a>
+                        }
+                        <button type="button" class="clinical-action-btn" data-clinical-dialog-close>Close</button>
+                    </div>
+                </dialog>
+
+                @if (Model.CanRecordNewCare && condition.IsActive)
+                {
+                    <dialog id="condition-deactivate-@condition.ConditionId" class="clinical-dialog"
+                            aria-labelledby="condition-deactivate-title-@condition.ConditionId">
+                        <form asp-controller="Doctor" asp-action="DeactivateCondition" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="patientId" value="@Model.Patient.PatientId" />
+                            <input type="hidden" name="conditionId" value="@condition.ConditionId" />
+                            <div class="clinical-dialog-heading">
+                                <div>
+                                    <h5 id="condition-deactivate-title-@condition.ConditionId">Deactivate Condition</h5>
+                                    <p>@condition.ConditionName</p>
+                                </div>
+                                <button type="button" class="clinical-dialog-close" data-clinical-dialog-close aria-label="Close popup">
+                                    <i class="fas fa-times" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div class="clinical-dialog-content">
+                                <label class="clinical-reason-label" for="condition-reason-@condition.ConditionId">Clinical reason *</label>
+                                <textarea class="form-control clinical-reason-input" id="condition-reason-@condition.ConditionId"
+                                          name="reason" required maxlength="1000" placeholder="Explain why this condition is being deactivated"></textarea>
+                                <p class="clinical-description-note mt-2 mb-0">This decision will be added to the patient's clinical history.</p>
+                            </div>
+                            <div class="clinical-dialog-footer">
+                                <button type="button" class="clinical-action-btn" data-clinical-dialog-close>Cancel</button>
+                                <button type="submit" class="clinical-action-btn is-danger">Confirm Deactivate</button>
+                            </div>
+                        </form>
+                    </dialog>
+                }
+            }
+        }
+        else if (!Model.ClinicalEntries.Any(e => e.RecordType == "Condition"))
+        {
+            <div class="empty-state">
+                <i class="fas fa-notes-medical fa-2x" aria-hidden="true"></i>
+                <h6>@(Model.CanViewPreviousMedicalHistory ? "No medical conditions recorded" : "Add Medical Condition Records")</h6>
+                <p class="mb-0">@(Model.CanViewPreviousMedicalHistory ? "No conditions have been captured for this patient." : "No condition records are currently available.")</p>
+            </div>
+        }
+        @await Html.PartialAsync("_DoctorClinicalEntryRows", new DoctorClinicalEntryRowsViewModel { Page = Model, RecordType = "Condition" })
+    </section>
+
+    <!-- ALLERGIES -->
+    <section class="details-card" aria-labelledby="allergies-title">
+        <div class="details-card-header">
+            <h6 id="allergies-title" class="details-card-title">
+                <i class="fas fa-allergies" aria-hidden="true"></i> Allergies
+                <span class="history-count">(@((Model.Allergies?.Count ?? 0) + Model.ClinicalEntries.Count(e => e.RecordType == "Allergy")))</span>
+            </h6>
+            @if (Model.CanRecordNewCare)
+            {
+                <a asp-controller="Doctor" asp-action="AddAllergy"
+                   asp-route-patientId="@Model.Patient.PatientId" class="btn-add-icon"
+                   aria-label="Add allergy" title="Add allergy">
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                </a>
+            }
+        </div>
+        @if (Model.Allergies != null && Model.Allergies.Any())
+        {
+            @foreach (var allergy in Model.Allergies.OrderByDescending(a => a.IsActive).ThenBy(a => a.AllergyName))
+            {
+                <details class="history-item clinical-record">
+                    <summary>
+                        <span class="record-main">
+                            <span class="record-heading-line">
+                                <span class="record-name">@allergy.AllergyName</span>
+                                <button type="button" class="catalogue-info-trigger"
+                                        aria-label="More information about this allergy"
+                                        title="More information about this allergy"
+                                        data-hint="More information about this allergy"
+                                        data-bs-title="About this allergy"
+                                        data-bs-content="@(string.IsNullOrWhiteSpace(allergy.Description) ? "No catalogue description available." : allergy.Description)">
+                                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                                </button>
+                            </span>
+                            <span class="record-subtitle d-block">@allergy.Category</span>
+                        </span>
+                        <span class="record-side">
+                            <span class="severity-badge @($"severity-{allergy.Severity.ToString().ToLowerInvariant()}")">@allergy.Severity</span>
+                            @if (!allergy.IsActive)
+                            {
+                                <span class="status-badge status-inactive">Inactive</span>
+                            }
+                            <i class="fas fa-chevron-down record-chevron" aria-hidden="true"></i>
+                        </span>
+                    </summary>
+                    <div class="record-expanded">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="info-label">First Reaction Date</div>
+                                <div class="record-detail-value">@(allergy.FirstReactionDate.HasValue ? allergy.FirstReactionDate.Value.ToString("dd MMM yyyy") : "Not recorded")</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-label">Diagnosed By</div>
+                                <div class="record-detail-value">@(string.IsNullOrWhiteSpace(allergy.DiagnosedBy) ? "Not recorded" : allergy.DiagnosedBy)</div>
+                            </div>
+                            <div class="col-12">
+                                <div class="info-label">Reaction Description</div>
+                                <div class="record-detail-value">@(string.IsNullOrWhiteSpace(allergy.ReactionDescription) ? "Not recorded" : allergy.ReactionDescription)</div>
+                            </div>
+                        </div>
+                        <div class="record-actions">
+                            <button type="button" class="clinical-action-btn" data-clinical-dialog-open="allergy-history-@allergy.AllergyId">
+                                <i class="fas fa-history" aria-hidden="true"></i> View History
+                            </button>
+                            @if (Model.CanRecordNewCare)
+                            {
+                                <div class="record-action-group">
+                                    @if (allergy.CanEditOriginal)
+                                    {
+                                        <a asp-controller="Doctor" asp-action="EditAllergy"
+                                           asp-route-patientId="@Model.Patient.PatientId" asp-route-allergyId="@allergy.AllergyId"
+                                           class="clinical-action-btn" title="Correct original allergy record">
+                                            <i class="fas fa-pen" aria-hidden="true"></i> Edit
+                                        </a>
+                                    }
+                                    @if (allergy.IsActive)
+                                    {
+                                        <button type="button" class="clinical-action-btn is-danger"
+                                                data-clinical-dialog-open="allergy-deactivate-@allergy.AllergyId">
+                                            <i class="fas fa-ban" aria-hidden="true"></i> Deactivate
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="Doctor" asp-action="ReactivateAllergy"
+                                           asp-route-patientId="@Model.Patient.PatientId" asp-route-allergyId="@allergy.AllergyId"
+                                           class="clinical-action-btn is-primary">
+                                            <i class="fas fa-rotate" aria-hidden="true"></i> Reactivate
+                                        </a>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </details>
+
+                <dialog id="allergy-history-@allergy.AllergyId" class="clinical-dialog"
+                        aria-labelledby="allergy-history-title-@allergy.AllergyId">
+                    <div class="clinical-dialog-heading">
+                        <div>
+                            <h5 id="allergy-history-title-@allergy.AllergyId">Clinical History</h5>
+                            <p>@allergy.AllergyName · Allergy history</p>
+                        </div>
+                        <button type="button" class="clinical-dialog-close" data-clinical-dialog-close aria-label="Close popup">
+                            <i class="fas fa-times" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div class="clinical-dialog-content">
+                        @if (allergy.History != null && allergy.History.Any())
+                        {
+                            @foreach (var evt in allergy.History)
+                            {
+                                <div class="clinical-history-event">
+                                    <strong>@evt.EventType</strong>
+                                    <span class="clinical-history-meta">@(evt.EffectiveDate?.ToString("dd MMM yyyy") ?? evt.OccurredUtc.ToString("dd MMM yyyy")) · @evt.ActorName</span>
+                                    @if (!string.IsNullOrWhiteSpace(evt.Reason))
+                                    {
+                                        <p class="clinical-history-note">@evt.Reason</p>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(evt.Details))
+                                    {
+                                        <p class="clinical-history-note"><strong>Clinical observation:</strong> @evt.Details</p>
+                                    }
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="clinical-description-note mb-0">No clinical history events have been recorded.</p>
+                        }
+                    </div>
+                    <div class="clinical-dialog-footer @(Model.CanViewPreviousMedicalHistory ? "with-note" : "")">
+                        @if (Model.CanRecordNewCare)
+                        {
+                            <a asp-controller="Doctor" asp-action="AddClinicalUpdate" asp-route-patientId="@Model.Patient.PatientId"
+                               asp-route-recordType="Allergy" asp-route-catalogueItemId="@allergy.AllergyId"
+                               class="clinical-action-btn is-primary">
+                                <i class="fas fa-plus" aria-hidden="true"></i> Add Clinical Note
+                            </a>
+                        }
+                        <button type="button" class="clinical-action-btn" data-clinical-dialog-close>Close</button>
+                    </div>
+                </dialog>
+
+                @if (Model.CanRecordNewCare && allergy.IsActive)
+                {
+                    <dialog id="allergy-deactivate-@allergy.AllergyId" class="clinical-dialog"
+                            aria-labelledby="allergy-deactivate-title-@allergy.AllergyId">
+                        <form asp-controller="Doctor" asp-action="DeactivateAllergy" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="patientId" value="@Model.Patient.PatientId" />
+                            <input type="hidden" name="allergyId" value="@allergy.AllergyId" />
+                            <div class="clinical-dialog-heading">
+                                <div><h5 id="allergy-deactivate-title-@allergy.AllergyId">Deactivate Allergy</h5><p>@allergy.AllergyName</p></div>
+                                <button type="button" class="clinical-dialog-close" data-clinical-dialog-close aria-label="Close popup">
+                                    <i class="fas fa-times" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div class="clinical-dialog-content">
+                                <label class="clinical-reason-label" for="allergy-reason-@allergy.AllergyId">Clinical reason *</label>
+                                <textarea class="form-control clinical-reason-input" id="allergy-reason-@allergy.AllergyId"
+                                          name="reason" required maxlength="1000" placeholder="Explain why this allergy is being deactivated"></textarea>
+                                <p class="clinical-description-note mt-2 mb-0">This decision will be added to the patient's clinical history.</p>
+                            </div>
+                            <div class="clinical-dialog-footer">
+                                <button type="button" class="clinical-action-btn" data-clinical-dialog-close>Cancel</button>
+                                <button type="submit" class="clinical-action-btn is-danger">Confirm Deactivate</button>
+                            </div>
+                        </form>
+                    </dialog>
+                }
+            }
+        }
+        else if (!Model.ClinicalEntries.Any(e => e.RecordType == "Allergy"))
+        {
+            <div class="empty-state">
+                <i class="fas fa-allergies fa-2x" aria-hidden="true"></i>
+                <h6>@(Model.CanViewPreviousMedicalHistory ? "No allergies recorded" : "Add Allergy Records")</h6>
+                <p class="mb-0">@(Model.CanViewPreviousMedicalHistory ? "No allergies have been captured for this patient." : "No allergy records are currently available.")</p>
+            </div>
+        }
+        @await Html.PartialAsync("_DoctorClinicalEntryRows", new DoctorClinicalEntryRowsViewModel { Page = Model, RecordType = "Allergy" })
+    </section>
+
+    <!-- MEDICATION -->
+    <section class="details-card" aria-labelledby="medications-title">
+        <div class="details-card-header">
+            <h6 id="medications-title" class="details-card-title">
+                <i class="fas fa-pills" aria-hidden="true"></i> Medication
+                <span class="history-count">(@((Model.Medications?.Count ?? 0) + Model.ClinicalEntries.Count(e => e.RecordType == "Medication")))</span>
+            </h6>
+            @if (Model.CanRecordNewCare)
+            {
+                <a asp-controller="Doctor" asp-action="AddMedication" asp-route-patientId="@Model.Patient.PatientId"
+                   class="btn-add-icon" aria-label="Add medication" title="Add medication">
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                </a>
+            }
+        </div>
+        @if (Model.Medications != null && Model.Medications.Any())
+        {
+            @foreach (var medication in Model.Medications.OrderByDescending(m => m.IsActive).ThenByDescending(m => m.StartDate))
+            {
+                <details class="history-item clinical-record">
+                    <summary>
+                        <span class="record-main">
+                            <span class="record-heading-line">
+                                <span class="record-name">@medication.MedicationName</span>
+                                <button type="button" class="catalogue-info-trigger"
+                                        aria-label="More information about this medication"
+                                        title="More information about this medication"
+                                        data-hint="More information about this medication"
+                                        data-bs-title="About this medication"
+                                        data-bs-content="@(string.IsNullOrWhiteSpace(medication.Description) ? "No catalogue description available." : medication.Description)">
+                                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                                </button>
+                            </span>
+                            <span class="record-subtitle d-block">
+                                @medication.Dosage · @medication.Frequency
+                                @if (!string.IsNullOrWhiteSpace(medication.Timing))
+                                {
+                                    <text> · @medication.Timing</text>
+                                }
+                            </span>
+                        </span>
+                        <span class="record-side">
+                            @if (!medication.IsCurrentlyActive)
+                            {
+                                <span class="status-badge status-inactive">@medication.Status</span>
+                            }
+                            <i class="fas fa-chevron-down record-chevron" aria-hidden="true"></i>
+                        </span>
+                    </summary>
+                    <div class="record-expanded">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="info-label">Medication Category</div>
+                                <div class="record-detail-value">@medication.Category</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-label">Prescribed By</div>
+                                <div class="record-detail-value">@(string.IsNullOrWhiteSpace(medication.PrescribedBy) ? "Not recorded" : medication.PrescribedBy)</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-label">Start Date</div>
+                                <div class="record-detail-value">@medication.StartDate.ToString("dd MMM yyyy")</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="info-label">End Date</div>
+                                <div class="record-detail-value">@(medication.EndDate.HasValue ? medication.EndDate.Value.ToString("dd MMM yyyy") : "Ongoing")</div>
+                            </div>
+                            <div class="col-12">
+                                <div class="info-label">Doctor's Notes</div>
+                                <div class="record-detail-value">@(string.IsNullOrWhiteSpace(medication.Notes) ? "No additional notes recorded." : medication.Notes)</div>
+                            </div>
+                        </div>
+                        <div class="record-actions">
+                            <button type="button" class="clinical-action-btn" data-clinical-dialog-open="medication-history-@medication.MedicationId">
+                                <i class="fas fa-history" aria-hidden="true"></i> View History
+                            </button>
+                            @if (Model.CanRecordNewCare)
+                            {
+                                <div class="record-action-group">
+                                    @if (medication.CanEditCurrentCourse)
+                                    {
+                                        <a asp-controller="Doctor" asp-action="EditMedication"
+                                           asp-route-patientId="@Model.Patient.PatientId" asp-route-medicationId="@medication.MedicationId"
+                                           class="clinical-action-btn" title="Correct the current medication course">
+                                            <i class="fas fa-pen" aria-hidden="true"></i> Edit
+                                        </a>
+                                    }
+                                    @if (medication.IsCurrentlyActive)
+                                    {
+                                        <button type="button" class="clinical-action-btn is-danger"
+                                                data-clinical-dialog-open="medication-discontinue-@medication.MedicationId">
+                                            <i class="fas fa-ban" aria-hidden="true"></i> Discontinue
+                                        </button>
+                                    }
+                                    else if (!medication.IsScheduled)
+                                    {
+                                        <a asp-controller="Doctor" asp-action="RestartMedication"
+                                           asp-route-patientId="@Model.Patient.PatientId" asp-route-medicationId="@medication.MedicationId"
+                                           class="clinical-action-btn is-primary">
+                                            <i class="fas fa-rotate" aria-hidden="true"></i> Restart Medication
+                                        </a>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </details>
+
+                <dialog id="medication-history-@medication.MedicationId" class="clinical-dialog"
+                        aria-labelledby="medication-history-title-@medication.MedicationId">
+                    <div class="clinical-dialog-heading">
+                        <div>
+                            <h5 id="medication-history-title-@medication.MedicationId">Medication History</h5>
+                            <p>@medication.MedicationName · Treatment courses and clinical activity</p>
+                        </div>
+                        <button type="button" class="clinical-dialog-close" data-clinical-dialog-close aria-label="Close popup">
+                            <i class="fas fa-times" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div class="clinical-dialog-content">
+                        <h6 class="clinical-dialog-section-title">Treatment Courses (@(medication.Courses?.Count ?? 0))</h6>
+                        @if (medication.Courses != null && medication.Courses.Any())
+                        {
+                            @foreach (var course in medication.Courses)
+                            {
+                                <div class="clinical-course">
+                                    <strong>@(course.IsCurrent ? "Current course" : "Previous course") · @course.PrescribedByName</strong>
+                                    <p>@course.StartDate.ToString("dd MMM yyyy") – @(course.EndDate?.ToString("dd MMM yyyy") ?? "Ongoing")</p>
+                                    <p>@course.Dosage · @course.Frequency · @course.Timing</p>
+                                    @if (!string.IsNullOrWhiteSpace(course.DoctorNote))
+                                    {
+                                        <p><strong>Doctor's note:</strong> @course.DoctorNote</p>
+                                    }
+                                    @if (course.IsDiscontinued)
+                                    {
+                                        <p class="text-muted">Stopped @(course.DiscontinuedUtc?.ToString("dd MMM yyyy") ?? "(date not recorded)") · @course.DiscontinuedReason</p>
+                                    }
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="clinical-description-note">No medication courses have been recorded.</p>
+                        }
+                        <hr />
+                        <h6 class="clinical-dialog-section-title">Clinical Activity (@(medication.History?.Count ?? 0))</h6>
+                        @if (medication.History != null && medication.History.Any())
+                        {
+                            @foreach (var evt in medication.History)
+                            {
+                                <div class="clinical-history-event">
+                                    <strong>@evt.EventType</strong>
+                                    <span class="clinical-history-meta">@(evt.EffectiveDate?.ToString("dd MMM yyyy") ?? evt.OccurredUtc.ToString("dd MMM yyyy")) · @evt.ActorName</span>
+                                    @if (!string.IsNullOrWhiteSpace(evt.Reason))
+                                    {
+                                        <p class="clinical-history-note">@evt.Reason</p>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(evt.Details))
+                                    {
+                                        <p class="clinical-history-note"><strong>Clinical observation:</strong> @evt.Details</p>
+                                    }
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="clinical-description-note mb-0">No clinical activity has been recorded.</p>
+                        }
+                    </div>
+                    <div class="clinical-dialog-footer @(Model.CanViewPreviousMedicalHistory ? "with-note" : "")">
+                        @if (Model.CanRecordNewCare)
+                        {
+                            <a asp-controller="Doctor" asp-action="AddClinicalUpdate" asp-route-patientId="@Model.Patient.PatientId"
+                               asp-route-recordType="Medication" asp-route-catalogueItemId="@medication.MedicationId"
+                               class="clinical-action-btn is-primary">
+                                <i class="fas fa-plus" aria-hidden="true"></i> Add Clinical Note
+                            </a>
+                        }
+                        <button type="button" class="clinical-action-btn" data-clinical-dialog-close>Close</button>
+                    </div>
+                </dialog>
+
+                @if (Model.CanRecordNewCare && medication.IsCurrentlyActive)
+                {
+                    <dialog id="medication-discontinue-@medication.MedicationId" class="clinical-dialog"
+                            aria-labelledby="medication-discontinue-title-@medication.MedicationId">
+                        <form asp-controller="Doctor" asp-action="DiscontinueMedication" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="patientId" value="@Model.Patient.PatientId" />
+                            <input type="hidden" name="medicationId" value="@medication.MedicationId" />
+                            <div class="clinical-dialog-heading">
+                                <div><h5 id="medication-discontinue-title-@medication.MedicationId">Discontinue Medication</h5><p>@medication.MedicationName</p></div>
+                                <button type="button" class="clinical-dialog-close" data-clinical-dialog-close aria-label="Close popup">
+                                    <i class="fas fa-times" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div class="clinical-dialog-content">
+                                <label class="clinical-reason-label" for="medication-reason-@medication.MedicationId">Clinical reason *</label>
+                                <textarea class="form-control clinical-reason-input" id="medication-reason-@medication.MedicationId"
+                                          name="reason" required maxlength="1000" placeholder="Explain why this medication is being discontinued"></textarea>
+                                <p class="clinical-description-note mt-2 mb-0">This decision will be added to the treatment history.</p>
+                            </div>
+                            <div class="clinical-dialog-footer">
+                                <button type="button" class="clinical-action-btn" data-clinical-dialog-close>Cancel</button>
+                                <button type="submit" class="clinical-action-btn is-danger">Confirm Discontinue</button>
+                            </div>
+                        </form>
+                    </dialog>
+                }
+            }
+        }
+        else if (!Model.ClinicalEntries.Any(e => e.RecordType == "Medication"))
+        {
+            <div class="empty-state">
+                <i class="fas fa-pills fa-2x" aria-hidden="true"></i>
+                <h6>@(Model.CanViewPreviousMedicalHistory ? "No medication recorded" : "Add Medication Records")</h6>
+                <p class="mb-0">@(Model.CanViewPreviousMedicalHistory ? "No medication has been captured for this patient." : "No medication records are currently available.")</p>
+            </div>
+        }
+        @await Html.PartialAsync("_DoctorClinicalEntryRows", new DoctorClinicalEntryRowsViewModel { Page = Model, RecordType = "Medication" })
+    </section>
+
+    <!-- One shared clinical-event dialog for doctor-attributed entries. -->
+    <dialog id="own-history-popup" class="clinical-dialog">
+        <div class="clinical-dialog-heading">
+            <h5 id="own-history-title">Clinical History</h5>
+            <button type="button" class="clinical-dialog-close" data-clinical-dialog-close aria-label="Close">×</button>
+        </div>
+        <div id="own-history-body" class="clinical-dialog-content" aria-live="polite"></div>
+        <div class="clinical-dialog-content border-top">
+            <form asp-controller="Doctor" asp-action="AddDoctorClinicalEntryNote" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="own-history-entry-id" name="entryId" />
+                <label for="own-history-note" class="clinical-reason-label">Add Clinical Note</label>
+                <textarea id="own-history-note" name="note" class="form-control clinical-reason-input" required maxlength="1000"
+                          placeholder="Record a new attributed observation without overwriting the original"></textarea>
+                <button type="submit" class="clinical-action-btn mt-2 is-primary">Save Clinical Note</button>
+            </form>
+        </div>
+        <div class="clinical-dialog-footer"><button type="button" class="clinical-action-btn" data-clinical-dialog-close>Close</button></div>
+    </dialog>
+
+    <!-- ============================================ -->
+    <!-- PAST TEST REQUESTS / PATIENT CONSENT        -->
+    <!-- ============================================ -->
+    @if (tableRows.Any())
+    {
+        <section class="details-card" aria-labelledby="past-test-requests-title">
+            <div class="details-card-header">
+                <h6 class="details-card-title" id="past-test-requests-title">
+                    <i class="fas fa-history" aria-hidden="true"></i> Past Test Requests
+                </h6>
+            </div>
+            <div class="details-card-body">
+                <div class="table-responsive">
+                    <table class="table medical-table">
+                        <thead>
+                            <tr>
+                                <th>Request</th>
+                                <th>Date</th>
+                                <th>Requesting Doctor</th>
+                                <th>Tests</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var request in tableRows)
+                            {
+                                // A fully locked row must not expose dates, doctor or tests.
+                                // A partly shared row can show only the metadata/test names
+                                // already authorized by the server's accessible query.
+                                var isLocked = lockedIds.Contains(request.TestRequestId);
+                                var isFullyLocked = !accessibleIds.Contains(request.TestRequestId);
+                                <tr>
+                                    <td><strong>@request.RequestNumber</strong></td>
+                                    <td>@(isFullyLocked ? "-" : request.RequestDate.ToString("dd MMM yyyy"))</td>
+                                    <td>@(isFullyLocked ? "-" : (string.IsNullOrEmpty(request.RequestingDoctorName) ? "-" : request.RequestingDoctorName))</td>
+                                    <td>
+                                        @if (isFullyLocked)
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                        else if (request.TestNames != null && request.TestNames.Any())
+                                        {
+                                            @string.Join(", ", request.TestNames)
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No accessible tests</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (request.IsOwnRequest)
+                                        {
+                                            @request.Status
+                                        }
+                                        else if (isFullyLocked)
+                                        {
+                                            <span class="text-muted">Not released</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Released</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!isFullyLocked && request.CanViewResults)
+                                        {
+                                            <a asp-controller="Doctor" asp-action="ResultDetails"
+                                               asp-route-id="@request.TestRequestId"
+                                               class="btn btn-outline-secondary btn-small-action">
+                                                <i class="fas fa-eye me-1" aria-hidden="true"></i>View Results
+                                            </a>
+                                        }
+                                        @if (!isFullyLocked && request.CanTrackRequest)
+                                        {
+                                            <a asp-controller="Doctor" asp-action="TestRequestDetails"
+                                               asp-route-id="@request.TestRequestId"
+                                               class="btn btn-track-request btn-small-action">
+                                                <i class="fas fa-tasks me-1" aria-hidden="true"></i>Track Request
+                                            </a>
+                                        }
+                                        @if (isLocked && !request.IsOwnRequest)
+                                        {
+                                            if (pendingConsentIds.Contains(request.TestRequestId))
+                                            {
+                                                <span class="text-muted small">Awaiting patient response</span>
+                                                <button type="button" class="btn btn-outline-danger btn-small-action ms-1"
+                                                        data-clinical-dialog-open="cancel-result-consent-@request.TestRequestId"
+                                                        aria-label="Cancel consent request for @request.RequestNumber">
+                                                    <i class="fas fa-times-circle me-1" aria-hidden="true"></i>Cancel Request
+                                                </button>
+                                                <dialog id="cancel-result-consent-@request.TestRequestId"
+                                                        class="clinical-dialog consent-cancel-dialog"
+                                                        aria-labelledby="cancel-result-consent-title-@request.TestRequestId">
+                                                    <form asp-controller="Doctor" asp-action="CancelPatientConsent" method="post">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="patientId" value="@Model.Patient.PatientId" />
+                                                        <input type="hidden" name="testRequestId" value="@request.TestRequestId" />
+                                                        <div class="clinical-dialog-heading">
+                                                            <div>
+                                                                <h5 id="cancel-result-consent-title-@request.TestRequestId">
+                                                                    Cancel Consent Request
+                                                                </h5>
+                                                                <p>Request @request.RequestNumber</p>
+                                                            </div>
+                                                            <button type="button" class="clinical-dialog-close"
+                                                                    data-clinical-dialog-close aria-label="Close popup">
+                                                                <i class="fas fa-times" aria-hidden="true"></i>
+                                                            </button>
+                                                        </div>
+                                                        <div class="clinical-dialog-content">
+                                                            <p class="mb-2">
+                                                                Cancel the pending request to share released results from
+                                                                <strong>@request.RequestNumber</strong>?
+                                                            </p>
+                                                            <p class="clinical-description-note mb-0">
+                                                                Only this pending consent request will be withdrawn.
+                                                                Any results previously shared remain accessible.
+                                                            </p>
+                                                        </div>
+                                                        <div class="clinical-dialog-footer">
+                                                            <button type="button" class="clinical-action-btn"
+                                                                    data-clinical-dialog-close>
+                                                                Keep Request
+                                                            </button>
+                                                            <button type="submit" class="clinical-action-btn is-primary">
+                                                                <i class="fas fa-times-circle" aria-hidden="true"></i>Cancel Request
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </dialog>
+                                            }
+                                            else if (recentConsentIds.Contains(request.TestRequestId))
+                                            {
+                                                <span class="text-muted small">Requested recently</span>
+                                            }
+                                            else
+                                            {
+                                                <form asp-controller="Doctor" asp-action="RequestPatientConsent"
+                                                      method="post" asp-antiforgery="true" class="d-inline">
+                                                    <input type="hidden" name="patientId" value="@Model.Patient.PatientId" />
+                                                    <input type="hidden" name="idNumber" value="@Model.Patient.IDNumber" />
+                                                    <input type="hidden" name="testRequestId" value="@request.TestRequestId" />
+                                                    <button type="submit" class="btn btn-outline-secondary btn-small-action"
+                                                            title="Ask the patient to share released results from this specific request">
+                                                        <i class="fas fa-user-shield me-1" aria-hidden="true"></i>Request Consent
+                                                    </button>
+                                                </form>
+                                            }
+                                        }
+                                        else if (!request.CanViewResults && !request.CanTrackRequest)
+                                        {
+                                            <span class="text-muted small">Results not available</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (lockedIds.Any())
+                {
+                    <p class="small text-muted mt-2 mb-0">
+                        <i class="fas fa-lock me-1" aria-hidden="true"></i>
+                        Requests marked "Not released" have not been shared with you.
+                        Request consent so the patient can choose which released results to share.
+                    </p>
+                }
+            </div>
+        </section>
+    }
+
+    @if (Model.HasHiddenProtectedRecords && Model.MedicalHistoryConsentStatus == "Pending")
+    {
+        <dialog id="cancel-history-consent-confirm"
+                class="clinical-dialog consent-cancel-dialog" aria-labelledby="cancel-history-consent-title">
+            <form asp-controller="Doctor" asp-action="CancelProtectedRecordsConsent" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="patientId" value="@Model.Patient.PatientId" />
+                <div class="clinical-dialog-heading">
+                    <div>
+                        <h5 id="cancel-history-consent-title">Cancel Medical-History Consent Request</h5>
+                        <p>This only withdraws your unanswered request</p>
+                    </div>
+                    <button type="button" class="clinical-dialog-close"
+                            data-clinical-dialog-close aria-label="Close popup">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="clinical-dialog-content">
+                    <p class="mb-2">
+                        Cancel your pending request for the patient's medical history?
+                    </p>
+                    <p class="clinical-description-note mb-0">
+                        Only the pending request will be withdrawn.
+                        No previously granted access will be revoked.
+                    </p>
+                </div>
+                <div class="clinical-dialog-footer">
+                    <button type="button" class="clinical-action-btn"
+                            data-clinical-dialog-close>
+                        Keep Request
+                    </button>
+                    <button type="submit" class="clinical-action-btn is-primary">
+                        <i class="fas fa-times-circle" aria-hidden="true"></i>Cancel Request
+                    </button>
+                </div>
+            </form>
+        </dialog>
+    }
+
+    @* A styled confirmation dialog. The password is reset only when
+       the doctor submits this POST form, never when they open the popup. *@
+    @if (Model.IsCreatedByCurrentDoctor && ViewBag.CanRegeneratePatientPassword is true)
+    {
+        <dialog id="regenerate-password-confirm"
+                class="clinical-dialog"
+                aria-labelledby="regenerate-password-title"
+                aria-describedby="regenerate-password-description">
+            <form asp-controller="Doctor" asp-action="RegeneratePatientPassword" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="patientId" value="@Model.Patient.PatientId" />
+
+                <div class="clinical-dialog-heading">
+                    <div>
+                        <h5 id="regenerate-password-title">
+                            <i class="fas fa-key me-2" aria-hidden="true" style="color:var(--crimson)"></i>Regenerate Temporary Password
+                        </h5>
+                        <p>Confirm password regeneration for this patient</p>
+                    </div>
+                    <button type="button" class="clinical-dialog-close"
+                            data-clinical-dialog-close aria-label="Close popup">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div class="clinical-dialog-content">
+                    <p id="regenerate-password-description" class="mb-2" style="font-size:.83rem;">
+                        Generate a new temporary password for
+                        <strong>@Model.Patient.FirstName @Model.Patient.LastName</strong>?
+                    </p>
+                    <p class="clinical-description-note mb-0">
+                        The current temporary password will stop working.
+                        The new password will be emailed to the patient.
+                        This cannot be undone.
+                    </p>
+                </div>
+
+                <div class="clinical-dialog-footer">
+                    <button type="button" class="clinical-action-btn"
+                            data-clinical-dialog-close>
+                        Cancel
+                    </button>
+                    <button type="submit" class="clinical-action-btn is-primary">
+                        <i class="fas fa-key" aria-hidden="true"></i> Confirm Regenerate
+                    </button>
+                </div>
+            </form>
+        </dialog>
+    }
+</div>
+
+
+@section Scripts {
+    <script>
+        function initDoctorPatientDetails() {
+            const page = document.querySelector('.patient-details-page');
+            if (!page) return;
+
+            // Only one patient clinical record expanded at a time.
+            const records = Array.from(page.querySelectorAll('details.clinical-record'));
+            records.forEach(function (record) {
+                record.addEventListener('toggle', function () {
+                    if (!record.open) return;
+                    records.forEach(function (other) {
+                        if (other !== record && other.open) other.open = false;
+                    });
+                });
+            });
+
+            // Attach clinical dialog controls FIRST, independently of Bootstrap
+            // popovers or history fetching. Event delegation also covers rows
+            // rendered by the doctor-attributed entries partial view.
+            page.addEventListener('click', function (event) {
+                const openButton = event.target.closest('[data-clinical-dialog-open]');
+                if (openButton && page.contains(openButton)) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const targetId = openButton.getAttribute('data-clinical-dialog-open');
+                    const dialog = targetId ? document.getElementById(targetId) : null;
+                    if (!dialog) {
+                        console.error('Clinical status dialog was not found:', targetId);
+                        return;
+                    }
+                    if (typeof dialog.showModal === 'function') {
+                        if (!dialog.open) dialog.showModal();
+                    } else if (typeof dialog.show === 'function') {
+                        if (!dialog.open) dialog.show();
+                    }
+                    const reason = dialog.querySelector('textarea[name="reason"]');
+                    if (reason) reason.focus();
+                    return;
+                }
+                const closeButton = event.target.closest('[data-clinical-dialog-close]');
+                if (closeButton && page.contains(closeButton)) {
+                    event.preventDefault();
+                    const dialog = closeButton.closest('dialog');
+                    if (dialog && dialog.open) dialog.close();
+                }
+            });
+            page.querySelectorAll('dialog.clinical-dialog').forEach(function (dialog) {
+                dialog.addEventListener('click', function (event) {
+                    if (event.target === dialog && dialog.open) dialog.close();
+                });
+                // Do not preserve an old reason if the doctor cancels and
+                // reopens a different clinical decision.
+                dialog.addEventListener('close', function () {
+                    const reason = dialog.querySelector('textarea[name="reason"]');
+                    if (reason) reason.value = '';
+                });
+            });
+
+            // Catalogue descriptions are optional. A Bootstrap Popover error
+            // must never disable clinical status-change popups.
+            const infoTriggers = Array.from(page.querySelectorAll('.catalogue-info-trigger'));
+            if (window.bootstrap && window.bootstrap.Popover) {
+                infoTriggers.forEach(function (button) {
+                    try {
+                        new window.bootstrap.Popover(button, {
+                            container: 'body', placement: 'auto', trigger: 'hover focus',
+                            html: false, customClass: 'catalogue-popover',
+                            title: button.getAttribute('title') || 'Catalogue information'
+                        });
+                    } catch (error) {
+                        console.warn('Catalogue information popover unavailable:', error);
+                    }
+                });
+            }
+            infoTriggers.forEach(function (button) {
+                button.addEventListener('click', function (event) {
+                    event.preventDefault(); event.stopPropagation();
+                });
+                button.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
+                });
+            });
+
+            page.querySelectorAll('[data-own-history]').forEach(function (button) {
+                button.addEventListener('click', async function () {
+                    const dialog = page.querySelector('#own-history-popup');
+                    const body = page.querySelector('#own-history-body');
+                    const title = page.querySelector('#own-history-title');
+                    if (!dialog || !body || !title) return;
+                    title.textContent = 'Clinical History — ' + button.dataset.ownName;
+                    const entryInput = document.getElementById('own-history-entry-id');
+                    if (entryInput) entryInput.value = button.dataset.ownHistory;
+                    const noteInput = document.getElementById('own-history-note');
+                    if (noteInput) noteInput.value = '';
+                    body.textContent = 'Loading history...';
+                    dialog.showModal();
+                    try {
+                        const url = '@Url.Action("OwnClinicalEntryHistory", "Doctor")'
+                          + '?entryId=' + encodeURIComponent(button.dataset.ownHistory);
+                        const response = await fetch(url, { credentials: 'same-origin' });
+                        if (!response.ok) throw new Error('Access denied');
+                        const events = await response.json();
+                        body.replaceChildren();
+                        if (!events.length) { body.textContent = 'No events recorded.'; return; }
+                        events.forEach(function (evt) {
+                            const item = document.createElement('div');
+                            item.className = 'clinical-history-event';
+                            const heading = document.createElement('strong');
+                            heading.textContent = evt.action;
+                            const meta = document.createElement('span');
+                            meta.className = 'clinical-history-meta';
+                            meta.textContent = new Date(evt.occurredUtc).toLocaleDateString();
+                            item.append(heading, meta);
+                            if (evt.reason) {
+                                const p = document.createElement('p');
+                                p.className = 'clinical-history-note';
+                                p.textContent = evt.reason;
+                                item.append(p);
+                            }
+                            body.append(item);
+                        });
+                    } catch (e) { body.textContent = 'Unable to load history.'; }
+                });
+            });
+
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initDoctorPatientDetails, { once: true });
+        } else {
+            initDoctorPatientDetails();
+        }
+    </script>
+}

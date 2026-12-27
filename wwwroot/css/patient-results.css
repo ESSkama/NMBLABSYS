@@ -1,0 +1,573 @@
+﻿/* Scoped to result views; shared application layout and other roles are unaffected. */
+.hlab-results {
+    --hr-crimson: #b52b49;
+    --hr-ink: #1f2937;
+    --hr-muted: #596273;
+    color: var(--hr-ink);
+    width: 100%;
+    max-width: none;
+    padding: 24px 0;
+    font-size: .92rem
+}
+
+    .hlab-results * {
+        box-sizing: border-box
+    }
+
+    .hlab-results .hr-heading, .hlab-results .hr-panel-head, .hlab-results .hr-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap
+    }
+
+    .hlab-results .hr-heading {
+        margin-bottom: 24px
+    }
+
+    .hlab-results h1 {
+        font-size: 1.6rem;
+        margin: 0 0 8px;
+        font-weight: 700
+    }
+
+    .hlab-results h2 {
+        font-size: 1.05rem;
+        margin: 0;
+        font-weight: 700
+    }
+
+    .hlab-results h3 {
+        font-size: 1rem;
+        margin: 0;
+        font-weight: 700
+    }
+
+    .hlab-results p {
+        line-height: 1.6
+    }
+
+    .hlab-results .hr-muted {
+        color: var(--hr-muted);
+        margin: 6px 0
+    }
+
+    .hlab-results i {
+        color: var(--hr-crimson);
+        opacity: 1 !important
+    }
+
+    .hlab-results .hr-title-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #f7e9ed;
+        margin-right: 8px
+    }
+
+    .hlab-results .hr-panel {
+        background: #fff;
+        border: 1px solid #e2e5e9;
+        border-radius: 16px;
+        margin-bottom: 22px;
+        overflow: hidden;
+        box-shadow: 0 3px 12px #1f293706
+    }
+
+    .hlab-results .hr-panel-head {
+        padding: 16px 20px;
+        border-bottom: 2px solid var(--hr-crimson);
+        background: #faf8f9
+    }
+
+    .hlab-results .hr-panel-body {
+        padding: 20px
+    }
+
+    .hlab-results .hr-summary {
+        display: grid;
+        grid-template-columns: repeat(3,minmax(0,1fr));
+        gap: 14px;
+        margin-bottom: 22px
+    }
+
+        .hlab-results .hr-summary > div {
+            padding: 16px 18px;
+            background: #fff;
+            border: 1px solid #e2e5e9;
+            border-top: 3px solid var(--hr-crimson);
+            border-radius: 12px
+        }
+
+        .hlab-results .hr-summary dt {
+            font-size: .82rem;
+            color: var(--hr-muted);
+            margin-bottom: 8px;
+            font-weight: 600
+        }
+
+        .hlab-results .hr-summary dd {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            overflow-wrap: anywhere
+        }
+
+    .hlab-results .hr-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 8px 13px;
+        border: 1px solid var(--hr-crimson);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--hr-crimson);
+        font: inherit;
+        font-size: .84rem;
+        font-weight: 600;
+        text-decoration: none;
+        line-height: 1.4;
+        cursor: pointer;
+        min-height: 36px;
+        width: auto
+    }
+
+        .hlab-results .hr-button:hover {
+            background: #f7e9ed;
+            color: #94223b
+        }
+
+    .hlab-results .hr-button-primary {
+        background: var(--hr-crimson);
+        color: #fff
+    }
+
+        .hlab-results .hr-button-primary i {
+            color: #fff
+        }
+
+        .hlab-results .hr-button-primary:hover {
+            background: #94223b;
+            color: #fff
+        }
+
+    .hlab-results .hr-button:disabled {
+        opacity: .55;
+        cursor: not-allowed
+    }
+
+    .hlab-results .hr-actions {
+        justify-content: flex-start
+    }
+
+    .hlab-results :is(a,button,input,select):focus-visible {
+        outline: 3px solid #b52b49;
+        outline-offset: 3px
+    }
+
+    .hlab-results .hr-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: .88rem
+    }
+
+        .hlab-results .hr-table th {
+            background: #f5f6f8;
+            color: #4b5563;
+            font-size: .8rem;
+            font-weight: 700;
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 2px solid var(--hr-crimson);
+            white-space: nowrap
+        }
+
+        .hlab-results .hr-table td {
+            padding: 16px;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: middle
+        }
+
+        .hlab-results .hr-table tbody tr:hover {
+            background: #fdfafb
+        }
+
+        .hlab-results .hr-table caption {
+            caption-side: top;
+            padding: 12px 16px;
+            color: var(--hr-muted)
+        }
+
+    .hlab-results .hr-badge {
+        display: inline-flex;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: #eef0f3;
+        color: #4b5563;
+        font-size: .79rem;
+        font-weight: 600;
+        line-height: 1.4
+    }
+
+    .hlab-results .hr-state-Completed, .hlab-results .hr-state-Verified {
+        background: #e6f4ed;
+        color: #14633d
+    }
+
+    .hlab-results .hr-state-ReleasedbyDoctor {
+        background: #f7e9ed;
+        color: #b52b49
+    }
+
+    .hlab-results .hr-state-InProgress, .hlab-results .hr-state-SamplesReceived {
+        background: #e8f2f7;
+        color: #155773
+    }
+
+    .hlab-results .hr-state-ToBeReviewed, .hlab-results .hr-state-Pending {
+        background: #fff2d9;
+        color: #855000
+    }
+
+    .hlab-results .hr-state-Cancelled {
+        background: #fce9e9;
+        color: #a51d26
+    }
+
+    .hlab-results .hr-note {
+        padding: 14px 16px;
+        background: #faf0f3;
+        border-left: 3px solid var(--hr-crimson);
+        border-radius: 8px;
+        margin: 16px 0;
+        overflow-wrap: anywhere
+    }
+
+        .hlab-results .hr-note p {
+            margin: 6px 0 0;
+            white-space: pre-wrap
+        }
+
+    .hlab-results .hr-empty {
+        text-align: center;
+        padding: 36px 20px;
+        color: var(--hr-muted)
+    }
+
+        .hlab-results .hr-empty i {
+            font-size: 1.7rem;
+            display: block;
+            margin-bottom: 12px
+        }
+
+    .hlab-results .hr-filter {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 18px 20px
+    }
+
+        .hlab-results .hr-filter label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: .85rem;
+            font-weight: 600;
+            flex: 1;
+            min-width: 180px
+        }
+
+    .hlab-results input:not([type=radio]):not([type=hidden]), .hlab-results select {
+        padding: 9px 12px;
+        border: 1px solid #cbd0d8;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--hr-ink);
+        font: inherit
+    }
+
+    .hlab-results progress {
+        accent-color: var(--hr-crimson);
+        width: 125px;
+        height: 10px;
+        margin-right: 8px
+    }
+
+    .hlab-results .hr-count {
+        white-space: nowrap;
+        font-size: .8rem;
+        color: var(--hr-muted)
+    }
+
+    .hlab-results .hr-appointment {
+        padding: 18px;
+        border: 1px solid #e2e5e9;
+        border-radius: 12px;
+        margin-bottom: 16px
+    }
+
+    .hlab-results .hr-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        margin: 8px 0;
+        border: 1px solid #d9dde4;
+        border-radius: 9px;
+        background: #fafafa
+    }
+
+    .hlab-results input[type=radio] {
+        accent-color: var(--hr-crimson);
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0
+    }
+
+    .hlab-results .hr-appointment legend {
+        font-size: .9rem;
+        font-weight: 600
+    }
+
+    .hlab-results #appointments {
+        scroll-margin-top: 90px
+    }
+
+    .hlab-results .hr-result-grid {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 18px
+    }
+
+    .hlab-results .hr-result-card {
+        border: 1px solid #e2e5e9;
+        border-radius: 12px;
+        overflow: hidden
+    }
+
+        .hlab-results .hr-result-card header {
+            padding: 14px 16px;
+            background: #f6f7f9;
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap
+        }
+
+    .hlab-results .hr-result-value {
+        padding: 18px;
+        background: #fbf2f5;
+        border: 1px solid #f0dfe5;
+        border-radius: 10px;
+        margin: 0 0 16px;
+        font-size: 1.5rem;
+        font-weight: 700;
+        overflow-wrap: anywhere
+    }
+
+        .hlab-results .hr-result-value small {
+            display: block;
+            font-size: .78rem;
+            font-weight: 600;
+            color: var(--hr-muted);
+            margin-bottom: 8px
+        }
+
+    .hlab-results .hr-meta {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 10px;
+        font-size: .86rem
+    }
+
+        .hlab-results .hr-meta dt {
+            color: var(--hr-muted);
+            font-weight: 500
+        }
+
+        .hlab-results .hr-meta dd {
+            margin: 0;
+            text-align: right;
+            overflow-wrap: anywhere
+        }
+
+    .hlab-results .modal-header {
+        background: var(--hr-crimson);
+        color: #fff
+    }
+
+        .hlab-results .modal-header i {
+            color: #fff
+        }
+
+    .hlab-results .modal-content {
+        border: 0;
+        border-radius: 16px;
+        overflow: hidden
+    }
+
+    .hlab-results .modal-body {
+        padding: 22px
+    }
+
+    .hlab-results .modal-footer {
+        background: #faf8f9
+    }
+
+@media(max-width:700px) {
+    .hlab-results .hr-summary, .hlab-results .hr-result-grid {
+        grid-template-columns: 1fr
+    }
+
+    .hlab-results {
+        padding: 16px 0
+    }
+
+        .hlab-results .hr-panel-body {
+            padding: 16px
+        }
+
+        .hlab-results h1 {
+            font-size: 1.35rem
+        }
+
+        .hlab-results .hr-filter label {
+            min-width: 100%
+        }
+}
+
+/* Result details: full-width cards and compact, clearly separated sections. */
+.hlab-results [data-released-results] .hr-result-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.hlab-results .hr-result-context {
+    margin-block: 1rem;
+    color: #383237;
+    overflow-wrap: anywhere;
+}
+
+    .hlab-results .hr-result-context h3 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #383237;
+        margin: 0 0 .8rem;
+    }
+
+.hlab-results .hr-context-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    margin: 0;
+    border-bottom: 1px solid #e8e1e4;
+}
+
+    .hlab-results .hr-context-facts dt {
+        color: #665b61;
+        font-size: .8rem;
+        font-weight: 500;
+        margin-bottom: .35rem;
+    }
+
+    .hlab-results .hr-context-facts dd {
+        margin: 0;
+        font-size: .95rem;
+        font-weight: 600;
+    }
+
+.hlab-results .hr-medical-summary {
+    margin-block: 1.4rem;
+}
+
+.hlab-results .hr-context-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .5rem;
+    flex-wrap: wrap;
+}
+
+    .hlab-results .hr-context-heading span {
+        color: #665b61;
+        font-size: .8rem;
+    }
+
+.hlab-results .hr-medical-list {
+    margin: 0;
+    background: #faf7f8;
+    border-radius: 10px;
+    padding: .25rem 1rem;
+}
+
+    .hlab-results .hr-medical-list > div {
+        display: grid;
+        grid-template-columns: 110px minmax(0, 1fr);
+        gap: .8rem;
+        padding-block: .7rem;
+    }
+
+        .hlab-results .hr-medical-list > div + div {
+            border-top: 1px solid #e8e1e4;
+        }
+
+    .hlab-results .hr-medical-list dt {
+        font-weight: 600;
+        font-size: .85rem;
+    }
+
+    .hlab-results .hr-medical-list dd {
+        margin: 0;
+        font-size: .9rem;
+        line-height: 1.6;
+    }
+
+.hlab-results .hr-clinical-notes {
+    margin-top: 1.5rem;
+}
+
+.hlab-results .hr-author-notes {
+    display: grid;
+    gap: .75rem;
+}
+
+.hlab-results .hr-author-note {
+    padding: .9rem 1rem;
+    border: 1px solid #e8e1e4;
+    border-left: 3px solid #b52b49;
+    border-radius: 8px;
+    background: #fff;
+}
+
+    .hlab-results .hr-author-note h4 {
+        font-size: .9rem;
+        font-weight: 700;
+        color: #383237;
+        margin: 0 0 .45rem;
+    }
+
+    .hlab-results .hr-author-note p {
+        white-space: pre-wrap;
+        color: #51474d;
+        line-height: 1.65;
+        font-size: .9rem;
+        margin: .5rem 0 0;
+    }
+
+@media (max-width: 575px) {
+    .hlab-results .hr-context-facts {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .85rem;
+    }
+
+    .hlab-results .hr-medical-list > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .25rem;
+    }
+}

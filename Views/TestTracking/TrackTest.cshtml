@@ -1,0 +1,305 @@
+﻿@model TestTrackingDetailViewModel
+
+@{
+    ViewData["Title"] = $"Tracking: {Model.TestName}";
+    var chartId = $"chart-{Model.TestTypeId}";
+}
+
+
+
+<div class="container-fluid py-4 patient-review-page pt-refresh pt-tracking">
+    <div class="page-header">
+        <div>
+            <h1 class="page-badge">
+                <i class="fas fa-chart-line"></i> Tracking: @Model.TestName
+            </h1>
+            <p class="page-subtitle">
+                <span><i class="fas fa-tag"></i> @Model.Category</span>
+                <span><i class="fas fa-ruler"></i> Latest recorded range: @Model.ReferenceRange</span>
+                <span><i class="fas fa-flask"></i> Unit: @Model.Unit</span>
+            </p>
+        </div>
+        <div>
+            <a asp-action="Index" class="btn-secondary-custom">
+                <i class="fas fa-arrow-left"></i> Back to Test Trends
+            </a>
+        </div>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div>
+                    <p class="stat-label"><i class="fas fa-calculator"></i> Average Result</p>
+                    <p class="stat-value">@(Model.Trend.Values.Count > 0 ? Model.Trend.Average.ToString("F2") : "N/A")</p>
+                    <span class="stat-unit">@Model.Unit</span>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-calculator"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div>
+                    <p class="stat-label"><i class="fas fa-vial"></i> Latest Result</p>
+                    <p class="stat-value">@(Model.Trend.Values.Count > 0 ? Model.Trend.LastValue.ToString("F2") : "N/A")</p>
+                    <span class="stat-unit">@Model.Unit</span>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-vial"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div>
+                    <p class="stat-label"><i class="fas fa-chart-line"></i> Trend</p>
+                    <p class="stat-value">
+                        <i class="fas @Model.Trend.DirectionIcon"></i>
+                        @(Model.Trend.ChangePercentage.HasValue ? $"{Model.Trend.ChangePercentage.Value:F1}%" : "N/A")
+                    </p>
+                    <span class="trend-summary">@Model.TrendSummary</span>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div>
+                    <p class="stat-label"><i class="fas fa-ruler"></i> Recorded low – high</p>
+                    <p class="stat-value">
+                        @(Model.Trend.Values.Count > 0 ? $"{Model.Trend.MinValue:F2} – {Model.Trend.MaxValue:F2}" : "N/A")
+                    </p>
+                    <span class="stat-unit">@Model.Unit</span>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-ruler"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="TrackTest" method="get" class="tracking-filter d-flex flex-wrap gap-3 align-items-end mb-4">
+        <input type="hidden" name="testTypeId" value="@Model.TestTypeId" />
+        <div><label for="trackingFrom" class="form-label">From date</label><input id="trackingFrom" name="from" type="date" value="@ViewBag.FromDate" class="form-control" /></div>
+        <div><label for="trackingTo" class="form-label">To date</label><input id="trackingTo" name="to" type="date" value="@ViewBag.ToDate" class="form-control" /></div>
+        <button class="btn btn-primary" type="submit">Apply date range</button>
+        <a asp-action="TrackTest" asp-route-testTypeId="@Model.TestTypeId">Show all dates</a>
+    </form>
+    <p class="text-muted">The chart shows numeric changes, which do not by themselves indicate improvement or worsening. If a completion date is unavailable, the request date is used. Qualitative results are shown in the history table.</p>
+    <div class="master-panel">
+        <div class="master-panel-header">
+            <h2 class="master-panel-title">
+                <span class="title-icon"><i class="fas fa-chart-line"></i></span>
+                @Model.TestName — Results and Reference Range
+            </h2>
+            <div class="master-panel-actions">
+                <span class="legend-badge legend-normal">
+                    <i class="fas fa-check-circle"></i> Normal
+                </span>
+                <span class="legend-badge legend-abnormal">
+                    <i class="fas fa-exclamation-triangle"></i> Abnormal
+                </span>
+                <button type="button" class="btn-reset-chart" onclick="resetChart()">
+                    <i class="fas fa-undo"></i> Redraw Chart
+                </button>
+            </div>
+        </div>
+        <div class="master-panel-body">
+            <div class="range-chart-key"><span><b class="key-result"></b> Within recorded range</span><span><b class="key-abnormal"></b> Above or below recorded range</span><span><b class="key-band"></b> Recorded reference range</span></div>
+            <p id="chartMessage" role="status" aria-live="polite"></p>
+            <div class="chart-wrapper">
+                <canvas id="@chartId" role="img" aria-label="Released test results compared with their recorded reference ranges"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="master-panel">
+        <div class="master-panel-header">
+            <h2 class="master-panel-title">
+                <span class="title-icon"><i class="fas fa-history"></i></span>
+                Result History
+            </h2>
+            @if (Model.History.Any())
+            {
+                <span class="master-panel-count">
+                    @Model.History.Count result@(Model.History.Count == 1 ? "" : "s")
+                </span>
+            }
+        </div>
+
+        <div class="master-panel-body" style="padding: 0;">
+            @if (Model.History.Any())
+            {
+                <div class="table-responsive">
+                    <table class="history-table" id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Result</th>
+                                <th>Reference Range</th>
+                                <th>Status</th>
+                                <th>Request Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var result in Model.History.OrderByDescending(r => r.TestDate))
+                            {
+                                var statusClass = result.IsAbnormal == true ? "badge-status-abnormal"
+                                : result.IsAbnormal == false ? "badge-status-normal" : "badge-status-unclassified";
+
+                                <tr>
+                                    <td>
+                                        <span class="history-date">@result.DateFormatted</span>
+                                    </td>
+                                    <td>
+                                        <span class="history-result">@result.DisplayValue</span>
+                                    </td>
+                                    <td>
+                                        <span class="ref-range-cell">@result.ReferenceRange</span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge @statusClass">
+                                            @if (result.IsAbnormal == true)
+                                            {
+                                                <i class="fas fa-exclamation-triangle"></i>
+                                            }
+                                            else if (result.IsAbnormal == false)
+                                            {
+                                                <i class="fas fa-check"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="fas fa-minus"></i>
+                                            }
+                                            @result.Status
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="ref-range-cell">@result.TestRequestDate</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-history"></i>
+                    <h6>No historical results available</h6>
+                    <p>Results for this test appear here after completion and doctor release.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/lib/chartjs/chartjs-plugin-annotation.min.js"></script>
+    <script src="~/js/patient-range-chart.js" asp-append-version="true"></script>
+    <script>
+        let chartInstance = null;
+        let fullData = null;
+
+        $(document).ready(function () {
+        if ($.fn.DataTable && $('#historyTable').length > 0) {
+        $('#historyTable').DataTable({
+        "pageLength": 10,
+        "order": [[0, "desc"]],
+        "language": {
+        "search": "",
+        "searchPlaceholder": "Search history..."
+        }
+        });
+        }
+
+        loadChart();
+        });
+
+        function loadChart() {
+        var testTypeId = @Model.TestTypeId;
+        var chartId = '@chartId';
+
+        $.ajax({
+        url: '@Url.Action("GetChartData", "TestTracking")',
+        type: 'GET',
+        data: { testTypeId: testTypeId, from: $('#trackingFrom').val(), to: $('#trackingTo').val() },
+        success: function (data) {
+        if (data.error) {
+        if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+        fullData = null;
+        $('#chartMessage').text(data.error);
+        return;
+        }
+        $('#chartMessage').text('');
+        fullData = data;
+        createChart(data, chartId);
+        },
+        error: function () {
+        if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+        fullData = null;
+        $('#chartMessage').text('The chart could not load. Please try again.');
+        }
+        });
+        }
+
+        function createChart(data, chartId) {
+        if (chartInstance) chartInstance.destroy();
+        var chart = HemaLabRangeChart.build(data);
+        var labels = data.labels.map(function(label,i) {
+        return data.labels.filter(x => x === label).length > 1 ? label + ' · result ' + (i + 1) : label;
+        });
+        var missing = chart.classifications.filter(x => x === 'Numeric range unavailable').length;
+        $('#chartMessage').text(chart.single
+        ? missing ? 'One released result with no usable numeric reference range. Only the measured result is shown; no reference comparison is invented.' : 'One released result: the curved connector compares the recorded minimum with your measured value. It is not a historical trend. More released tests will show change over time.'
+        : 'The solid curve connects your measured results. The two dashed lines show the minimum and maximum recorded reference values.'
+        + (data.labels.length === 2 ? ' With two results, the curve shows the change between those two measurements.' : '')
+        + (missing ? ' Some results have no usable numeric reference range.' : ''));
+        chartInstance = new Chart(document.getElementById(chartId).getContext('2d'), {
+        type: chart.single ? 'scatter' : 'line',
+        data: {labels: chart.single ? [] : labels, datasets: chart.datasets},
+        plugins: [chart.plugin],
+        options: {
+        responsive:true, maintainAspectRatio:false,
+        layout:{padding:{top:24,right:24,left:16,bottom:8}},
+        interaction:{mode:chart.single ? 'nearest' : 'index',intersect:false},
+        plugins:{
+        legend:{display:false},
+        annotation:{annotations:chart.annotations},
+        tooltip:{backgroundColor:'#ffffff',borderColor:'#e0d6dc',borderWidth:1,padding:14,titleColor:'#393438',bodyColor:'#554a51',
+        filter:function(item){return item.datasetIndex===2;},
+        callbacks:{
+        title:function(items){return items.length ? data.labels[items[0].dataIndex] : '';},
+        label:function(item){return 'Measured result: '+item.parsed.y+(data.unit?' '+data.unit:'');},
+        afterBody:function(items){
+        if(!items.length)return [];
+        var i=items[0].dataIndex;
+        return ['Recorded range: '+data.recordedRanges[i],chart.classifications[i],
+        'Laboratory classification: '+data.recordedClassifications[i]];
+        }
+        }
+        }
+        },
+        scales:{
+        x:chart.single ? {type:'linear',min:-0.05,max:1.15,grid:{display:false},ticks:{stepSize:1,callback:function(v){return v===0?'Reference minimum':v===1?'Your result':'';},color:'#4b5563'},title:{display:true,text:'Reference comparison',color:'#4b5563'}}
+        : {offset:true,grid:{display:false},ticks:{color:'#4b5563',maxRotation:25},title:{display:true,text:'Test date / sequence',color:'#4b5563'}},
+        y:{min:chart.min,max:chart.max,grid:{color:'#edf0f2'},border:{display:false},ticks:{color:'#4b5563',maxTicksLimit:7},title:{display:true,text:data.unit?'Result ('+data.unit+')':'Result',color:'#4b5563'}}
+        }
+        }
+        });
+        }
+
+        function resetChart() {
+        if (fullData) {
+        createChart(fullData, '@chartId');
+        }
+        }
+    </script>
+}

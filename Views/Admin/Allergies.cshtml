@@ -1,0 +1,531 @@
+﻿@model List<AllergyListViewModel>
+<partial name="_AdminConsistencyStyles" />
+
+@{
+    ViewData["Title"] = "Manage Allergies";
+    var activeCount = Model?.Count ?? 0;
+}
+
+<style>
+    :root {
+        /* Brand */
+        --crimson: #b52b49;
+        --crimson-dark: #94223b;
+        --crimson-light: #c93044;
+        --crimson-tint: rgba(181, 43, 73, 0.12);
+        --crimson-tint-soft: rgba(181, 43, 73, 0.06);
+        --crimson-tint-border: rgba(181, 43, 73, 0.15);
+        /* Neutrals */
+        --card-white: #ffffff;
+        --border-light: #e5e7eb;
+        --background-gray: #f8f9fa;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        /* Semantic */
+        --state-danger: #b91c1c;
+        --state-danger-dark: #7f1d1d;
+        --state-danger-light: #dc2626;
+        --state-neutral: #6b7280;
+        --state-neutral-tint: rgba(107, 114, 128, 0.12);
+    }
+
+    /* ============================================ */
+    /* PAGE HEADER                                  */
+    /* ============================================ */
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .page-title {
+        color: var(--crimson);
+        font-weight: 700;
+        font-size: 1.15rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+    }
+
+        .page-title i {
+            color: var(--crimson);
+        }
+
+    .page-subtitle {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        font-weight: 400;
+        margin-left: 4px;
+    }
+
+    .master-panel {
+        background: var(--card-white);
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+        padding: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .btn-add {
+        background: none;
+        border: 1px solid var(--border-light);
+        color: var(--crimson);
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+        .btn-add:hover {
+            background: var(--crimson);
+            color: white;
+            border-color: var(--crimson);
+        }
+
+    /* ============================================ */
+    /* SEARCH PANEL                                 */
+    /* ============================================ */
+    .search-panel {
+        background: var(--card-white);
+        border-radius: 16px;
+        border: 1px solid var(--border-light);
+        padding: 14px 18px;
+        margin-bottom: 18px;
+    }
+
+    .search-box {
+        background: var(--background-gray);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.88rem;
+        width: 100%;
+        transition: all 0.2s;
+    }
+
+        .search-box:focus {
+            border-color: var(--crimson);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(181, 43, 73, 0.1);
+            background: white;
+        }
+
+    .count-pill {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    /* ============================================ */
+    /* TABLE                                        */
+    /* ============================================ */
+    .allergy-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .allergy-table thead th {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 12px 12px;
+            border-bottom: 1px solid var(--border-light);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .allergy-table tbody td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.86rem;
+            color: var(--text-dark);
+            vertical-align: middle;
+        }
+
+        .allergy-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .allergy-table tbody tr {
+            transition: background 0.15s;
+        }
+
+            .allergy-table tbody tr:hover {
+                background: var(--background-gray);
+            }
+
+    .allergy-name {
+        font-weight: 600;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .allergy-name i {
+            color: var(--crimson);
+            font-size: 0.85rem;
+        }
+
+    .allergy-desc {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
+    /* ============================================ */
+    /* BADGES                                       */
+    /* ============================================ */
+    .category-badge {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+    }
+
+    .reaction-badge {
+        background: var(--crimson-tint-soft);
+        color: var(--crimson-dark);
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        max-width: 220px;
+    }
+
+    .patient-badge {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .patient-badge-empty {
+        background: var(--state-neutral-tint);
+        color: var(--state-neutral);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    /* ============================================ */
+    /* ACTION BUTTONS                               */
+    /* ============================================ */
+    .btn-icon {
+        background: none;
+        border: none;
+        padding: 6px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.78rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .btn-icon-edit {
+        color: var(--crimson);
+    }
+
+        .btn-icon-edit:hover {
+            background: var(--crimson);
+            color: white;
+        }
+
+    /* Delete keeps semantic red — destructive action */
+    .btn-icon-delete {
+        color: var(--state-danger-light);
+    }
+
+        .btn-icon-delete:hover {
+            background: var(--state-danger-light);
+            color: white;
+        }
+
+    /* ============================================ */
+    /* EMPTY STATE                                  */
+    /* ============================================ */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+    }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+            color: var(--crimson);
+            display: block;
+        }
+
+        .empty-state h6 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+</style>
+
+<div class="container-fluid py-4">
+    <partial name="_AdminBackLink" />
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fas fa-allergies"></i> Manage Allergies
+        </h1>
+        <div class="d-flex gap-2">
+            <a asp-action="DeletedAllergies" class="btn-add admin-action admin-action--neutral" title="Inactive Records">
+                <i class="fas fa-trash-restore"></i> Inactive Records
+            </a>
+            <a asp-action="CreateAllergy" class="btn-add admin-action admin-action--primary">
+                <i class="fas fa-plus"></i> Add Allergy
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Search Panel -->
+    <div class="search-panel">
+        <div class="row align-items-center g-3">
+            <div class="col-md-8">
+                <input type="text" id="liveSearchInput" class="search-box"
+                       placeholder="Search allergies by name, category, or reaction..."
+                       autocomplete="off" oninput="filterAllergies()" />
+            </div>
+            <div class="col-md-4 text-md-end">
+                <span class="count-pill">
+                    <i class="fas fa-allergies"></i>
+                    Showing <strong id="visibleCount">@activeCount</strong> of <strong>@activeCount</strong>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Panel -->
+    <div class="master-panel">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="allergy-table" id="allergyTable">
+                    <thead>
+                        <tr>
+                            <th scope="col">Allergy</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Common Reactions</th>
+                            <th scope="col">Patients</th>
+                            <th class="text-center" scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var allergy in Model)
+                        {
+                            <tr class="allergy-row"
+                                data-search="@(($"{allergy.AllergyName} {allergy.CategoryName} {allergy.CommonReactions}").ToLower())">
+                                <td>
+                                    <span class="allergy-name">
+                                        <i class="fas fa-allergies"></i> @allergy.AllergyName
+                                    </span>
+                                    @if (!string.IsNullOrEmpty(allergy.Description))
+                                    {
+                                        <div class="allergy-desc">@allergy.Description</div>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="category-badge">
+                                        <i class="fas fa-folder"></i> @allergy.CategoryName
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(allergy.CommonReactions))
+                                    {
+                                        <span class="reaction-badge" title="@allergy.CommonReactions">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            @(allergy.CommonReactions.Length > 40
+                                                                            ? allergy.CommonReactions.Substring(0, 40) + "…"
+                                                                            : allergy.CommonReactions)
+                            </span>
+                                                        }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size: 0.78rem;">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (allergy.PatientCount > 0)
+                                    {
+                                        <span class="patient-badge">
+                                            <i class="fas fa-user-injured"></i> @allergy.PatientCount
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="patient-badge-empty">0</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="EditAllergy" asp-route-id="@allergy.Id"
+                                       class="btn-icon btn-icon-edit admin-action admin-action--edit admin-action--compact" title="Edit" aria-label="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button type="button" class="btn-icon btn-icon-delete admin-action admin-action--warning admin-action--compact" title="Deactivate"
+                                            onclick="openDeleteAllergyModal(@allergy.Id, @System.Text.Json.JsonSerializer.Serialize(allergy.AllergyName));" aria-label="Deactivate">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <!-- No Results -->
+                <div id="noResults" class="empty-state" style="display:none;">
+                    <i class="fas fa-search-minus"></i>
+                    <h6>No allergies found</h6>
+                    <p>Try a different search term.</p>
+                    <button class="btn btn-add admin-action admin-action--neutral" onclick="clearSearch()">
+                        <i class="fas fa-undo"></i> Clear Search
+                    </button>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-allergies"></i>
+                <h6>No allergies yet</h6>
+                <p>Click "Add Allergy" to create your first one.</p>
+                <a asp-action="CreateAllergy" class="btn btn-add admin-action admin-action--primary">
+                    <i class="fas fa-plus"></i> Add Allergy
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- MODAL: Delete Allergy Confirmation           -->
+<!-- ============================================ -->
+<div class="modal fade admin-confirm--warning" id="deleteAllergyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, var(--state-danger-dark) 0%, var(--state-danger-light) 100%); color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-trash me-2"></i> Deactivate Allergy
+                </h5>
+                <button type="button" class="btn-close " data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <p class="mb-0">Deactivate <strong id="deleteAllergyName">-</strong>? Existing patient records and links will be retained. You can reactivate this entry from the inactive records.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary admin-action admin-action--neutral" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteAllergyForm" asp-action="DeleteAllergy" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="deleteAllergyId" />
+                    <button type="submit" class="btn text-white admin-action admin-action--warning">
+                        <i class="fas fa-trash me-1"></i> Deactivate
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterAllergies() {
+            var searchTerm = document.getElementById('liveSearchInput').value.toLowerCase().trim();
+            var rows = document.querySelectorAll('.allergy-row');
+            var visibleCount = 0;
+
+            rows.forEach(function (row) {
+                var searchText = row.getAttribute('data-search') || '';
+                if (searchText.includes(searchTerm)) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            document.getElementById('visibleCount').textContent = visibleCount;
+
+            var noResults = document.getElementById('noResults');
+            var table = document.getElementById('allergyTable');
+            if (visibleCount === 0 && rows.length > 0) {
+                noResults.style.display = 'block';
+                table.style.display = 'none';
+            } else {
+                noResults.style.display = 'none';
+                table.style.display = '';
+            }
+        }
+
+        function clearSearch() {
+            document.getElementById('liveSearchInput').value = '';
+            filterAllergies();
+            document.getElementById('liveSearchInput').focus();
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('liveSearchInput').focus();
+        });
+
+        // ============================================
+        // OPEN DELETE ALLERGY MODAL
+        // ============================================
+        function openDeleteAllergyModal(allergyId, allergyName) {
+            document.getElementById('deleteAllergyId').value = allergyId;
+            document.getElementById('deleteAllergyName').textContent = allergyName;
+            var modal = new bootstrap.Modal(document.getElementById('deleteAllergyModal'));
+            modal.show();
+        }
+    </script>
+}

@@ -1,0 +1,721 @@
+﻿@model ManageAllergiesViewModel
+<partial name="_AdminConsistencyStyles" />
+
+@{
+    ViewData["Title"] = "Manage Allergies";
+    var selectedCategory = Model.SelectedCategoryId.HasValue
+        ? Model.Categories.FirstOrDefault(c => c.CategoryAllergyId == Model.SelectedCategoryId.Value)
+        : Model.Categories.FirstOrDefault();
+}
+
+<style>
+    :root {
+        /* Brand */
+        --crimson: #b52b49;
+        --crimson-dark: #94223b;
+        --crimson-light: #c93044;
+        --crimson-tint: rgba(181, 43, 73, 0.12);
+        --crimson-tint-soft: rgba(181, 43, 73, 0.06);
+        --crimson-tint-border: rgba(181, 43, 73, 0.15);
+        /* Neutrals */
+        --card-white: #ffffff;
+        --border-light: #e5e7eb;
+        --background-gray: #f8f9fa;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        /* Semantic */
+        --state-danger: #b91c1c;
+        --state-danger-dark: #7f1d1d;
+        --state-danger-light: #dc2626;
+    }
+
+    /* ============================================ */
+    /* MASTER PANELS                                */
+    /* ============================================ */
+    .master-panel {
+        background: var(--card-white);
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+        padding: 1.5rem;
+        height: 100%;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .section-title {
+        color: var(--crimson);
+        font-weight: 700;
+        font-size: 1.05rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+    }
+
+        .section-title i {
+            color: var(--crimson);
+        }
+
+    /* ============================================ */
+    /* PAGE BADGE                                   */
+    /* ============================================ */
+    .page-badge {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 8px 16px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* ============================================ */
+    /* CATEGORY LIST                                */
+    /* ============================================ */
+    .category-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.15s;
+        margin-bottom: 4px;
+        border-left: 3px solid transparent;
+    }
+
+        .category-item:hover {
+            background-color: var(--background-gray);
+        }
+
+        .category-item.active {
+            background: linear-gradient(90deg, var(--crimson-tint-soft) 0%, transparent 100%);
+            border-left-color: var(--crimson);
+            color: var(--crimson);
+            font-weight: 600;
+        }
+
+    .category-count {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 2px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .category-item.active .category-count {
+        background: var(--crimson);
+        color: white;
+    }
+
+    /* Inline folder icon in category items */
+    .category-item .fa-folder {
+        color: var(--crimson) !important;
+    }
+
+    /* ============================================ */
+    /* ICON BUTTONS                                 */
+    /* ============================================ */
+    .btn-icon {
+        background: none;
+        border: none;
+        padding: 4px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-icon-edit {
+        color: var(--crimson);
+    }
+
+        .btn-icon-edit:hover {
+            background: var(--crimson);
+            color: white;
+        }
+
+    /* Delete keeps semantic red */
+    .btn-icon-delete {
+        color: var(--state-danger-light);
+    }
+
+        .btn-icon-delete:hover {
+            background: var(--state-danger-light);
+            color: white;
+        }
+
+    /* ============================================ */
+    /* BUTTONS                                      */
+    /* ============================================ */
+    .btn-add {
+        background: none;
+        border: 1px solid var(--border-light);
+        color: var(--crimson);
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+        .btn-add:hover {
+            background: var(--crimson);
+            color: white;
+            border-color: var(--crimson);
+        }
+
+    .btn-crimson-custom {
+        background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson-light) 100%);
+        color: white;
+        padding: 10px 22px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 2px 6px rgba(181, 43, 73, 0.25);
+    }
+
+        .btn-crimson-custom:hover {
+            background: linear-gradient(135deg, #4a0c1f 0%, var(--crimson-dark) 100%);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(181, 43, 73, 0.35);
+        }
+
+    /* ============================================ */
+    /* ALLERGY ROWS                                 */
+    /* ============================================ */
+    .allergy-row {
+        border-bottom: 1px solid var(--border-light);
+        padding: 16px 0;
+        transition: background 0.15s;
+    }
+
+        .allergy-row:last-child {
+            border-bottom: none;
+        }
+
+        .allergy-row:hover {
+            background: var(--background-gray);
+            border-radius: 8px;
+            margin: 0 -8px;
+            padding: 16px 8px;
+        }
+
+    .patient-badge {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    /* ============================================ */
+    /* REACTION BADGE                               */
+    /* ============================================ */
+    .reaction-badge {
+        background: var(--crimson-tint-soft);
+        color: var(--crimson-dark);
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.68rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        max-width: 100%;
+    }
+
+    /* ============================================ */
+    /* FILTER BAR / SEARCH                          */
+    /* ============================================ */
+    .filter-bar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 16px;
+    }
+
+    .search-box {
+        flex: 1;
+        min-width: 200px;
+        background: var(--background-gray);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.85rem;
+        transition: all 0.2s;
+    }
+
+        .search-box:focus {
+            border-color: var(--crimson);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(181, 43, 73, 0.1);
+            background: white;
+        }
+
+    /* ============================================ */
+    /* MODAL HEADERS                                */
+    /* ============================================ */
+
+    /* Add modals — crimson */
+    .modal-header-custom {
+        background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson-light) 100%);
+        padding: 16px 20px;
+    }
+
+        .modal-header-custom h5 {
+            color: white;
+            font-weight: 600;
+            margin: 0;
+        }
+
+    /* Delete modals — semantic red */
+    .modal-header-danger {
+        background: linear-gradient(135deg, var(--state-danger-dark) 0%, var(--state-danger-light) 100%);
+        padding: 16px 20px;
+    }
+
+        .modal-header-danger h5 {
+            color: white;
+            font-weight: 600;
+            margin: 0;
+        }
+
+    /* ============================================ */
+    /* FORM CONTROLS                                */
+    /* ============================================ */
+    .form-label-custom {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+        letter-spacing: 0.5px;
+    }
+
+    .form-control-custom {
+        background: var(--background-gray);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 0.85rem;
+        width: 100%;
+        transition: all 0.2s;
+    }
+
+        .form-control-custom:focus {
+            border-color: var(--crimson);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(181, 43, 73, 0.1);
+            background: white;
+        }
+
+    /* ============================================ */
+    /* EMPTY STATES                                 */
+    /* ============================================ */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+    }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+            color: var(--crimson);
+            display: block;
+        }
+
+        .empty-state h6 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+</style>
+
+<div class="container-fluid py-4">
+    <partial name="_AdminBackLink" />
+    <!-- Page Badge -->
+    <header class="page-header"><h1><i class="fas fa-allergies"></i> Manage Allergies</h1></header>
+
+    <div class="row g-4">
+        <!-- ============================================ -->
+        <!-- LEFT PANEL: Categories                        -->
+        <!-- ============================================ -->
+        <div class="col-lg-4">
+            <div class="master-panel">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="section-title">
+                        <i class="fas fa-folder"></i> Allergy Categories
+                    </h5>
+                    <div class="d-flex gap-2">
+                        <a asp-controller="CategoryAllergy" asp-action="DeletedCategories"
+                           class="btn-add admin-action admin-action--neutral" title="Inactive Records" aria-label="Inactive Records">
+                            <i class="fas fa-trash-restore"></i>
+                        </a>
+                        <button class="btn btn-add admin-action admin-action--primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                            <i class="fas fa-plus"></i> Add
+                        </button>
+                    </div>
+                </div>
+
+                <div id="categoryList">
+                    @if (Model.Categories.Any())
+                    {
+                        @foreach (var category in Model.Categories)
+                        {
+                            var isSelected = (selectedCategory != null && category.CategoryAllergyId == selectedCategory.CategoryAllergyId);
+                            <div class="category-item @(isSelected ? "active" : "")"
+                                 data-category-id="@category.CategoryAllergyId"
+                                 data-category-name="@category.CategoryName"
+                                 onclick="selectCategory(this)">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="fas fa-folder"></i>
+                                    <span>@category.CategoryName</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="category-count">@category.AllergyCount</span>
+                                    <a asp-controller="CategoryAllergy" asp-action="Edit" asp-route-id="@category.CategoryAllergyId"
+                                       class="btn-icon btn-icon-edit admin-action admin-action--edit admin-action--compact" onclick="event.stopPropagation();" title="Edit" aria-label="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <!-- Soft-delete via modal -->
+                                    <button type="button" class="btn-icon btn-icon-delete admin-action admin-action--warning admin-action--compact" title="Deactivate"
+                                            onclick="event.stopPropagation(); openDeleteCategoryModal(@category.CategoryAllergyId, @System.Text.Json.JsonSerializer.Serialize(category.CategoryName));" aria-label="Deactivate">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="fas fa-folder-open"></i>
+                            <h6>No categories yet</h6>
+                            <p>Click "Add" to create your first one.</p>
+                            <button class="btn btn-add admin-action admin-action--primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                                <i class="fas fa-plus"></i> Add Category
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- RIGHT PANEL: Allergies                        -->
+        <!-- ============================================ -->
+        <div class="col-lg-8">
+            <div class="master-panel">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="section-title">
+                        <i class="fas fa-allergies"></i>
+                        Allergies — <span id="currentCategoryName" style="color: var(--text-dark); font-weight: 500;">@(selectedCategory?.CategoryName ?? "All")</span>
+                    </h5>
+                    <div class="d-flex gap-2">
+                        <a asp-action="DeletedAllergies" class="btn-add admin-action admin-action--neutral" title="Inactive Records">
+                            <i class="fas fa-trash-restore"></i> Inactive
+                        </a>
+                        <button class="btn btn-add admin-action admin-action--primary" data-bs-toggle="modal" data-bs-target="#addAllergyModal">
+                            <i class="fas fa-plus"></i> Add Allergy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search -->
+                <div class="filter-bar">
+                    <input type="text" id="allergySearch" class="search-box"
+                           placeholder="Search allergies..." onkeyup="filterAllergies()" />
+                </div>
+
+                <!-- Column Headers -->
+                <div class="row text-uppercase text-muted small fw-bold border-bottom pb-2"
+                     style="font-size: 0.7rem; letter-spacing: 0.5px;">
+                    <div class="col-md-4">Allergy</div>
+                    <div class="col-md-4">Common Reactions</div>
+                    <div class="col-md-2 text-center">Patients</div>
+                    <div class="col-md-2 text-center">Actions</div>
+                </div>
+
+                <!-- Allergy Rows -->
+                <div id="allergiesList">
+                    @if (Model.AllAllergies.Any())
+                    {
+                        @foreach (var allergy in Model.AllAllergies)
+                        {
+                            <div class="allergy-row row align-items-center"
+                                 data-category-id="@allergy.CategoryAllergyId"
+                                 data-allergy-name="@allergy.AllergyName.ToLower()"
+                                 style="display: @(selectedCategory == null || allergy.CategoryAllergyId == selectedCategory.CategoryAllergyId ? "flex" : "none");">
+                                <div class="col-md-4">
+                                    <strong>@allergy.AllergyName</strong>
+                                    @if (!string.IsNullOrEmpty(allergy.Description))
+                                    {
+                                        <br />
+                                        <small class="text-muted">@allergy.Description</small>
+                                    }
+                                </div>
+                                <div class="col-md-4">
+                                    @if (!string.IsNullOrEmpty(allergy.CommonReactions))
+                                    {
+                                        <span class="reaction-badge" title="@allergy.CommonReactions">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            @(allergy.CommonReactions.Length > 45
+                                                                            ? allergy.CommonReactions.Substring(0, 45) + "…"
+                                                                            : allergy.CommonReactions)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size: 0.78rem;">—</span>
+                                    }
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <span class="patient-badge">@allergy.PatientCount patients</span>
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <a asp-action="EditAllergy" asp-route-id="@allergy.AllergyId"
+                                       class="btn-icon btn-icon-edit admin-action admin-action--edit admin-action--compact" title="Edit" aria-label="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <!-- Soft-delete via modal -->
+                                    <button type="button" class="btn-icon btn-icon-delete admin-action admin-action--warning admin-action--compact" title="Deactivate"
+                                            onclick="openDeleteAllergyModal(@allergy.AllergyId, @System.Text.Json.JsonSerializer.Serialize(allergy.AllergyName));" aria-label="Deactivate">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="fas fa-allergies"></i>
+                            <h6>No allergies yet</h6>
+                            <p>Click "Add Allergy" to create your first one.</p>
+                            <button class="btn btn-add admin-action admin-action--primary" data-bs-toggle="modal" data-bs-target="#addAllergyModal">
+                                <i class="fas fa-plus"></i> Add Allergy
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- MODAL: Add Category                          -->
+<!-- ============================================ -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-controller="CategoryAllergy" asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header-custom">
+                    <h5><i class="fas fa-plus-circle me-2"></i>Add Allergy Category</h5>
+                </div>
+                <div class="modal-body" style="padding: 20px;">
+                    <div class="mb-3">
+                        <label class="form-label-custom">Category Name <span class="text-danger">*</span></label>
+                        <input name="CategoryName" class="form-control-custom" required
+                               placeholder="e.g., Food, Drug, Environmental" maxlength="50" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-custom">Description <span class="text-danger">*</span></label>
+                        <textarea name="Description" class="form-control-custom" rows="2"
+                                  placeholder="Short description..." maxlength="200" required data-val="true" data-val-required="Description is required."></textarea>
+                    </div>
+                    <input type="hidden" name="IsActive" value="true" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary admin-action admin-action--neutral" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-crimson-custom admin-action admin-action--primary">
+                        <i class="fas fa-save"></i> Save Category
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- MODAL: Add Allergy                           -->
+<!-- ============================================ -->
+<div class="modal fade" id="addAllergyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="CreateAllergy" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header-custom">
+                    <h5><i class="fas fa-plus-circle me-2"></i>Add Allergy</h5>
+                </div>
+                <div class="modal-body" style="padding: 20px;">
+                    <div class="mb-3">
+                        <label class="form-label-custom">Category <span class="text-danger">*</span></label>
+                        <select name="CategoryAllergyId" class="form-control-custom" required>
+                            <option value="">Select an allergy category</option>
+                            @foreach (var cat in Model.Categories)
+                            {
+                                <option value="@cat.CategoryAllergyId">
+                                    @cat.CategoryName
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-custom">Allergy Name <span class="text-danger">*</span></label>
+                        <input name="AllergyName" class="form-control-custom" required
+                               placeholder="e.g., Peanuts, Penicillin" maxlength="100" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-custom">Description <span class="text-danger">*</span></label>
+                        <textarea name="Description" class="form-control-custom" rows="2" maxlength="500" required data-val="true" data-val-required="Description is required."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-custom">Common Reactions <span class="field-hint">(optional)</span></label>
+                        <textarea name="CommonReactions" class="form-control-custom" rows="2"
+                                  placeholder="e.g., Rash, hives, swelling, anaphylaxis" maxlength="500"></textarea>
+                        <small class="text-muted" style="font-size: 0.72rem;">
+                            General reference — what this allergen typically causes.
+                        </small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary admin-action admin-action--neutral" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-crimson-custom admin-action admin-action--primary">
+                        <i class="fas fa-save"></i> Save Allergy
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- MODAL: Deactivate Category Confirmation          -->
+<!-- ============================================ -->
+<div class="modal fade admin-confirm--warning" id="deleteCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header-danger">
+                <h5><i class="fas fa-trash me-2"></i>Deactivate Category</h5>
+                <button type="button" class="btn-close " data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <p class="mb-0">Deactivate category <strong id="deleteCategoryName">-</strong>? Its entries will be unavailable for new patient selections until this category is reactivated. Existing patient records and links will be retained. You can reactivate this entry from the inactive records.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary admin-action admin-action--neutral" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteCategoryForm" asp-controller="CategoryAllergy" asp-action="Delete" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="deleteCategoryId" />
+                    <button type="submit" class="btn text-white admin-action admin-action--warning">
+                        <i class="fas fa-trash me-1"></i> Deactivate
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- MODAL: Delete Allergy Confirmation           -->
+<!-- ============================================ -->
+<div class="modal fade admin-confirm--warning" id="deleteAllergyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header-danger">
+                <h5><i class="fas fa-trash me-2"></i>Deactivate Allergy</h5>
+                <button type="button" class="btn-close " data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <p class="mb-0">Deactivate <strong id="deleteAllergyName">-</strong>? Existing patient records and links will be retained. You can reactivate this entry from the inactive records.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary admin-action admin-action--neutral" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteAllergyForm" asp-action="DeleteAllergy" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="deleteAllergyId" />
+                    <button type="submit" class="btn text-white admin-action admin-action--warning">
+                        <i class="fas fa-trash me-1"></i> Deactivate
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function selectCategory(element) {
+            document.querySelectorAll('.category-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+
+            var categoryId = element.getAttribute('data-category-id');
+            var categoryName = element.getAttribute('data-category-name');
+
+            document.getElementById('currentCategoryName').textContent = categoryName;
+
+            document.querySelectorAll('.allergy-row').forEach(row => {
+                row.style.display = row.getAttribute('data-category-id') === categoryId ? 'flex' : 'none';
+            });
+
+            document.getElementById('allergySearch').value = '';
+        }
+
+        function filterAllergies() {
+            var searchTerm = document.getElementById('allergySearch').value.toLowerCase();
+            var activeCategory = document.querySelector('.category-item.active');
+            var activeCategoryId = activeCategory ? activeCategory.getAttribute('data-category-id') : null;
+
+            document.querySelectorAll('.allergy-row').forEach(row => {
+                var name = row.getAttribute('data-allergy-name');
+                var categoryId = row.getAttribute('data-category-id');
+                var matchesSearch = name.includes(searchTerm);
+                var matchesCategory = !activeCategoryId || categoryId === activeCategoryId;
+
+                row.style.display = (matchesSearch && matchesCategory) ? 'flex' : 'none';
+            });
+        }
+
+        // ============================================
+        // OPEN DELETE CATEGORY MODAL
+        // ============================================
+        function openDeleteCategoryModal(categoryId, categoryName) {
+            document.getElementById('deleteCategoryId').value = categoryId;
+            document.getElementById('deleteCategoryName').textContent = categoryName;
+            var modal = new bootstrap.Modal(document.getElementById('deleteCategoryModal'));
+            modal.show();
+        }
+
+        // ============================================
+        // OPEN DELETE ALLERGY MODAL
+        // ============================================
+        function openDeleteAllergyModal(allergyId, allergyName) {
+            document.getElementById('deleteAllergyId').value = allergyId;
+            document.getElementById('deleteAllergyName').textContent = allergyName;
+            var modal = new bootstrap.Modal(document.getElementById('deleteAllergyModal'));
+            modal.show();
+        }
+    </script>
+}

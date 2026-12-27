@@ -1,0 +1,85 @@
+﻿@model NMHL.Models.ViewModels.EditableStaffProfileViewModel
+<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+<div class="hema-profile container-fluid py-4">
+    <div class="page-header"><a asp-controller="@Model.DashboardController" asp-action="Dashboard">Dashboard</a> / Profile</div>
+    <div class="profile-card">
+        <partial name="_ProfileHeader" model='("")' />
+        <div class="card-body-custom">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+            }
+            <form asp-controller="ProfileEditor" asp-action="Save" method="post">
+                <div asp-validation-summary="All" class="validation-message mb-3"></div>
+                @if (Model.ShowName)
+                {
+                    <div class="form-section-title">Account Details</div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="FirstName" class="form-label-custom"></label>
+                                <input asp-for="FirstName" class="form-control-custom" maxlength="50" required />
+                                <span asp-validation-for="FirstName" class="validation-message"></span>
+                            </div>
+                        </div><div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="LastName" class="form-label-custom"></label>
+                            <input asp-for="LastName" class="form-control-custom" maxlength="50" required />
+                            <span asp-validation-for="LastName" class="validation-message"></span>
+                        </div>
+                    </div>
+                </div>
+            }
+            @if (Model.ShowHpcsa)
+            {
+                <div class="mb-3">
+                    <label asp-for="HPCSANumber" class="form-label-custom"></label>
+                    @if (Model.HpcsaReadOnly)
+                    {
+                        <input asp-for="HPCSANumber" class="form-control-custom" maxlength="8"
+                               readonly aria-readonly="true" tabindex="-1"
+                               style="background:#f3f4f6;color:#6b7280;cursor:not-allowed;"
+                               title="Your HPCSA number can only be changed by a manager." />
+                        <p class="field-hint">Your HPCSA number can only be changed by a manager.</p>
+                    }
+                    else
+                    {
+                        <input asp-for="HPCSANumber" class="form-control-custom" maxlength="8" required />
+                        <span asp-validation-for="HPCSANumber" class="validation-message"></span>
+                    }
+                </div>
+            }
+            @if (Model.ShowEmployee)
+            {
+                <div class="mb-3">
+                    <label asp-for="EmployeeNumber" class="form-label-custom"></label>
+                    <input asp-for="EmployeeNumber" class="form-control-custom" maxlength="8" required />
+                    <span asp-validation-for="EmployeeNumber" class="validation-message"></span>
+                </div>
+            }
+            <div class="form-section-divider"></div><div class="form-section-title">Contact Information</div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label-custom"></label>
+                        <input asp-for="Email" class="form-control-custom" maxlength="50" type="email" autocomplete="email" />
+                        <span asp-validation-for="Email" class="validation-message"></span>
+                    </div><p class="field-hint">Use this email address to sign in.</p>
+                </div><div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="PhoneNumber" class="form-label-custom"></label>
+                    <input asp-for="PhoneNumber" class="form-control-custom" maxlength="10" type="tel" inputmode="numeric" autocomplete="tel" pattern="0[0-9]{9}" />
+                    <span asp-validation-for="PhoneNumber" class="validation-message"></span>
+                </div>
+            </div>
+        </div>
+        <div class="form-section-divider"></div><div class="form-section-title">Security</div>
+        <a asp-controller="Account" asp-action="ChangePassword" class="btn-outline-crimson"><i class="fas fa-key"></i> Change Password</a>
+        <div class="actions-bar">
+            <a asp-controller="@Model.DashboardController" asp-action="Dashboard" class="btn-secondary-custom">Back to Dashboard</a>
+            <button type="submit" class="btn-crimson-custom">Update Profile</button>
+        </div>
+    </form>
+</div>
+</div>
+</div>

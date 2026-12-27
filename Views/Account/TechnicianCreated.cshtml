@@ -1,0 +1,46 @@
+﻿@model TechnicianCreatedViewModel
+
+@{
+    Layout = null;
+}
+
+<div class="modal-header" style="background: #b02a37; color: white;">
+    <h5 class="modal-title text-white">
+        <i class="fas fa-envelope me-2"></i> Email Preview
+    </h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<div class="modal-body" style="background-color: #f8f9fa;">
+
+    <div class="alert alert-success d-flex align-items-center mb-3">
+        <i class="fas fa-check-circle me-2"></i>
+        <span>Email sent to: <strong>@Model.Email</strong></span>
+    </div>
+
+    <div class="mb-3">
+        <strong>Subject:</strong> Welcome to NMHL Medical System - Your Technician Account Details
+    </div>
+
+    <div style="background-color: white; border: 1px solid #ddd; border-radius: 5px; padding: 20px; font-family: Arial, sans-serif;">
+        <p>Dear @Model.FirstName @Model.LastName,</p>
+
+        <p>Your account has been created on the NMHL Medical System.</p>
+
+        <div style="border-left: 4px solid #b02a37; padding: 12px 15px; background-color: #f8f9fa; margin: 15px 0;">
+            <p style="margin: 0;"><strong>Username:</strong> @Model.Email</p>
+            <p style="margin: 8px 0 0 0;"><strong>Employee Number:</strong> @Model.EmployeeNumber</p>
+            <p style="margin: 8px 0 0 0;"><strong>Password:</strong> <span style="font-family: monospace;">********</span></p>
+        </div>
+
+        <p><strong>Please change your password at first login for security purposes.</strong></p>
+
+        <p>You can access the system at: <a href="https://localhost:7021/Account/Login" style="color: #b02a37; text-decoration: underline;">https://localhost:7021/Account/Login</a></p>
+
+        <p>Regards,<br />NMB Haematology Laboratory Team</p>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+</div>

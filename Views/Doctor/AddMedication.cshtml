@@ -1,0 +1,596 @@
+﻿@model NMHL.Models.ViewModels.DoctorAddPatientMedicationViewModel
+
+@{
+    ViewData["Title"] = "Add Medication";
+}
+
+<style>
+    /* Scoped to this page so these styles do not affect other Doctor views. */
+    .doctor-medication-page {
+        --med-crimson: #a01e2d;
+        --med-crimson-dark: #7a1522;
+        --med-crimson-light: #c93044;
+        --med-crimson-soft: rgba(160, 30, 45, 0.07);
+        --med-border: #e5e7eb;
+        --med-text: #1f2937;
+        --med-muted: #6b7280;
+        padding: 1.5rem 0 2.5rem;
+    }
+
+    .doctor-medication-page .medication-content {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .doctor-medication-page .medication-page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.3rem;
+    }
+
+    .doctor-medication-page .medication-page-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        color: var(--med-text);
+        font-size: 1.3rem;
+        font-weight: 700;
+    }
+
+    .doctor-medication-page .medication-page-title i,
+    .doctor-medication-page .medication-section-title i {
+        color: var(--med-crimson);
+    }
+
+    .doctor-medication-page .medication-page-subtitle {
+        margin: 5px 0 0;
+        font-size: 0.81rem;
+        color: var(--med-muted);
+    }
+
+    .doctor-medication-page .medication-back,
+    .doctor-medication-page .medication-cancel {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 8px 14px;
+        border: 1px solid var(--med-border);
+        border-radius: 9px;
+        background: #fff;
+        color: var(--med-muted);
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .doctor-medication-page .medication-back:hover,
+    .doctor-medication-page .medication-cancel:hover {
+        color: var(--med-crimson);
+        background: var(--med-crimson-soft);
+    }
+
+    .doctor-medication-page .medication-card {
+        background: #fff;
+        border: 1px solid var(--med-border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .doctor-medication-page .medication-card-header {
+        padding: 1rem 1.4rem;
+        border-bottom: 1px solid var(--med-border);
+        background: linear-gradient(90deg, var(--med-crimson-soft), #fff);
+    }
+
+    .doctor-medication-page .medication-card-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0;
+        font-size: 0.96rem;
+        font-weight: 700;
+        color: var(--med-text);
+    }
+
+    .doctor-medication-page .medication-card-title i {
+        color: var(--med-crimson);
+    }
+
+    .doctor-medication-page .medication-card-description {
+        margin: 5px 0 0;
+        color: var(--med-muted);
+        font-size: 0.76rem;
+    }
+
+    .doctor-medication-page .medication-card-body {
+        padding: 1.5rem 1.4rem 0;
+    }
+
+    .doctor-medication-page .medication-section {
+        padding-bottom: 1.4rem;
+        margin-bottom: 1.4rem;
+        border-bottom: 1px solid var(--med-border);
+    }
+
+    .doctor-medication-page .medication-section:last-child {
+        margin-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .doctor-medication-page .medication-section-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 1rem;
+        color: var(--med-text);
+        font-size: 0.87rem;
+        font-weight: 700;
+    }
+
+    .doctor-medication-page .form-label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--med-text);
+        font-size: 0.79rem;
+        font-weight: 600;
+    }
+
+    .doctor-medication-page .required-indicator {
+        color: var(--med-crimson);
+    }
+
+    .doctor-medication-page .form-select,
+    .doctor-medication-page .form-control {
+        width: 100%;
+        min-height: 40px;
+        border: 1px solid #d9dde3;
+        border-radius: 9px;
+        padding: 9px 11px;
+        background-color: #fff;
+        color: var(--med-text);
+        font-size: 0.83rem;
+    }
+
+    .doctor-medication-page .form-select:focus,
+    .doctor-medication-page .form-control:focus {
+        border-color: rgba(160, 30, 45, 0.55);
+        box-shadow: 0 0 0 0.18rem rgba(160, 30, 45, 0.10);
+    }
+
+    .doctor-medication-page .form-select:disabled {
+        background-color: #f3f4f6;
+        color: var(--med-muted);
+    }
+
+    .doctor-medication-page textarea.form-control {
+        min-height: 80px;
+        resize: vertical;
+    }
+
+    .doctor-medication-page .field-hint {
+        display: block;
+        margin-top: 5px;
+        color: var(--med-muted);
+        font-size: 0.72rem;
+    }
+
+    .doctor-medication-page .text-danger {
+        font-size: 0.74rem;
+    }
+
+    .doctor-medication-page .medication-card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 1.1rem 1.4rem;
+        border-top: 1px solid var(--med-border);
+        background: #fff;
+    }
+
+    .doctor-medication-page .medication-submit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 19px;
+        border: 0;
+        border-radius: 9px;
+        background: linear-gradient(135deg, var(--med-crimson-dark), var(--med-crimson-light));
+        color: #fff;
+        font-size: 0.82rem;
+        font-weight: 600;
+        box-shadow: 0 2px 6px rgba(160, 30, 45, 0.20);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .doctor-medication-page .medication-submit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(160, 30, 45, 0.28);
+    }
+
+    @@media (max-width: 767.98px) {
+        .doctor-medication-page .medication-card-body {
+            padding: 1.2rem 1rem 0;
+        }
+
+        .doctor-medication-page .medication-card-header,
+        .doctor-medication-page .medication-card-footer {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .doctor-medication-page .medication-back {
+            width: 100%;
+        }
+
+        .doctor-medication-page .medication-card-footer {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .doctor-medication-page .medication-cancel,
+        .doctor-medication-page .medication-submit {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container-fluid doctor-medication-page">
+    <div class="medication-content">
+
+        <!-- Page header -->
+        <div class="medication-page-header">
+            <div>
+                <h4 class="medication-page-title">
+                    <i class="fas fa-pills" aria-hidden="true"></i>
+                    Add Medication
+                </h4>
+                <p class="medication-page-subtitle">
+                    Record medication in the patient's medical history.
+                </p>
+            </div>
+
+            <a asp-controller="Doctor"
+               asp-action="PatientDetails"
+               asp-route-id="@Model.PatientId"
+               class="medication-back">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                Patient Record
+            </a>
+        </div>
+
+        <form asp-controller="Doctor" asp-action="AddMedication" method="post">
+            @Html.AntiForgeryToken()
+            <input asp-for="PatientId" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="medication-card">
+                <div class="medication-card-header">
+                    <h5 class="medication-card-title">
+                        <i class="fas fa-prescription-bottle-alt" aria-hidden="true"></i>
+                        Medication Details
+                    </h5>
+                    <p class="medication-card-description">
+                        Select the medication and record how the patient takes it.
+                    </p>
+                </div>
+
+                <div class="medication-card-body">
+
+                    <!-- Medication category and medication -->
+                    <section class="medication-section" aria-labelledby="medication-information-heading">
+                        <h6 id="medication-information-heading" class="medication-section-title">
+                            <i class="fas fa-capsules" aria-hidden="true"></i>
+                            Medication Information
+                        </h6>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label asp-for="CategoryMedicationId" class="form-label">
+                                    Medication Category <span class="required-indicator">*</span>
+                                </label>
+                                <select asp-for="CategoryMedicationId"
+                                        id="medicationCategory"
+                                        class="form-select">
+                                    <option value="">-- Select Category --</option>
+                                    @if (ViewBag.MedicationCategories != null)
+                                    {
+                                        foreach (var category in ViewBag.MedicationCategories)
+                                        {
+                                            <option value="@category.CategoryMedicationId">@category.CategoryName</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="CategoryMedicationId" class="text-danger"></span>
+                                <small class="field-hint">Choose a category to see available medications.</small>
+                            </div>
+
+                            <div class="col-md-8">
+                                <label asp-for="MedicationId" class="form-label">
+                                    Medication <span class="required-indicator">*</span>
+                                </label>
+                                <select asp-for="MedicationId"
+                                        id="medicationSelect"
+                                        class="form-select">
+                                    <option value="">
+                                        @(Model.CategoryMedicationId.HasValue
+                                            ? "-- Select Medication --"
+                                            : "-- Select a category first --")
+                                    </option>
+                                    @if (ViewBag.Medications != null)
+                                    {
+                                        foreach (var medication in ViewBag.Medications)
+                                        {
+                                            <option value="@medication.MedicationId">@medication.MedicationName</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="MedicationId" class="text-danger"></span>
+                                <small class="field-hint" id="medicationLoadMessage" aria-live="polite">
+                                    Medications are displayed alphabetically for the selected category.
+                                </small>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Dosage, frequency, timing -->
+                    <section class="medication-section" aria-labelledby="medication-administration-heading">
+                        <h6 id="medication-administration-heading" class="medication-section-title">
+                            <i class="fas fa-clock" aria-hidden="true"></i>
+                            Dosage &amp; Administration
+                        </h6>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label asp-for="Dosage" class="form-label">
+                                    Dosage <span class="required-indicator">*</span>
+                                </label>
+                                <input asp-for="Dosage" class="form-control" placeholder="e.g. 500 mg" />
+                                <span asp-validation-for="Dosage" class="text-danger"></span>
+                                <small class="field-hint">Amount taken per dose.</small>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Frequency" class="form-label">
+                                    Frequency <span class="required-indicator">*</span>
+                                </label>
+                                <select asp-for="Frequency" class="form-select">
+                                    <option value="">-- Select Frequency --</option>
+                                    <option>Once daily</option>
+                                    <option>Twice daily</option>
+                                    <option>Three times daily</option>
+                                    <option>Four times daily</option>
+                                    <option>Every 4 hours</option>
+                                    <option>Every 6 hours</option>
+                                    <option>Every 8 hours</option>
+                                    <option>As needed</option>
+                                    <option>Weekly</option>
+                                    <option>Monthly</option>
+                                </select>
+                                <span asp-validation-for="Frequency" class="text-danger"></span>
+                                <small class="field-hint">How often it is taken.</small>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Timing" class="form-label">Timing <span class="required-indicator">*</span></label>
+                                <select asp-for="Timing" class="form-select" required>
+                                    <option value="">-- Select Timing --</option>
+                                    <option>With meals</option>
+                                    <option>Before meals</option>
+                                    <option>After meals</option>
+                                    <option>On empty stomach</option>
+                                    <option>Morning</option>
+                                    <option>Evening</option>
+                                    <option>Before bed</option>
+                                    <option>Morning &amp; evening</option>
+                                    <option>As needed</option>
+                                    <option>Any time</option>
+                                </select>
+                                <span asp-validation-for="Timing" class="text-danger"></span>
+                                <small class="field-hint">When the medication is taken (optional).</small>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Treatment period -->
+                    <section class="medication-section" aria-labelledby="medication-treatment-heading">
+                        <h6 id="medication-treatment-heading" class="medication-section-title">
+                            <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                            Treatment Period
+                        </h6>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="StartDate" class="form-label">
+                                    Start Date <span class="required-indicator">*</span>
+                                </label>
+                                <input asp-for="StartDate" type="date" class="form-control" />
+                                <span asp-validation-for="StartDate" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="EndDate" class="form-label">End Date</label>
+                                <input asp-for="EndDate" type="date" class="form-control" />
+                                <span asp-validation-for="EndDate" class="text-danger"></span>
+                                <small class="field-hint">Leave blank if the patient is still taking this medication.</small>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Notes -->
+                    <section class="medication-section" aria-labelledby="medication-notes-heading">
+                        <h6 id="medication-notes-heading" class="medication-section-title">
+                            <i class="fas fa-file-medical" aria-hidden="true"></i>
+                            Additional Notes
+                        </h6>
+                        <label asp-for="Notes" class="form-label">Notes (optional)</label>
+                        <textarea asp-for="Notes"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Enter any additional medication notes or instructions..."></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                        <small class="field-hint">Optional additional clinical information.</small>
+                    </section>
+                </div>
+
+                <div class="medication-card-footer">
+                    <a asp-controller="Doctor"
+                       asp-action="PatientDetails"
+                       asp-route-id="@Model.PatientId"
+                       class="medication-cancel">Cancel</a>
+                    <button type="submit" class="medication-submit">
+                        <i class="fas fa-save" aria-hidden="true"></i>
+                        Add Medication
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            // Keep the existing category-dependent medication selector.
+            const categorySelect = document.getElementById("medicationCategory");
+            const medicationSelect = document.getElementById("medicationSelect");
+            const medicationMessage = document.getElementById("medicationLoadMessage");
+            let currentRequest = null;
+
+            if (categorySelect && medicationSelect) {
+                medicationSelect.disabled = !categorySelect.value;
+
+                categorySelect.addEventListener("change", async function () {
+                    const categoryId = this.value;
+
+                    if (currentRequest) {
+                        currentRequest.abort();
+                    }
+
+                    medicationSelect.innerHTML = "";
+                    medicationSelect.add(new Option(
+                        categoryId ? "-- Loading medications --" : "-- Select a category first --", ""));
+                    medicationSelect.disabled = true;
+
+                    if (medicationMessage) {
+                        medicationMessage.textContent = categoryId
+                            ? "Loading medications..."
+                            : "Choose a category to see available medications.";
+                    }
+
+                    if (!categoryId) return;
+
+                    currentRequest = new AbortController();
+                    try {
+                        const response = await fetch(
+                            '@Url.Action("GetMedicationsByCategory", "Doctor")'
+                                + '?categoryId=' + encodeURIComponent(categoryId),
+                            { signal: currentRequest.signal });
+
+                        if (!response.ok) throw new Error("Could not load medications.");
+
+                        const medications = await response.json();
+                        // Ignore an out-of-date response after changing categories.
+                        if (categorySelect.value !== categoryId) return;
+
+                        medicationSelect.innerHTML = "";
+                        medicationSelect.add(new Option("-- Select Medication --", ""));
+                        medications.forEach(function (medication) {
+                            medicationSelect.add(new Option(medication.name, medication.id));
+                        });
+                        medicationSelect.disabled = false;
+
+                        if (medicationMessage) {
+                            medicationMessage.textContent = medications.length
+                                ? "Medications are displayed alphabetically for the selected category."
+                                : "No medications are available in this category.";
+                        }
+                    } catch (error) {
+                        if (error.name === "AbortError") return;
+                        medicationSelect.innerHTML = "";
+                        medicationSelect.add(new Option("-- Unable to load medications --", ""));
+                        if (medicationMessage) {
+                            medicationMessage.textContent = "Unable to load medications. Try selecting the category again.";
+                        }
+                        console.error(error);
+                    }
+                });
+            }
+
+            // Keep the end date from preceding the start date.
+            const startDate = document.getElementById("StartDate");
+            const endDate = document.getElementById("EndDate");
+
+            function updateEndDateMinimum() {
+                if (!startDate || !endDate) return;
+
+                if (startDate.value) {
+                    endDate.min = startDate.value;
+                    if (endDate.value && endDate.value < startDate.value) {
+                        endDate.value = "";
+                    }
+                } else {
+                    endDate.removeAttribute("min");
+                }
+            }
+
+            if (startDate && endDate) {
+                startDate.addEventListener("change", updateEndDateMinimum);
+                updateEndDateMinimum();
+            }
+        })();
+    </script>
+    <script>
+      // Convenience warning only. The controller still checks all duplicates on POST.
+      document.addEventListener("DOMContentLoaded", function () {
+        const dropdown = document.getElementById("medicationSelect");
+        const form = dropdown?.closest("form");
+        if (!dropdown || !form) return;
+        const save = form.querySelector('button[type="submit"]');
+        const warning = document.createElement("div");
+        warning.className = "alert alert-warning d-none mt-2";
+        warning.setAttribute("role", "status");
+        dropdown.insertAdjacentElement("afterend", warning);
+        let seq = 0;
+        async function checkExisting() {
+          const requestId = ++seq;
+          save.disabled = false;
+          warning.classList.add("d-none");
+          if (!dropdown.value) return;
+          try {
+            const qs = new URLSearchParams({
+              patientId: "@Model.PatientId", type: "Medication", catalogueItemId: dropdown.value
+            });
+            const response = await fetch('@Url.Action("CheckExistingClinicalRecord", "Doctor")' + '?' + qs);
+            if (!response.ok) return;
+            const data = await response.json();
+            if (requestId !== seq) return;
+            if (data.exists) {
+              save.disabled = true;
+              warning.classList.remove("d-none");
+              warning.textContent = "Already recorded for this patient (active or inactive). Use Patient Details to reactivate, restart, or add a clinical update.";
+              const link = document.createElement("a");
+              link.href = data.detailsUrl;
+              link.className = "d-block mt-2 fw-semibold";
+              link.textContent = "Open Patient Details";
+              warning.appendChild(link);
+            }
+          } catch (error) { console.warn("Duplicate lookup unavailable; server validation remains active.", error); }
+        }
+        dropdown.addEventListener("change", checkExisting);
+        if (dropdown.value) checkExisting();
+      });
+    </script>
+
+}

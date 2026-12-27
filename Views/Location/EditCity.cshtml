@@ -1,0 +1,31 @@
+﻿@model NMHL.Models.ViewModels.CityViewModel
+<partial name="_AdminConsistencyStyles" />
+@{
+    ViewData["Title"] = "Edit City / Town";
+}
+<div class="subsystem-page">
+    <partial name="_AdminBackLink" />
+    <partial name="_SubsystemPageHeader" />
+    <div class="workspace-card workspace-form">
+        <p>Update this city or town.</p>
+        <form asp-action="EditCity" method="post">
+            <input type="hidden" asp-for="CityId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="CityName" class="form-label"></label>
+                <input asp-for="CityName" class="form-control" placeholder="e.g. Jeffreys Bay" maxlength="100" />
+                <span asp-validation-for="CityName" class="text-danger"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="ProvinceId" class="form-label"></label>
+                <input type="hidden" asp-for="ProvinceId" /><select asp-items="ViewBag.Provinces" class="form-control" disabled aria-label="Province"><option value="">Select province</option></select>
+                <span asp-validation-for="ProvinceId" class="text-danger"></span><small class="d-block">Keep the existing province. To use another province, add a new city.</small>
+            </div>
+            <button class="btn btn-primary admin-action admin-action--primary" type="submit">Update City / Town</button>
+            <a asp-action="Cities" class="btn btn-outline-secondary admin-action admin-action--neutral">Cancel</a>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

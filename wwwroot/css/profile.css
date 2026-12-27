@@ -1,0 +1,289 @@
+﻿/* Shared profile presentation for every role. */
+.hema-profile {
+    --crimson: #b52b49;
+    --text-muted: #4b5563;
+    --text-dark: #1f2937;
+    --border-light: #d1d5db;
+    --state-danger: #b91c1c;
+    font-family: Arial,Helvetica,sans-serif;
+    color: #1f2937;
+}
+
+    .hema-profile .page-header {
+        max-width: 860px;
+        margin: 0 auto 20px;
+        font-size: .9rem;
+    }
+
+    .hema-profile .breadcrumb-custom {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .hema-profile a {
+        color: #b52b49;
+    }
+
+    .hema-profile .profile-card {
+        max-width: 860px;
+        margin: 0 auto;
+        background: white;
+        border: 1px solid #d1d5db;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 16px #0000000a;
+    }
+
+    .hema-profile .card-header-custom {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 24px 28px;
+        background: #b52b49;
+        color: white;
+        flex-wrap: wrap;
+    }
+
+    .hema-profile .profile-avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: white;
+        color: #b52b49;
+        font-size: 28px;
+        flex-shrink: 0;
+    }
+
+    .hema-profile .card-header-text {
+        flex: 1;
+    }
+
+        .hema-profile .card-header-text h1 {
+            font: 600 1.5rem Arial,Helvetica,sans-serif;
+            color: white;
+            margin: 0 0 5px;
+        }
+
+        .hema-profile .card-header-text p {
+            margin: 0;
+            color: white;
+            font-size: .9rem;
+        }
+
+    .hema-profile .header-role {
+        color: white;
+        border: 1px solid #ffffff80;
+        border-radius: 20px;
+        padding: 5px 12px;
+        font-size: .8rem;
+    }
+
+    .hema-profile .card-body-custom {
+        padding: 28px;
+    }
+
+    .hema-profile .form-section-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 16px;
+        font-size: 1rem;
+        font-weight: 700;
+        color: #b52b49;
+    }
+
+    .hema-profile .form-section-divider {
+        margin: 24px 0;
+        border-top: 1px solid #d1d5db;
+    }
+
+    .hema-profile .profile-section {
+        margin-top: 24px;
+        padding-top: 24px;
+        border-top: 1px solid #d1d5db;
+    }
+
+    .hema-profile .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 20px;
+        margin-bottom: 16px;
+    }
+
+    .hema-profile .info-field.full {
+        grid-column: 1/-1;
+    }
+
+    .hema-profile .form-label-custom, .hema-profile .info-label {
+        display: block;
+        font-size: .9rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+
+    .hema-profile .form-control-custom, .hema-profile .info-value-box {
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: #f9fafb;
+        font-size: .95rem;
+        color: #1f2937;
+        overflow-wrap: anywhere;
+    }
+
+        .hema-profile .form-control-custom:focus {
+            outline: 2px solid #b52b49;
+            outline-offset: 2px;
+            background: white;
+        }
+
+        .hema-profile .form-control-custom[readonly], .hema-profile .form-control-custom:disabled {
+            background: #f3f4f6;
+        }
+
+    .hema-profile .validation-message, .hema-profile .field-validation-error {
+        color: #b91c1c;
+        display: block;
+        font-size: .85rem;
+        margin-top: 5px;
+    }
+
+    .hema-profile .field-hint {
+        display: block;
+        color: #4b5563;
+        font-size: .85rem;
+        margin-top: 6px;
+    }
+
+    .hema-profile .info-panel {
+        padding: 14px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #f9fafb;
+        margin-bottom: 16px;
+    }
+
+    .hema-profile .actions-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-top: 24px;
+        margin-top: 24px;
+        border-top: 1px solid #d1d5db;
+    }
+
+    .hema-profile .btn-crimson-custom, .hema-profile .btn-secondary-custom, .hema-profile .btn-outline-crimson {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 20px;
+        border-radius: 8px;
+        border: 1px solid #b52b49;
+        font-size: .9rem;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .hema-profile .btn-crimson-custom {
+        background: #b52b49;
+        color: white;
+    }
+
+    .hema-profile .btn-outline-crimson {
+        background: white;
+        color: #b52b49;
+    }
+
+    .hema-profile .btn-secondary-custom {
+        background: #f9fafb;
+        color: #374151;
+        border-color: #d1d5db;
+    }
+
+    .hema-profile .btn-crimson-custom:hover, .hema-profile .btn-outline-crimson:hover {
+        background: #94223b;
+        color: white;
+    }
+
+    .hema-profile a:focus-visible, .hema-profile button:focus-visible {
+        outline: 2px solid #b52b49;
+        outline-offset: 3px;
+    }
+
+    .hema-profile .field-wrap {
+        position: relative;
+    }
+
+    .hema-profile .field-badge {
+        display: inline-block;
+        margin-top: 6px;
+        font-size: .8rem;
+    }
+
+    .hema-profile .status-badge, .hema-profile .badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: .8rem;
+    }
+
+    .hema-profile .badge-crimson {
+        background: #fce7ed;
+        color: #b52b49;
+    }
+
+    .hema-profile .badge-success, .hema-profile .field-badge-success {
+        color: #166534;
+        background: #dcfce7;
+    }
+
+    .hema-profile .badge-warning, .hema-profile .field-badge-warning {
+        color: #92400e;
+        background: #fef3c7;
+    }
+
+    .hema-profile .badge-neutral, .hema-profile .field-badge-neutral {
+        color: #374151;
+        background: #f3f4f6;
+    }
+
+    .hema-profile .is-invalid {
+        border-color: #b91c1c;
+    }
+
+    .hema-profile .is-valid {
+        border-color: #166534;
+    }
+
+@media(max-width:600px) {
+    .hema-profile .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hema-profile .card-body-custom, .hema-profile .card-header-custom {
+        padding: 20px;
+    }
+
+    .hema-profile .actions-bar > * {
+        width: 100%;
+    }
+}
+
+/* Profiles use the available content width. */
+.hema-profile .profile-card, .hema-profile .page-header {
+    max-width: none;
+    width: 100%;
+}

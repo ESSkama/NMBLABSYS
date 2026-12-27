@@ -1,0 +1,13 @@
+@model NMHL.Models.ViewModels.ProvinceFormViewModel
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+<div class="mb-3">
+    <label asp-for="ProvinceName" class="form-label"></label> <span class="text-danger" aria-hidden="true">*</span>
+    <input asp-for="ProvinceName" class="form-control" maxlength="100" required />
+    <span asp-validation-for="ProvinceName" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ProvinceCode" autocapitalize="characters" class="form-label"></label> <span class="text-danger" aria-hidden="true">*</span>
+    <input asp-for="ProvinceCode" autocapitalize="characters" class="form-control" maxlength="5" required aria-describedby="province-code-hint" />
+    <small id="province-code-hint" class="d-block text-muted">Two to five letters, for example EC or KZN. Saved in uppercase.</small>
+    <span asp-validation-for="ProvinceCode" class="text-danger"></span>
+</div>

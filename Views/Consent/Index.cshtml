@@ -1,0 +1,487 @@
+﻿@model List<NMHL.Models.TestRequestAccess>
+@using NMHL.Models
+@{
+    ViewData["Title"] = "Doctor Access & Consent";
+    var eligibleIds = ViewBag.EligibleConsentTestIds as List<int> ?? new List<int>();
+}
+<link rel="stylesheet" href="~/css/consent-reference.css" asp-append-version="true" />
+
+<style>
+    /* Scoped to this section so the existing consent page styles stay unchanged. */
+    .medical-history-panel {
+        margin: 24px 0;
+    }
+
+        .medical-history-panel .medical-history-card {
+            background: #fff;
+            border: 1px solid #e2dce0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 7px rgba(30, 24, 30, .05);
+        }
+
+        .medical-history-panel .medical-history-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 17px 22px;
+            background: #fff;
+            border-bottom: 1px solid #eee7ea;
+        }
+
+        .medical-history-panel .medical-history-icon {
+            width: 36px;
+            height: 36px;
+            flex: 0 0 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #fbe9ee;
+            color: #b52b49;
+            border-radius: 9px;
+        }
+
+        .medical-history-panel .medical-history-heading h2 {
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #1f2937;
+            font-size: 1.05rem;
+            line-height: 1.4;
+            font-weight: 700;
+            letter-spacing: normal;
+        }
+
+        .medical-history-panel .medical-history-body {
+            padding: 20px 22px;
+            background: #fff;
+        }
+
+        .medical-history-panel .medical-history-description {
+            color: #4b5563;
+            font-size: .9rem;
+            line-height: 1.65;
+            margin: 0 0 14px;
+        }
+
+        .medical-history-panel .medical-history-empty {
+            background: #f9fafb;
+            border: 1px solid #eee7ea;
+            color: #647084;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin: 0;
+            font-size: .9rem;
+        }
+
+            .medical-history-panel .medical-history-empty i {
+                color: #b52b49;
+                margin-right: 6px;
+            }
+
+    @@media (max-width: 600px) {
+        .medical-history-panel .medical-history-heading {
+            padding: 15px;
+        }
+
+        .medical-history-panel .medical-history-body {
+            padding: 16px;
+        }
+    }
+    /* Align the two consent sections under one page heading. */
+    .consent-unified-page .medical-history-panel {
+        margin: 0 0 22px;
+    }
+
+    .consent-unified-page .medical-history-heading,
+    .consent-unified-page > .consent-card > .card-header-custom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 70px;
+        padding: 16px 24px;
+        background: #fff;
+        border-bottom: 1px solid #eee7ea;
+    }
+
+    .consent-unified-page .medical-history-heading {
+        justify-content: flex-start;
+    }
+
+        .consent-unified-page .medical-history-heading h2,
+        .consent-unified-page > .consent-card > .card-header-custom h2 {
+            margin: 0;
+            padding: 0;
+            border: none;
+            background: none;
+            color: #1f2937;
+            font-size: 1.05rem;
+            line-height: 1.4;
+            font-weight: 700;
+            letter-spacing: normal;
+        }
+
+    .consent-unified-page .medical-history-card,
+    .consent-unified-page > .consent-card {
+        border: 1px solid #e2dce0;
+        border-radius: 12px;
+        background: #fff;
+        overflow: hidden;
+        box-shadow: 0 2px 7px rgba(30,24,30,.05);
+    }
+
+    .consent-unified-page > .pt-page-heading {
+        margin-bottom: 22px;
+    }
+
+    @@media (max-width: 650px) {
+        .consent-unified-page .medical-history-heading,
+        .consent-unified-page > .consent-card > .card-header-custom {
+            padding: 16px;
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+<div class="consent-restored consent-unified-page">
+    <header class="pt-page-heading">
+        <div>
+            <h1><span class="pt-heading-icon"><i class="fas fa-user-shield" aria-hidden="true"></i></span>Doctor access &amp; consent</h1>
+            <p>Manage doctor access to your medical history and released laboratory tests.</p>
+        </div>
+        <a asp-action="History" class="pt-button"><i class="fas fa-history" aria-hidden="true"></i>View consent history</a>
+    </header>
+
+    <section class="medical-history-panel" aria-labelledby="medical-history-consent-title">
+        <div class="medical-history-card">
+            <div class="medical-history-heading">
+                <span class="medical-history-icon"><i class="fas fa-shield-alt" aria-hidden="true"></i></span>
+                <h2 id="medical-history-consent-title">Medical History Access Requests</h2>
+            </div>
+            <div class="medical-history-body">
+                <p class="medical-history-description">
+                    Choose individual conditions, allergies and medications for each doctor. Your existing test-result permissions remain separate. Doctor-side enforcement is required before shared medical records become visible.
+                </p>
+                @{
+                    var medicalRequests = ViewBag.MedicalHistoryConsents as List<MedicalHistoryConsent> ?? new();
+                }
+                @if (!medicalRequests.Any())
+                {
+                    <p class="medical-history-empty"><i class="far fa-inbox" aria-hidden="true"></i> No medical history access requests yet.</p>
+                }
+                else
+                {
+                    @foreach (var consent in medicalRequests.Where(c => c.Status == "Pending" || c.Status == "Granular" || c.Status == "Granted" || c.Status == "Revoked"))
+                    {
+                        <div class="border rounded p-3 mb-2 d-flex flex-wrap gap-3 align-items-center justify-content-between">
+                            <div>
+                                <strong>Dr. @consent.Doctor.FirstName @consent.Doctor.LastName</strong>
+                                <div class="small text-muted">
+                                    Requested @consent.RequestedUtc.ToLocalTime().ToString("dd MMM yyyy")
+                                    · @(consent.Status == "Granular" ? "Individual selections saved" : consent.Status == "Revoked" ? "Access revoked" : consent.Status)
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2 align-items-center">
+                                @if (consent.Status == "Pending" || consent.Status == "Granted" || consent.Status == "Granular")
+                                {
+                                    <a asp-controller="Consent" asp-action="ManageMedicalHistory" asp-route-doctorId="@consent.DoctorId"
+                                       class="btn btn-sm" style="background:#B52B49;color:#fff">@(consent.Status == "Pending" ? "Review request" : "Manage / revoke records")</a>
+                                }
+                                else
+                                {
+                                    <span class="small text-muted">No active permission; a new request is required.</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </section>
+
+    <div class="consent-card">
+        <header class="card-header-custom">
+            <h2>Doctors and permissions</h2>
+            <a asp-action="GrantAccess"
+               class="btn-add"
+               data-consent-editor
+               data-consent-title="Grant Access to Healthcare Provider">
+                <i class="fas fa-plus"></i> Grant Access to New Doctor
+            </a>
+        </header>
+
+        <div class="card-body">
+            <div class="alert-info-custom">
+                <i class="fas fa-info-circle"></i>
+                <strong>Your consent:</strong> You have full control over which specific tests each doctor can access.
+                You can revoke or regrant access to individual tests at any time. All changes are logged for transparency.
+            </div>
+
+            <div class="table-responsive">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>Doctor</th>
+                            <th>HPCSA #</th>
+                            <th>Access Status</th>
+                            <th>Accessible Tests</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Count == 0)
+                        {
+                            <tr class="empty-row">
+                                <td colspan="5">
+                                    <i class="fas fa-user-shield"></i>
+                                    <p>No doctors have patient-granted access yet.</p>
+                                    <a asp-action="GrantAccess"
+                                       class="btn-add"
+                                       data-consent-editor
+                                       data-consent-title="Grant Access to Healthcare Provider">
+                                        <i class="fas fa-plus"></i> Grant Access
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var statusGroup in Model
+                                                    .GroupBy(a => a.DoctorId)
+                                                    .GroupBy(g => g.Any(a => a.Status == AccessStatus.Active))
+                                                    .OrderByDescending(g => g.Key))
+                            {
+                                <tr class="consent-divider">
+                                    <td colspan="5">
+                                        <i class="fas @(statusGroup.Key ? "fa-check-circle" : "fa-history")"></i>
+                                        @(statusGroup.Key ? "Active Access" : "Previous Access — can be regranted")
+                                    </td>
+                                </tr>
+
+                                @foreach (var group in statusGroup.OrderBy(g => g.First().Doctor.LastName))
+                                {
+                                    var doctor = group.First().Doctor;
+                                    var active = group.Where(a => a.Status == AccessStatus.Active).ToList();
+
+                                    <tr>
+                                        <td>
+                                            <div class="consent-doctor">
+                                                <span class="consent-avatar"><i class="fas fa-user-md"></i></span>
+                                                <div>
+                                                    <strong>Dr @doctor.FirstName @doctor.LastName</strong>
+                                                    @if (!doctor.IsActive)
+                                                    {
+                                                        <small>Doctor account inactive</small>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>@(string.IsNullOrWhiteSpace(doctor.HPCSANumber) ? "Not recorded" : doctor.HPCSANumber)</td>
+                                        <td>
+                                            @if (active.Count > 0)
+                                            {
+                                                var sharedEligible = active.Count(a => a.TestRequestDetailId.HasValue && eligibleIds.Contains(a.TestRequestDetailId.Value));
+                                                var allCurrent = eligibleIds.Count > 0 && sharedEligible == eligibleIds.Count;
+                                                <span class="@(allCurrent ? "badge-status-active" : "badge-status-partial")">
+                                                    Active (@(allCurrent ? "Full Access" : $"{sharedEligible}/{eligibleIds.Count} tests"))
+                                                </span>
+                                                <small class="consent-muted">Granted: @active.Max(a => a.GrantedDate).ToString("dd MMM yyyy")</small>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge-status-revoked">Revoked / inactive</span>
+                                                <small class="consent-muted">
+                                                    Revoked: @(group.Where(a => a.RevokedDate.HasValue).Select(a => a.RevokedDate.Value.ToString("dd MMM yyyy")).FirstOrDefault() ?? "—")
+                                                </small>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (active.Count == 0)
+                                            {
+                                                <span class="consent-muted">No tests shared</span>
+                                            }
+                                            else
+                                            {
+                                                foreach (var request in active.GroupBy(a => a.TestRequestId))
+                                                {
+                                                    <button type="button"
+                                                            class="badge-request"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#tests-@doctor.DoctorId">
+                                                        <i class="fas fa-flask"></i>
+                                                        @request.First().TestRequest.RequestNumber (@request.Count() tests)
+                                                    </button>
+                                                }
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="consent-actions">
+                                                @if (doctor.IsActive)
+                                                {
+                                                    <a asp-action="ManageAccess"
+                                                       asp-route-doctorId="@doctor.DoctorId"
+                                                       class="@(active.Count > 0 ? "btn-manage" : "btn-regrant")"
+                                                       data-consent-editor
+                                                       data-consent-title="@(active.Count > 0 ? "Manage Test Access" : "Regrant Selected Access")">
+                                                        <i class="fas @(active.Count > 0 ? "fa-edit" : "fa-redo-alt")"></i>
+                                                        @(active.Count > 0 ? "Manage Tests" : "Regrant Access")
+                                                    </a>
+                                                }
+                                                @if (active.Count > 0)
+                                                {
+                                                    <button type="button"
+                                                            class="btn-revoke"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#revoke-@doctor.DoctorId">
+                                                        <i class="fas fa-ban"></i> Revoke All
+                                                    </button>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="patient-rights-note">
+                <i class="fas fa-history"></i>
+                All access grants, revokes, and modifications are logged. You can
+                <a asp-action="History" class="consent-history">view the complete audit trail</a>
+                for each doctor.
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ------- Per-doctor modals (tests list + revoke) ------- *@
+@foreach (var group in Model.GroupBy(a => a.DoctorId))
+{
+    var doctor = group.First().Doctor;
+    var active = group.Where(a => a.Status == AccessStatus.Active).ToList();
+
+    @if (active.Count > 0)
+    {
+        <!-- Tests-shared modal -->
+        <div class="modal fade consent-restored" id="tests-@doctor.DoctorId" tabindex="-1"
+             aria-labelledby="tests-title-@doctor.DoctorId" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content">
+                    <header class="modal-header-custom consent-modal-heading">
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <h2 id="tests-title-@doctor.DoctorId">
+                            <i class="fas fa-flask"></i> Tests shared with Dr @doctor.FirstName @doctor.LastName
+                        </h2>
+                    </header>
+                    <div class="modal-body">
+                        <p class="mb-3"><strong>HPCSA:</strong> @(string.IsNullOrWhiteSpace(doctor.HPCSANumber) ? "Not recorded" : doctor.HPCSANumber)</p>
+                        @foreach (var request in active.GroupBy(a => a.TestRequestId))
+                        {
+                            <section class="consent-request-group">
+                                <h3>Request @request.First().TestRequest.RequestNumber · @request.First().TestRequest.RequestDate.ToString("dd MMM yyyy")</h3>
+                                <ul style="margin:8px 0 0; padding-left:20px;">
+                                    @foreach (var access in request)
+                                    {
+                                        <li>@access.TestRequestDetail?.TestType?.TestName</li>
+                                    }
+                                </ul>
+                            </section>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Revoke modal -->
+        <div class="modal fade consent-restored" id="revoke-@doctor.DoctorId" tabindex="-1"
+             aria-labelledby="revoke-title-@doctor.DoctorId" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <header class="modal-header-custom consent-modal-heading revoke-heading">
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <h2 id="revoke-title-@doctor.DoctorId">
+                            <i class="fas fa-exclamation-triangle"></i> Revoke All Access
+                        </h2>
+                    </header>
+                    <form asp-action="BulkRevokeAccess" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="modal-body revoke-body">
+                            <div class="revoke-modal-icon">
+                                <i class="fas fa-user-slash"></i>
+                            </div>
+                            <h4>
+                                Revoke Access for
+                                <span class="doctor-name-highlight">Dr @doctor.FirstName @doctor.LastName</span>?
+                            </h4>
+                            <p class="mb-2"><strong>HPCSA:</strong> @(string.IsNullOrWhiteSpace(doctor.HPCSANumber) ? "Not recorded" : doctor.HPCSANumber)</p>
+                            <p class="text-muted mt-2">
+                                This action will remove this doctor's access to <strong>ALL</strong> your test results.
+                            </p>
+
+                            <div class="test-list-preview mb-3">
+                                @foreach (var access in active)
+                                {
+                                    <div class="test-preview-item">
+                                        <i class="fas fa-flask"></i>
+                                        @access.TestRequest.RequestNumber: @access.TestRequestDetail?.TestType?.TestName
+                                    </div>
+                                }
+                            </div>
+
+                            <p class="small text-muted mt-3 mb-3">
+                                <i class="fas fa-info-circle"></i> This action is reversible. You can regrant access later.
+                            </p>
+
+                            <label for="reason-@doctor.DoctorId"
+                                   class="form-label-custom d-block text-start">Reason (optional)</label>
+                            <textarea id="reason-@doctor.DoctorId"
+                                      name="reason"
+                                      class="form-control-custom"
+                                      maxlength="500"
+                                      rows="2"
+                                      placeholder="e.g. Switching providers"></textarea>
+                        </div>
+                        <div class="modal-footer-custom">
+                            @foreach (var access in active)
+                            {
+                                <input type="hidden" name="selectedAccessIds" value="@access.TestRequestAccessId" />
+                            }
+                            <button type="button" class="btn-secondary-custom" data-bs-dismiss="modal">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                            <button type="submit" class="btn-revoke"
+                                    style="background:#DC2626; color:#fff; border-color:#DC2626; min-height:40px; padding:9px 20px; font-size:.85rem;">
+                                <i class="fas fa-ban"></i> Confirm Revoke All Access
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@* ------- Modal shell that GrantAccess / ManageAccess load into ------- *@
+<div class="modal fade consent-restored" id="consentEditor" tabindex="-1"
+     aria-labelledby="consentEditorTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <header class="modal-header-custom consent-modal-heading">
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h2 id="consentEditorTitle">
+                    <i class="fas fa-user-shield"></i> Manage Test Access
+                </h2>
+            </header>
+            <div class="modal-body" id="consentEditorBody" aria-live="polite"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/consent-reference.js" asp-append-version="true"></script>
+}

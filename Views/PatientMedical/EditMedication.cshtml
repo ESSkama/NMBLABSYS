@@ -1,0 +1,425 @@
+﻿@model EditPatientMedicationViewModel
+
+@{
+    ViewData["Title"] = "Edit Medication";
+}
+
+<style>
+    :root {
+        /* Brand */
+        --crimson: #b52b49;
+        --crimson-dark: #94223b;
+        --crimson-light: #c93044;
+        --crimson-tint: rgba(181, 43, 73, 0.12);
+        --crimson-tint-soft: rgba(181, 43, 73, 0.06);
+        --crimson-tint-border: rgba(181, 43, 73, 0.15);
+        /* Neutrals */
+        --card-white: #ffffff;
+        --border-light: #e5e7eb;
+        --background-gray: #f8f9fa;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        /* Semantic */
+        --state-danger: #b91c1c;
+    }
+
+    /* ============================================ */
+    /* PAGE HEADER                                  */
+    /* ============================================ */
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .breadcrumb-custom {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+        .breadcrumb-custom a {
+            color: var(--crimson);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+
+            .breadcrumb-custom a:hover {
+                text-decoration: underline;
+            }
+
+        .breadcrumb-custom i {
+            font-size: 0.7rem;
+            opacity: 0.6;
+        }
+
+    /* ============================================ */
+    /* FORM CARD                                    */
+    /* ============================================ */
+    .form-card {
+        background: var(--card-white);
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+        overflow: hidden;
+        max-width: 820px;
+        margin: 0 auto;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-header-custom {
+        background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson-light) 100%);
+        padding: 24px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+        .card-header-custom h4 {
+            color: white;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.15rem;
+        }
+
+    .header-icon {
+        background: rgba(255, 255, 255, 0.2);
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+    }
+
+    .card-body-custom {
+        padding: 32px 28px;
+    }
+
+    /* ============================================ */
+    /* FORM SECTIONS                                */
+    /* ============================================ */
+    .form-section-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--crimson);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .form-section-divider {
+        border-top: 1px solid var(--border-light);
+        margin: 24px 0;
+    }
+
+    .form-label-custom {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+        letter-spacing: 0.5px;
+        display: block;
+    }
+
+    .form-control-custom {
+        background: var(--background-gray);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        padding: 11px 14px;
+        font-size: 0.9rem;
+        width: 100%;
+        transition: all 0.2s;
+        color: var(--text-dark);
+    }
+
+        .form-control-custom:focus {
+            border-color: var(--crimson);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(181, 43, 73, 0.1);
+            background: white;
+        }
+
+    .validation-message {
+        color: var(--state-danger);
+        font-size: 0.75rem;
+        margin-top: 4px;
+        display: block;
+    }
+
+    .field-hint {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        margin-top: 6px;
+        display: block;
+    }
+
+    /* ============================================ */
+    /* STATUS CHECKBOX                              */
+    /* ============================================ */
+    .status-check-box {
+        background: var(--background-gray);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        padding: 14px 16px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        transition: all 0.2s;
+    }
+
+        .status-check-box:hover {
+            border-color: var(--crimson);
+        }
+
+    .form-check-input:checked {
+        background-color: var(--crimson);
+        border-color: var(--crimson);
+    }
+
+    .form-check-input {
+        width: 1.2em;
+        height: 1.2em;
+        margin-top: 0;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .form-check-label {
+        font-size: 0.88rem;
+        color: var(--text-dark);
+        cursor: pointer;
+        margin: 0;
+        font-weight: 500;
+    }
+
+    .status-hint {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        display: block;
+        margin-top: 2px;
+        font-weight: 400;
+    }
+
+    /* ============================================ */
+    /* ACTIONS                                      */
+    /* ============================================ */
+    .actions-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 24px;
+        margin-top: 8px;
+        border-top: 1px solid var(--border-light);
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .btn-crimson-custom {
+        background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson-light) 100%);
+        color: white;
+        padding: 11px 26px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 2px 6px rgba(181, 43, 73, 0.25);
+    }
+
+        .btn-crimson-custom:hover {
+            background: linear-gradient(135deg, #4a0c1f 0%, var(--crimson-dark) 100%);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(181, 43, 73, 0.35);
+        }
+
+    .btn-secondary-custom {
+        background: var(--background-gray);
+        color: var(--text-dark);
+        padding: 11px 24px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        border: 1px solid var(--border-light);
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-secondary-custom:hover {
+            background: var(--border-light);
+            color: var(--text-dark);
+        }
+</style>
+
+<div class="container-fluid py-4 patient-review-page">
+    <!-- Breadcrumb -->
+    <header class="pt-page-heading">
+        <div><h1><span class="pt-heading-icon"><i class="fas fa-pen" aria-hidden="true"></i></span>Edit Medication</h1><p>Keep your medical records accurate and up to date.</p></div>
+        <a asp-action="Index" class="pt-button"><i class="fas fa-arrow-left" aria-hidden="true"></i>Back to medical records</a>
+    </header>
+
+    <div class="form-card">
+        <div class="card-header-custom"><h2>Medication details</h2></div>
+
+        <div class="card-body-custom">
+            <form asp-action="EditMedication" method="post">
+                <input type="hidden" asp-for="MedicationId" />
+                <input type="hidden" asp-for="PatientId" />
+                <div asp-validation-summary="ModelOnly" class="validation-message mb-3"></div>
+
+                <!-- ============================================ -->
+                <!-- Section: Dosage Details                      -->
+                <!-- ============================================ -->
+                <div class="form-section-title">
+                    <i class="fas fa-pills"></i> Dosage Details
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Dosage" class="form-label-custom">
+                            Dosage <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Dosage" class="form-control-custom" />
+                        <small class="field-hint">Use a positive amount with a unit, for example 500mg, 0.5mg or 1 tablet.</small>
+                        <span asp-validation-for="Dosage" class="validation-message"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Frequency" class="form-label-custom">
+                            Frequency <span class="text-danger">*</span>
+                        </label>
+                        <select asp-for="Frequency" class="form-control-custom">
+                            <option value="">Select frequency</option>
+                            @foreach (var choice in NMHL.Validation.MedicationChoices.Frequencies)
+                            {
+                                <option value="@choice">@choice</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Frequency" class="validation-message"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Timing" class="form-label-custom">Timing (when to take)</label>
+                    <select asp-for="Timing" class="form-control-custom">
+                        <option value="">Select timing (optional)</option>
+                        @foreach (var choice in NMHL.Validation.MedicationChoices.Timings)
+                        {
+                            <option value="@choice">@choice</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Timing" class="validation-message"></span>
+                </div>
+
+                <div class="form-section-divider"></div>
+
+                <!-- ============================================ -->
+                <!-- Section: Duration                            -->
+                <!-- ============================================ -->
+                <div class="form-section-title">
+                    <i class="fas fa-calendar-alt"></i> Duration
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="StartDate" class="form-label-custom">
+                            Start Date <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="StartDate" class="form-control-custom" type="date" />
+                        <span asp-validation-for="StartDate" class="validation-message"></span>
+                        <small class="field-hint">
+                            Choose the date you started or will start this course.
+                        </small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="CourseDays" class="form-label-custom">Number of days <span class="text-muted">(optional)</span></label>
+                        <input asp-for="CourseDays" class="form-control-custom" type="number" min="1" step="1" inputmode="numeric" />
+                        <span asp-validation-for="CourseDays" class="validation-message"></span>
+                        <small class="field-hint">Leave blank for ongoing medication. The start date counts as day 1.</small>
+                        <p id="course-end" class="field-hint" role="status" aria-live="polite"></p>
+                    </div>
+                </div>
+
+                <div class="form-section-divider"></div>
+
+                <!-- ============================================ -->
+                <!-- Section: Prescriber                          -->
+                <!-- ============================================ -->
+                <div class="form-section-title">
+                    <i class="fas fa-user-md"></i> Prescriber
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PrescribedBy" class="form-label-custom">
+                        Prescribed By
+                        <span class="text-muted" style="font-weight: 400; text-transform: none;">— optional</span>
+                    </label>
+                    <input asp-for="PrescribedBy" class="form-control-custom"
+                           placeholder="e.g., Dr. Smith — leave blank if not prescribed" />
+                    <span asp-validation-for="PrescribedBy" class="validation-message"></span>
+                </div>
+
+                <div class="form-section-divider"></div>
+
+                <!-- ============================================ -->
+                <!-- Section: Status                              -->
+                <!-- ============================================ -->
+                <div class="form-section-title">
+                    <i class="fas fa-toggle-on"></i> Status
+                </div>
+
+                <div class="status-check-box mb-2">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label">
+                        <i class="fas fa-check-circle" style="color: var(--crimson);"></i>
+                        I am still taking this medication
+                        <span class="status-hint">
+                            Uncheck this if you are no longer taking this medication.
+                        </span>
+                    </label>
+                </div>
+
+                <!-- ============================================ -->
+                <!-- Actions                                      -->
+                <!-- ============================================ -->
+                <div class="actions-bar">
+                    <a asp-action="Index" class="btn-secondary-custom">
+                        <i class="fas fa-arrow-left"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn-crimson-custom">
+                        <i class="fas fa-save"></i> Update Medication
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/medical-history-validation.js" asp-append-version="true"></script>
+    <script src="~/js/medication-course-days.js" asp-append-version="true"></script>
+}

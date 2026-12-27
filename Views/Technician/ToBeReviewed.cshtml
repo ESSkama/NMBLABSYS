@@ -1,0 +1,370 @@
+﻿@using NMHL.Models.ViewModels
+@model ToBeReviewedViewModel
+
+@{
+    ViewData["Title"] = "To Be Reviewed";
+}
+
+<style>
+    /* Styling is scoped to this view. */
+    .to-be-reviewed-page {
+        color: #1f2937;
+    }
+
+        /* Content panels */
+        .to-be-reviewed-page .tech-panel {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
+        }
+
+        .to-be-reviewed-page .tech-panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            background: linear-gradient( 90deg, rgba(160, 30, 45, .06), transparent );
+        }
+
+            .to-be-reviewed-page .tech-panel-header h2 {
+                margin: 0;
+                font-size: .85rem;
+                font-weight: 700;
+            }
+
+            .to-be-reviewed-page .tech-panel-header i {
+                color: #a01e2d;
+                margin-right: 6px;
+            }
+
+        .to-be-reviewed-page .tech-panel-body {
+            padding: 20px;
+            font-size: .85rem;
+        }
+
+        /* Filter controls */
+        .to-be-reviewed-page .form-label {
+            font-size: .78rem;
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .to-be-reviewed-page .form-control {
+            border-color: #e5e7eb;
+            border-radius: 8px;
+            min-height: 40px;
+            font-size: .85rem;
+        }
+
+            .to-be-reviewed-page .form-control:focus {
+                border-color: #a01e2d;
+                box-shadow: 0 0 0 3px rgba(160, 30, 45, .12);
+            }
+
+        /* Buttons */
+        .to-be-reviewed-page .tech-primary,
+        .to-be-reviewed-page .tech-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 8px;
+            border: 1px solid #a01e2d;
+            font-size: .78rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .to-be-reviewed-page .tech-primary {
+            background: #a01e2d;
+            color: white;
+        }
+
+            .to-be-reviewed-page .tech-primary:hover {
+                background: #7a1522;
+                border-color: #7a1522;
+                color: white;
+            }
+
+        .to-be-reviewed-page .tech-action {
+            padding: 5px 10px;
+            background: white;
+            border-color: #e5e7eb;
+            color: #a01e2d;
+            font-size: .72rem;
+            white-space: nowrap;
+        }
+
+            .to-be-reviewed-page .tech-action:hover {
+                background: #a01e2d;
+                border-color: #a01e2d;
+                color: white;
+            }
+
+        .to-be-reviewed-page .tech-link {
+            color: #a01e2d;
+            font-size: .78rem;
+        }
+
+        /* Results table */
+        .to-be-reviewed-page .tech-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+            .to-be-reviewed-page .tech-table th {
+                padding: 10px 12px;
+                background: #f8f9fa;
+                color: #6b7280;
+                border-bottom: 1px solid #e5e7eb;
+                font-size: .68rem;
+                text-transform: uppercase;
+                letter-spacing: .5px;
+                white-space: nowrap;
+            }
+
+            .to-be-reviewed-page .tech-table td {
+                padding: 12px;
+                border-bottom: 1px solid #e5e7eb;
+                font-size: .82rem;
+                vertical-align: middle;
+            }
+
+            .to-be-reviewed-page .tech-table tr:last-child td {
+                border-bottom: 0;
+            }
+
+            .to-be-reviewed-page .tech-table tbody tr:hover {
+                background: #f8f9fa;
+            }
+
+        .to-be-reviewed-page .revision-note {
+            min-width: 180px;
+            max-width: 360px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        /* Empty state */
+        .to-be-reviewed-page .tech-empty {
+            padding: 32px 20px;
+            text-align: center;
+            color: #6b7280;
+            font-size: .85rem;
+        }
+
+            .to-be-reviewed-page .tech-empty i {
+                display: block;
+                color: #a01e2d;
+                opacity: .4;
+                font-size: 1.8rem;
+                margin-bottom: 12px;
+            }
+
+        /* Validation messages returned by the controller */
+        .to-be-reviewed-page .validation-summary-errors {
+            color: #b91c1c;
+            font-size: .82rem;
+        }
+
+        .to-be-reviewed-page .validation-summary-valid {
+            display: none;
+        }
+
+        /* Keyboard accessibility */
+        .to-be-reviewed-page a:focus-visible,
+        .to-be-reviewed-page button:focus-visible {
+            outline: 3px solid #a01e2d;
+            outline-offset: 3px;
+        }
+</style>
+
+<div class="container-fluid py-4 to-be-reviewed-page">
+
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger rounded-3" role="alert">
+            @errorMessage
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success rounded-3" role="status">
+            @successMessage
+        </div>
+    }
+
+    <!-- Page header pill -->
+    <h2 class="mb-0">
+        <i class="fas fa-undo" aria-hidden="true"></i>
+        To Be Reviewed
+    </h2>
+
+    <p class="text-muted small mb-3">
+        Results you performed that have been returned for revision.
+    </p>
+
+    <!-- Filter form -->
+    <div class="tech-panel">
+        <div class="tech-panel-header">
+            <h2>
+                <i class="fas fa-filter" aria-hidden="true"></i>
+                Filter Results
+            </h2>
+        </div>
+
+        <div class="tech-panel-body">
+            <form method="get"
+                  asp-controller="Technician"
+                  asp-action="ToBeReviewed"
+                  class="row g-3 align-items-end">
+
+                <div asp-validation-summary="All"
+                     class="col-12"
+                     role="alert"></div>
+
+                <!-- Search -->
+                <div class="col-md-6 col-lg-4">
+                    <label for="searchTerm" class="form-label">
+                        Search
+                    </label>
+
+                    <input id="searchTerm"
+                           type="text"
+                           name="searchTerm"
+                           value="@Model.SearchTerm"
+                           class="form-control"
+                           placeholder="Request number or test name" />
+                </div>
+
+                <!-- Date range -->
+                <div class="col-md-6 col-lg-3">
+                    <label for="fromDate" class="form-label">
+                        Returned From
+                    </label>
+
+                    <input id="fromDate"
+                           type="date"
+                           name="fromDate"
+                           value="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <label for="toDate" class="form-label">
+                        Returned To
+                    </label>
+
+                    <input id="toDate"
+                           type="date"
+                           name="toDate"
+                           value="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-6 col-lg-2 d-grid">
+                    <button type="submit" class="tech-primary">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        Search
+                    </button>
+                </div>
+
+                @if (Model.HasActiveFilters)
+                {
+                    <div class="col-12">
+                        <a asp-controller="Technician"
+                           asp-action="ToBeReviewed"
+                           class="tech-link">
+                            <i class="fas fa-times-circle" aria-hidden="true"></i>
+                            Clear filters
+                        </a>
+                    </div>
+                }
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="tech-panel">
+        <div class="tech-panel-header">
+            <h2>
+                <i class="fas fa-undo" aria-hidden="true"></i>
+                Results Awaiting Revision
+            </h2>
+        </div>
+
+        @if (!Model.HasAny)
+        {
+            <div class="tech-empty">
+                <i class="fas fa-clipboard-check" aria-hidden="true"></i>
+
+                @if (Model.HasActiveFilters)
+                {
+                    <span>No results match your filters.</span>
+                }
+                else
+                {
+                    <span>Nothing is waiting for your revision.</span>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="tech-table"
+                       aria-label="Results returned for revision">
+                    <thead>
+                        <tr>
+                            <th scope="col">Request #</th>
+                            <th scope="col">Test</th>
+                            @* <th scope="col">Patient</th> *@
+                            <th scope="col">Returned By</th>
+                            <th scope="col">Returned</th>
+                            <th scope="col">Latest Return Reason</th>
+                            <th scope="col" class="text-end">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var t in Model.Tests)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    #@t.TestRequestId
+                                </td>
+
+                                <td>@t.TestName</td>
+
+                                @* <td>@t.PatientName</td> *@
+
+                                <td>@t.ReturnedBy</td>
+
+                                <td>
+                                    @(t.ReturnedDate?.ToString("yyyy-MM-dd HH:mm") ?? "—")
+                                </td>
+
+                                <td class="revision-note"><em>@t.LastNote</em></td>
+
+                                <td class="text-end">
+                                    <a asp-controller="Technician"
+                                       asp-action="ReviseResult"
+                                       asp-route-id="@t.TestRequestDetailId"
+                                       class="tech-action">
+                                        <i class="fas fa-history" aria-hidden="true"></i>
+                                        View History and Revise
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+</div>

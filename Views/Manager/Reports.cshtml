@@ -1,0 +1,72 @@
+﻿@model NMHL.Models.ViewModels.ManagerReportsViewModel
+
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">
+            <i class="fas fa-file-alt text-primary me-2"></i> Management Reports
+        </h4>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5 class="mb-3">Tests Performed by Category</h5>
+            <p class="text-muted">Select a date range and generate a PDF report showing the total number of tests performed, grouped by category and specific test name.</p>
+
+            <form asp-action="Reports" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold">From Date</label>
+                        <input type="date" name="from" class="form-control" required
+                               value="@DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd")" />
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold">To Date</label>
+                        <input type="date" name="to" class="form-control" required
+                               value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-file-pdf me-1"></i> Generate PDF Report
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* ============================================
+               Page title icon — crimson
+               ============================================ */
+    .fa-file-alt.text-primary {
+        color: #b02a37 !important;
+    }
+
+    /* ============================================
+               Primary button (Generate PDF Report) — crimson
+               ============================================ */
+    .btn-primary {
+        background-color: #b02a37 !important;
+        border-color: #b02a37 !important;
+        color: #fff !important;
+    }
+
+        .btn-primary:hover,
+        .btn-primary:focus,
+        .btn-primary:active {
+            background-color: #8b1e2a !important;
+            border-color: #8b1e2a !important;
+        }
+
+        /* Keep the icon inside the button white */
+        .btn-primary i {
+            color: #fff !important;
+        }
+</style>

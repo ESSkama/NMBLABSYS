@@ -1,0 +1,40 @@
+﻿// POST: Delete technician
+[HttpPost]
+public async Task<IActionResult>
+DeleteTechnician(int id)
+{
+var technician = await _context.Technicians
+.Include(t => t.TechnicianTestTypes)
+.Include(t => t.Samples)
+.Include(t => t.TestRequestDetails)
+.Include(t => t.TestReviews)
+.FirstOrDefaultAsync(t => t.TechnicianId == id);
+
+if (technician == null)
+{
+return NotFound();
+}
+
+// Check if technician has related data
+if (technician.Samples.Any() || technician.TestRequestDetails.Any() || technician.TestReviews.Any())
+{
+TempData["ErrorMessage"] = "Cannot delete technician as they have related lab work.";
+return RedirectToAction(nameof(ManageTechnicians));
+}
+
+// Remove technician test type assignments
+_context.TechnicianTestTypes.RemoveRange(technician.TechnicianTestTypes);
+
+// Remove the Identity user
+var user = await _userManager.FindByIdAsync(technician.IdentityUserId);
+if (user != null)
+{
+await _userManager.DeleteAsync(user);
+}
+
+_context.Technicians.Remove(technician);
+await _context.SaveChangesAsync();
+
+TempData["SuccessMessage"] = $"Technician '{technician.FirstName} {technician.LastName}' deleted successfully!";
+return RedirectToAction(nameof(ManageTechnicians));
+}

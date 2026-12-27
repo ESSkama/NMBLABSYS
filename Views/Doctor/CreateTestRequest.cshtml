@@ -1,0 +1,1313 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model NMHL.Models.ViewModels.DoctorCreateTestRequestViewModel
+
+@{
+    ViewData["Title"] = "Create Test Request";
+}
+
+<style>
+    :root {
+        --crimson: #a01e2d;
+        --crimson-dark: #7a1522;
+        --crimson-light: #c93044;
+        --crimson-soft: rgba(160, 30, 45, 0.07);
+        --crimson-border: rgba(160, 30, 45, 0.18);
+
+        --white: #ffffff;
+        --border: #e5e7eb;
+
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+
+        --blue-soft: #eaf2ff;
+        --green-soft: #e7f6ed;
+    }
+
+    .request-page {
+        padding-top: 1.5rem;
+        padding-bottom: 2.5rem;
+    }
+
+    /* ============================================ */
+    /* HEADER                                       */
+    /* ============================================ */
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+    }
+
+    .page-title {
+        margin: 0;
+        color: var(--text-dark);
+        font-size: 1.3rem;
+        font-weight: 700;
+
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .page-title i {
+            color: var(--crimson);
+        }
+
+    .page-subtitle {
+        margin: 5px 0 0;
+        color: var(--text-muted);
+        font-size: 0.83rem;
+    }
+
+    .btn-back {
+        color: var(--text-muted);
+        background: white;
+
+        border: 1px solid var(--border);
+        border-radius: 8px;
+
+        padding: 7px 14px;
+
+        text-decoration: none;
+
+        font-size: 0.82rem;
+        font-weight: 600;
+
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .btn-back:hover {
+            color: var(--crimson);
+            background: var(--crimson-soft);
+            border-color: var(--crimson-border);
+        }
+
+    /* ============================================ */
+    /* CARD                                         */
+    /* ============================================ */
+
+    .request-card {
+        background: white;
+
+        border: 1px solid var(--border);
+        border-radius: 14px;
+
+        margin-bottom: 1.25rem;
+
+        overflow: hidden;
+
+        box-shadow:
+            0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .request-card-header {
+        padding: 0.95rem 1.2rem;
+
+        border-bottom: 1px solid var(--border);
+
+        background:
+            linear-gradient(
+                90deg,
+                var(--crimson-soft),
+                white
+            );
+    }
+
+    .request-card-title {
+        margin: 0;
+
+        color: var(--text-dark);
+
+        font-size: 0.9rem;
+        font-weight: 700;
+
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .request-card-title i {
+            color: var(--crimson);
+        }
+
+    .request-card-subtitle {
+        margin: 4px 0 0 25px;
+
+        color: var(--text-muted);
+
+        font-size: 0.75rem;
+    }
+
+    .request-card-body {
+        padding: 1.25rem;
+    }
+
+    /* ============================================ */
+    /* FORM                                         */
+    /* ============================================ */
+
+    .form-label {
+        color: var(--text-dark);
+
+        font-size: 0.79rem;
+        font-weight: 600;
+
+        margin-bottom: 5px;
+    }
+
+    .required-indicator {
+        color: var(--crimson);
+    }
+
+    .form-control,
+    .form-select {
+        border: 1px solid #d9dde3;
+        border-radius: 8px;
+
+        padding: 8px 11px;
+
+        font-size: 0.84rem;
+    }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: rgba(160, 30, 45, 0.5);
+
+            box-shadow:
+                0 0 0 0.18rem rgba(160, 30, 45, 0.09);
+        }
+
+    textarea.form-control {
+        min-height: 72px;
+        max-height: 180px;
+        resize: vertical;
+    }
+
+    .field-hint {
+        display: block;
+
+        margin-top: 5px;
+
+        color: var(--text-muted);
+
+        font-size: 0.71rem;
+    }
+
+    .text-danger {
+        font-size: 0.72rem;
+    }
+
+    /* ============================================ */
+    /* TEST TYPES                                   */
+    /* ============================================ */
+
+    .test-search {
+        margin-bottom: 0.8rem;
+    }
+
+    .test-list {
+        max-height: 390px;
+        overflow-y: auto;
+
+        border: 1px solid var(--border);
+        border-radius: 10px;
+
+        padding: 8px;
+
+        background: #fafafa;
+    }
+
+    .test-item {
+        padding: 10px;
+
+        border-radius: 8px;
+        border: 1px solid transparent;
+
+        background: white;
+
+        margin-bottom: 6px;
+
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+
+        cursor: pointer;
+
+        transition: all 0.15s ease;
+    }
+
+        .test-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .test-item:hover {
+            background: var(--crimson-soft);
+            border-color: var(--crimson-border);
+        }
+
+        .test-item input {
+            margin-top: 4px;
+            accent-color: var(--crimson);
+        }
+
+    .test-name {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+
+    .test-meta {
+        margin-top: 2px;
+
+        color: var(--text-muted);
+
+        font-size: 0.7rem;
+    }
+
+    .sample-pill {
+        display: inline-block;
+
+        margin-top: 5px;
+
+        padding: 3px 7px;
+
+        border-radius: 20px;
+
+        background: var(--blue-soft);
+
+        color: #084298;
+
+        font-size: 0.68rem;
+        font-weight: 600;
+    }
+
+    /* ============================================ */
+    /* REQUIRED SAMPLES                             */
+    /* ============================================ */
+
+    .samples-empty {
+        color: var(--text-muted);
+        font-size: 0.78rem;
+
+        padding: 1.2rem;
+
+        text-align: center;
+
+        border: 1px dashed var(--border);
+        border-radius: 10px;
+    }
+
+    .sample-row {
+        padding: 12px;
+
+        margin-bottom: 10px;
+
+        border: 1px solid var(--border);
+        border-radius: 10px;
+
+        background: #fafafa;
+    }
+
+        .sample-row:last-child {
+            margin-bottom: 0;
+        }
+
+    .sample-name {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--text-dark);
+
+        margin-bottom: 7px;
+
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .sample-name i {
+            color: var(--crimson);
+        }
+
+    /* ============================================ */
+    /* ACTIONS                                      */
+    /* ============================================ */
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+
+        gap: 10px;
+
+        margin-top: 1.25rem;
+    }
+
+    .btn-cancel {
+        background: white;
+
+        color: var(--text-muted);
+
+        border: 1px solid var(--border);
+
+        border-radius: 8px;
+
+        padding: 8px 16px;
+
+        text-decoration: none;
+
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    .btn-submit {
+        border: none;
+        transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+
+        border-radius: 8px;
+
+        padding: 8px 18px;
+
+        color: white;
+
+        background:
+            linear-gradient(
+                135deg,
+                var(--crimson-dark),
+                var(--crimson-light)
+            );
+
+        font-size: 0.83rem;
+        font-weight: 600;
+
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    @@media (max-width: 768px) {
+
+        .form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .btn-submit,
+        .btn-cancel {
+            width: 100%;
+            text-align: center;
+            justify-content: center;
+        }
+    }
+
+    /* Compact patient context, consistent with the existing HemaLab cards. */
+    .patient-meta-label { color: #8290a0; font-size: .71rem; font-weight: 650; }
+    .patient-meta-value { color: var(--text-dark); font-size: .82rem; font-weight: 650; }
+    .clinical-overview-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+    .clinical-overview-box { border: 1px solid var(--border); border-radius: 9px; padding: 11px 12px; min-width: 0; }
+    .clinical-overview-title { font-size: .77rem; font-weight: 700; margin: 0 0 8px; display: flex; align-items: center; gap: 7px; }
+    .clinical-overview-title i { color: var(--crimson); }
+    .clinical-overview-item { font-size: .75rem; font-weight: 600; line-height: 1.4; padding: 3px 0; overflow-wrap: anywhere; }
+    .clinical-overview-meta { font-size: .68rem; font-weight: 400; color: var(--text-muted); }
+    .clinical-overview-empty { font-size: .73rem; color: var(--text-muted); margin: 0; }
+    .clinical-overview-more { background: transparent; border: none; color: var(--crimson); padding: 5px 0 0; font-size: .7rem; font-weight: 650; }
+    .clinical-severity { display: inline-block; background: #fff0d6; color: #805500; border-radius: 4px; padding: 1px 5px; font-size: .66rem; font-weight: 700; margin-left: 4px; }
+    .clinical-severity.severe { background: #fbe8e8; color: #972231; }
+    .patient-context-note { color: #788594; font-size: .7rem; margin: 8px 0 0; }
+    .previous-requests-header { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .previous-requests-title { font-size: .83rem; font-weight: 700; margin: 0; }
+    .previous-requests-hint { font-size: .7rem; color: var(--text-muted); margin: 2px 0 0; }
+    .previous-requests-toggle { border: 1px solid #dbe1e7; border-radius: 7px; background: #fff; color: #586579; padding: 7px 11px; font-size: .72rem; font-weight: 650; white-space: nowrap; }
+    .previous-requests-toggle:hover { border-color: var(--crimson-border); background: var(--crimson-soft); color: var(--crimson); }
+    .previous-requests-tabs { display: inline-flex; max-width: 100%; background: #f1f3f6; border-radius: 8px; gap: 3px; padding: 4px; margin: 12px 0 10px; }
+    .previous-requests-tab { border: none; border-radius: 6px; background: transparent; color: #687589; padding: 7px 11px; font-size: .71rem; font-weight: 700; }
+    .previous-requests-tab.active { background: #fff; color: var(--crimson); box-shadow: 0 1px 4px rgba(0,0,0,.09); }
+    .previous-request-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 9px; border: 1px solid var(--border); border-radius: 9px; padding: 10px 11px; margin-bottom: 7px; }
+    .previous-request-number { color: var(--crimson); font-size: .77rem; font-weight: 750; }
+    .previous-request-meta { color: var(--text-muted); font-size: .7rem; margin-top: 3px; }
+    .previous-request-action { background: #fff; color: var(--crimson); border: 1px solid #e7cbd0; padding: 7px 10px; text-decoration: none; border-radius: 7px; font-size: .71rem; font-weight: 700; white-space: nowrap; }
+    .previous-request-action:hover { color: var(--crimson-dark); background: var(--crimson-soft); }
+    .previous-request-badge { display: inline-block; border-radius: 14px; padding: 3px 8px; font-size: .65rem; font-weight: 750; margin-left: 5px; white-space: nowrap; }
+    .previous-request-badge.blue { background: #e8f0ff; color: #2563a9; }
+    .previous-request-badge.gray { background: #edf0f3; color: #536277; }
+    .previous-request-badge.verified { background: #e0eefc; color: #255c8d; }
+    .previous-request-badge.released { background: #e0f4e8; color: #166d45; }
+    .previous-request-badge.shared { background: #f0e9f9; color: #704b98; }
+    .previous-request-empty { border: 1px dashed var(--border); border-radius: 8px; padding: 15px; background: #fafbfc; color: var(--text-muted); font-size: .74rem; }
+    .clinical-note-counter { text-align: right; margin: 5px 0 0; font-size: .7rem; color: var(--text-muted); }
+    .clinical-note-counter.at-limit { color: var(--crimson); font-weight: 650; }
+    .selected-tests-summary { font-size: .72rem; color: var(--text-muted); margin: 8px 0 0; }
+    .btn-submit:hover, .btn-submit:focus-visible { background: #198754; box-shadow: 0 4px 11px rgba(25,135,84,.2); transform: translateY(-1px); }
+    .submit-confirm-dialog { border: none; border-radius: 12px; width: min(420px, calc(100% - 24px)); padding: 23px; color: var(--text-dark); box-shadow: 0 20px 60px rgba(20,30,40,.24); }
+    .submit-confirm-dialog::backdrop { background: rgba(17,25,38,.46); }
+    .submit-confirm-title { font-size: 1rem; font-weight: 750; margin: 0 0 8px; }
+    .submit-confirm-body { color: var(--text-muted); font-size: .81rem; margin: 0 0 19px; }
+    .submit-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    @@media (max-width: 760px) { .clinical-overview-grid { grid-template-columns: 1fr; } }
+    @@media (max-width: 420px) { .previous-requests-header { flex-wrap: wrap; } .previous-requests-toggle { margin-left: auto; } .previous-requests-tabs { width: 100%; } .previous-requests-tab { flex: 1; } }
+</style>
+
+
+<div class="container-fluid request-page">
+
+    <!-- ============================================ -->
+    <!-- HEADER                                       -->
+    <!-- ============================================ -->
+
+    <div class="page-header">
+
+        <div>
+
+            <h4 class="page-title">
+                <i class="fas fa-vials"></i>
+                Create Test Request
+            </h4>
+
+            <p class="page-subtitle">
+                Select the patient, requested tests and required samples.
+            </p>
+
+        </div>
+
+        <a asp-controller="Doctor"
+           asp-action="Patients"
+           class="btn-back">
+
+            <i class="fas fa-arrow-left"></i>
+
+            Back
+        </a>
+
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- VALIDATION                                   -->
+    <!-- ============================================ -->
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger mb-3">
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- FORM                                         -->
+    <!-- ============================================ -->
+
+    <form asp-controller="Doctor"
+          asp-action="CreateTestRequest"
+          method="post"
+          id="testRequestForm">
+
+        @Html.AntiForgeryToken()
+
+
+        <!-- ======================================== -->
+        <!-- REQUEST INFORMATION                      -->
+        <!-- ======================================== -->
+
+        <div class="request-card">
+
+            <div class="request-card-header">
+
+                <h6 class="request-card-title">
+                    <i class="fas fa-file-medical"></i>
+                    Request Information
+                </h6>
+
+                <p class="request-card-subtitle">
+                    Enter the main details for this laboratory request.
+                </p>
+
+            </div>
+
+
+            <div class="request-card-body">
+
+                <div class="row g-3">
+
+
+                    <!-- PATIENT -->
+                    <div class="col-md-6">
+
+                        <label asp-for="PatientId"
+                               class="form-label">
+
+                            Patient
+                            <span class="required-indicator">*</span>
+
+                        </label>
+
+
+                        <select asp-for="PatientId"
+                                id="patientSelect"
+                                class="form-select">
+
+                            <option value="">
+                                -- Select Patient --
+                            </option>
+
+                            @foreach (var patient in Model.AvailablePatients)
+                            {
+                                <option value="@patient.PatientId"
+                                        data-id-number="@patient.IDNumber">
+                                    @patient.FullName - @patient.IDNumber
+                                </option>
+                            }
+
+                        </select>
+
+
+                        <input asp-for="PatientIDNumber"
+                               type="hidden"
+                               id="patientIdNumber" />
+
+                        <span asp-validation-for="PatientId"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- URGENCY -->
+                    <div class="col-md-6">
+
+                        <label asp-for="Urgency"
+                               class="form-label">
+
+                            Urgency
+                            <span class="required-indicator">*</span>
+
+                        </label>
+
+
+                        <select asp-for="Urgency"
+                                class="form-select"
+                                asp-items="Html.GetEnumSelectList<TestRequestUrgency>()">
+                        </select>
+
+
+                        <span asp-validation-for="Urgency"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- CLINICAL NOTES -->
+                    <div class="col-md-12">
+
+                        <label asp-for="ClinicalNotes"
+                               class="form-label">
+
+                            Clinical Notes
+
+                        </label>
+
+
+                        <textarea asp-for="ClinicalNotes"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="500"
+                                  placeholder="Enter relevant symptoms, clinical information or notes..."></textarea>
+                        <div id="clinicalNotesCounter"
+                             class="clinical-note-counter"
+                             aria-live="polite">0/500 characters</div>
+
+
+                        <span asp-validation-for="ClinicalNotes"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ======================================== -->
+        <!-- SELECTED PATIENT CONTEXT                 -->
+        <!-- ======================================== -->
+        <div class="request-card" id="patientContextCard" style="display:none;">
+            <div class="request-card-header">
+                <h6 class="request-card-title"><i class="fas fa-user-injured"></i> Selected Patient</h6>
+                <p class="request-card-subtitle">Demographics, accessible clinical information and previous requests.</p>
+            </div>
+            <div class="request-card-body">
+                <div id="patientContextLoading" class="field-hint" role="status">Loading patient information...</div>
+                <div id="patientContextContent" style="display:none;">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6"><div class="patient-meta-label">Patient</div><div class="patient-meta-value" id="patientContextName"></div></div>
+                        <div class="col-md-4"><div class="patient-meta-label">Date of Birth</div><div class="patient-meta-value" id="patientContextDob"></div></div>
+                        <div class="col-md-2"><div class="patient-meta-label">Age</div><div class="patient-meta-value" id="patientContextAge"></div></div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                        <strong style="font-size:.83rem">Clinical Overview</strong>
+                        <small class="text-muted">Accessible medical records</small>
+                    </div>
+                    <div class="clinical-overview-grid">
+                        <section class="clinical-overview-box" aria-label="Medical conditions">
+                            <h6 class="clinical-overview-title"><i class="fas fa-heartbeat"></i> Medical Conditions</h6>
+                            <div id="patientConditions"></div>
+                        </section>
+                        <section class="clinical-overview-box" aria-label="Allergies">
+                            <h6 class="clinical-overview-title"><i class="fas fa-exclamation-circle"></i> Allergies</h6>
+                            <div id="patientAllergies"></div>
+                        </section>
+                        <section class="clinical-overview-box" aria-label="Current medication">
+                            <h6 class="clinical-overview-title"><i class="fas fa-prescription-bottle-alt"></i> Current Medication</h6>
+                            <div id="patientCurrentMedications"></div>
+                        </section>
+                    </div>
+                    <p class="patient-context-note"><i class="fas fa-info-circle me-1"></i>
+                        Only records available to you are displayed. Restricted history is not treated as absent.
+                    </p>
+                    <hr class="my-3" />
+                    <div class="previous-requests-header">
+                        <div>
+                            <h6 class="previous-requests-title">Previous Requests</h6>
+                            <p class="previous-requests-hint">Your own requests and results specifically shared with you.</p>
+                        </div>
+                        <button type="button" class="previous-requests-toggle" id="previousRequestsToggle"
+                                aria-expanded="false" aria-controls="previousRequestsContent">
+                            View Requests <i class="fas fa-chevron-down ms-1"></i>
+                        </button>
+                    </div>
+                    <div id="previousRequestsContent" hidden>
+                        <div class="previous-requests-tabs" role="tablist" aria-label="Previous request sections">
+                            <button class="previous-requests-tab active" type="button" id="trackRequestsTab"
+                                    role="tab" aria-selected="true" aria-controls="patientTrackRequests">
+                                Track Requests <span id="trackRequestCount"></span>
+                            </button>
+                            <button class="previous-requests-tab" type="button" id="resultsAvailableTab"
+                                    role="tab" aria-selected="false" aria-controls="patientResultsAvailable">
+                                Results Available <span id="resultsAvailableCount"></span>
+                            </button>
+                        </div>
+                        <div id="patientTrackRequests" role="tabpanel" aria-labelledby="trackRequestsTab"></div>
+                        <div id="patientResultsAvailable" role="tabpanel" aria-labelledby="resultsAvailableTab" hidden></div>
+                        <p class="patient-context-note">Verification and release are tracked per test result. A request may appear in both sections.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================================== -->
+        <!-- TEST TYPES                               -->
+        <!-- ======================================== -->
+
+        <div class="request-card">
+
+            <div class="request-card-header">
+
+                <h6 class="request-card-title">
+                    <i class="fas fa-flask"></i>
+                    Requested Test Types
+                </h6>
+
+                <p class="request-card-subtitle">
+                    Select at least one test type.
+                </p>
+
+            </div>
+
+
+            <div class="request-card-body">
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="testCategory"
+                               class="form-label">
+                            Test Category
+                            <span class="required-indicator">*</span>
+                        </label>
+
+                        <select id="testCategory"
+                                class="form-select">
+                            <option value="">
+                                -- Select Test Category First --
+                            </option>
+
+                            @foreach (var category in Model.AvailableTestCategories)
+                            {
+                                <option value="@category.TestCategoryId">
+                                    @category.CategoryName
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="testSearch"
+                               class="form-label">
+                            Search Within Category
+                        </label>
+
+                        <input type="text"
+                               id="testSearch"
+                               class="form-control test-search mb-0"
+                               placeholder="Select a category first..."
+                               disabled />
+                    </div>
+                </div>
+
+                <div class="samples-empty mb-2"
+                     id="testCategoryEmpty">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Select a test category to see its test types.
+                </div>
+
+                <div class="test-list"
+                     id="testList"
+                     style="display:none;">
+
+                    @foreach (var test in Model.AvailableTestTypes)
+                    {
+                        var selected =
+                            Model.SelectedTestTypeIds != null &&
+                            Model.SelectedTestTypeIds.Contains(
+                                test.TestTypeId);
+
+                        <label class="test-item"
+                               style="display:none;"
+                               data-category-id="@test.TestCategoryId"
+                               data-search="@test.TestName.ToLower()">
+
+                            <input type="checkbox"
+                                   class="test-checkbox"
+                                   name="SelectedTestTypeIds"
+                                   value="@test.TestTypeId"
+                                   data-test-id="@test.TestTypeId"
+                                   data-test-name="@test.TestName"
+                                   data-sample-id="@test.SampleTypeId"
+                                   data-sample-name="@test.SampleTypeName"
+                                   checked="@selected" />
+
+                            <div>
+                                <div class="test-name">
+                                    @test.TestName
+                                </div>
+
+                                <div class="test-meta">
+                                    Turnaround:
+                                    @test.TurnAroundTime min
+                                </div>
+
+                                <span class="sample-pill">
+                                    <i class="fas fa-vial me-1"></i>
+                                    @test.SampleTypeName
+                                </span>
+                            </div>
+                        </label>
+                    }
+                </div>
+
+                <div id="selectedTestsSummary" class="selected-tests-summary" aria-live="polite"></div>
+                <span asp-validation-for="SelectedTestTypeIds"
+                      class="text-danger d-block mt-2">
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- ======================================== -->
+        <!-- REQUIRED SAMPLES                         -->
+        <!-- ======================================== -->
+
+        <div class="request-card">
+
+            <div class="request-card-header">
+
+                <h6 class="request-card-title">
+                    <i class="fas fa-vial"></i>
+                    Required Samples
+                </h6>
+
+                <p class="request-card-subtitle">
+                    Sample requirements are determined by the selected tests.
+                </p>
+
+            </div>
+
+
+            <div class="request-card-body">
+
+                <div id="sampleContainer">
+
+                    <div class="samples-empty"
+                         id="samplesEmpty">
+
+                        <i class="fas fa-info-circle me-1"></i>
+
+                        Select one or more test types to see
+                        the required samples.
+
+                    </div>
+
+                </div>
+
+
+                <span asp-validation-for="Samples"
+                      class="text-danger d-block mt-2">
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- ======================================== -->
+        <!-- ACTIONS                                  -->
+        <!-- ======================================== -->
+
+        <div class="form-actions">
+
+            <a asp-controller="Doctor"
+               asp-action="Patients"
+               class="btn-cancel">
+
+                Cancel
+
+            </a>
+
+
+            <button type="submit"
+                    class="btn-submit">
+
+                <i class="fas fa-paper-plane"></i>
+
+                Submit Test Request
+
+            </button>
+
+        </div>
+
+    </form>
+
+    <dialog id="testRequestConfirmDialog" class="submit-confirm-dialog" aria-labelledby="confirmRequestTitle">
+        <h5 id="confirmRequestTitle" class="submit-confirm-title">Confirm Test Request</h5>
+        <p id="confirmRequestMessage" class="submit-confirm-body"></p>
+        <div class="submit-confirm-actions">
+            <button type="button" class="btn-cancel" id="cancelRequestConfirmation">Keep Editing</button>
+            <button type="button" class="btn-submit" id="confirmRequestSubmit">Confirm Submission</button>
+        </div>
+    </dialog>
+</div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // ============================================
+        // PATIENT CONTEXT: safely rendered server-authorised data
+        // ============================================
+        const patientSelect = document.getElementById("patientSelect");
+        const patientIdNumber = document.getElementById("patientIdNumber");
+        const patientContextCard = document.getElementById("patientContextCard");
+        const patientContextLoading = document.getElementById("patientContextLoading");
+        const patientContextContent = document.getElementById("patientContextContent");
+        let patientContextVersion = 0;
+
+        function createElement(tag, className, value) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (value !== undefined && value !== null) node.textContent = String(value);
+            return node;
+        }
+        function renderClinicalSummary(containerId, items, type) {
+            const container = document.getElementById(containerId);
+            container.replaceChildren();
+            if (!Array.isArray(items) || items.length === 0) {
+                container.appendChild(createElement("p", "clinical-overview-empty", "No accessible records"));
+                return;
+            }
+            const entries = items.map(item => {
+                const row = createElement("div", "clinical-overview-item");
+                if (type === "condition") row.textContent = item;
+                if (type === "allergy") {
+                    row.appendChild(createElement("span", "", item.name || "Allergy"));
+                    if (item.severity) {
+                        row.appendChild(createElement("span",
+                            "clinical-severity" + (item.severity === "Severe" ? " severe" : ""), item.severity));
+                    }
+                }
+                if (type === "medication") {
+                    row.appendChild(createElement("div", "", item.name || "Medication"));
+                    const detail = [item.dosage, item.frequency].filter(Boolean).join(" · ");
+                    if (detail) row.appendChild(createElement("div", "clinical-overview-meta", detail));
+                }
+                return row;
+            });
+            // Severe allergies are always immediately visible, even in a compact overview.
+            const hiddenEntries = [];
+            let ordinaryShown = 0;
+            entries.forEach((entry, index) => {
+                const severeAllergy = type === "allergy" && items[index]?.severity === "Severe";
+                const show = severeAllergy || ordinaryShown < 2;
+                if (!severeAllergy && show) ordinaryShown++;
+                entry.hidden = !show;
+                if (!show) hiddenEntries.push(entry);
+                container.appendChild(entry);
+            });
+            if (hiddenEntries.length) {
+                const moreButton = createElement("button", "clinical-overview-more", `+${hiddenEntries.length} more`);
+                moreButton.type = "button";
+                moreButton.setAttribute("aria-expanded", "false");
+                moreButton.addEventListener("click", () => {
+                    const expand = moreButton.getAttribute("aria-expanded") !== "true";
+                    hiddenEntries.forEach(entry => entry.hidden = !expand);
+                    moreButton.setAttribute("aria-expanded", String(expand));
+                    moreButton.textContent = expand ? "Show less" : `+${hiddenEntries.length} more`;
+                });
+                container.appendChild(moreButton);
+            }
+        }
+        function requestBadge(label, style) {
+            return createElement("span", `previous-request-badge ${style}`, label);
+        }
+        function routeFromServer(value) {
+            // This endpoint returns local Url.Action paths; never navigate to an arbitrary URL.
+            return typeof value === "string" && value.startsWith("/") &&
+                !value.startsWith("//") && !value.includes("\\") ? value : null;
+        }
+        function buildRequestRow(r, resultsTab) {
+            const row = createElement("div", "previous-request-row");
+            const content = createElement("div", "");
+            const heading = createElement("div", "");
+            heading.appendChild(createElement("span", "previous-request-number", r.requestNumber));
+            if (!resultsTab) {
+                const status = r.status === "SamplesReceived" ? "Samples Received"
+                    : r.status === "ReleasedbyDoctor" ? "Released by Doctor" : r.status;
+                heading.appendChild(requestBadge(status,
+                    status === "Completed" ? "gray" : "blue"));
+            } else if (r.isOwnRequest) {
+                if (r.verifiedResultCount > r.releasedResultCount)
+                    heading.appendChild(requestBadge("✓ Verified", "verified"));
+                if (r.releasedResultCount > 0)
+                    heading.appendChild(requestBadge("✓ Released", "released"));
+            } else {
+                heading.appendChild(requestBadge("✓ Released", "released"));
+                heading.appendChild(requestBadge("Shared by Patient", "shared"));
+            }
+            content.appendChild(heading);
+            const names = resultsTab ? r.availableResultNames : r.testNames;
+            const details = (Array.isArray(names) && names.length) ? names.join(", ") : "Test request";
+            content.appendChild(createElement("div", "previous-request-meta", details));
+            const description = resultsTab
+                ? (r.isOwnRequest
+                    ? (r.releasedResultCount > 0 && r.verifiedResultCount > r.releasedResultCount
+                        ? "Your request · Some results released, others ready for review"
+                        : r.releasedResultCount > 0 ? "Your request · Released results" : "Your request · Awaiting doctor release")
+                    : "Another doctor's request · Released result shared with you")
+                : `${r.requestDate} · Your request`;
+            content.appendChild(createElement("div", "previous-request-meta", description));
+            row.appendChild(content);
+            const href = routeFromServer(resultsTab ? r.resultUrl : r.trackUrl);
+            if (href) {
+                const label = !resultsTab ? "Track Request" :
+                    (r.isOwnRequest && r.verifiedResultCount > r.releasedResultCount
+                        ? "Review Results" : "View Results");
+                const link = createElement("a", "previous-request-action", label);
+                link.href = href;
+                row.appendChild(link);
+            }
+            return row;
+        }
+        function renderPastRequests(raw) {
+            const requests = Array.isArray(raw) ? raw : [];
+            const track = requests.filter(r => r.isOwnRequest && r.canTrackRequest && r.trackUrl);
+            const results = requests.filter(r => r.canViewResults && r.resultUrl && r.verifiedResultCount > 0);
+            document.getElementById("trackRequestCount").textContent = `(${track.length})`;
+            document.getElementById("resultsAvailableCount").textContent = `(${results.length})`;
+            [["patientTrackRequests",track,false],["patientResultsAvailable",results,true]].forEach(([id, list, isResults]) => {
+                const target = document.getElementById(id);
+                target.replaceChildren();
+                if (!list.length) {
+                    target.appendChild(createElement("div", "previous-request-empty",
+                        isResults ? "No verified or released results are available to you." : "No trackable requests from you for this patient."));
+                } else list.forEach(r => target.appendChild(buildRequestRow(r, isResults)));
+            });
+        }
+
+        const previousRequestsToggle = document.getElementById("previousRequestsToggle");
+        const previousRequestsContent = document.getElementById("previousRequestsContent");
+        previousRequestsToggle.addEventListener("click", () => {
+            const expand = previousRequestsContent.hidden;
+            previousRequestsContent.hidden = !expand;
+            previousRequestsToggle.setAttribute("aria-expanded", String(expand));
+            previousRequestsToggle.innerHTML = expand
+                ? 'Hide Requests <i class="fas fa-chevron-up ms-1"></i>'
+                : 'View Requests <i class="fas fa-chevron-down ms-1"></i>';
+        });
+        function selectPreviousTab(results) {
+            document.getElementById("patientTrackRequests").hidden = results;
+            document.getElementById("patientResultsAvailable").hidden = !results;
+            for (const [id, active] of [["trackRequestsTab",!results],["resultsAvailableTab",results]]) {
+                const tab = document.getElementById(id);
+                tab.classList.toggle("active",active);
+                tab.setAttribute("aria-selected", String(active));
+            }
+        }
+        document.getElementById("trackRequestsTab").addEventListener("click", () => selectPreviousTab(false));
+        document.getElementById("resultsAvailableTab").addEventListener("click", () => selectPreviousTab(true));
+
+        async function loadPatientContext() {
+            const version = ++patientContextVersion;
+            const patientId = patientSelect?.value;
+            const selectedOption = patientSelect?.selectedOptions?.[0];
+            const idNumber = selectedOption?.dataset?.idNumber || "";
+            if (patientIdNumber) patientIdNumber.value = idNumber;
+            if (!patientId) {
+                patientContextCard.style.display = "none";
+                return;
+            }
+            patientContextCard.style.display = "block";
+            patientContextLoading.style.display = "block";
+            patientContextLoading.textContent = "Loading patient information...";
+            patientContextContent.style.display = "none";
+            try {
+                const response = await fetch(
+                    '@Url.Action("GetPatientTestRequestContext", "Doctor")'
+                    + '?patientId=' + encodeURIComponent(patientId)
+                    + '&idNumber=' + encodeURIComponent(idNumber));
+                if (!response.ok) throw new Error("Unable to load patient information.");
+                const data = await response.json();
+                if (version !== patientContextVersion) return;
+                document.getElementById("patientContextName").textContent = `${data.fullName} — ${data.idNumber}`;
+                document.getElementById("patientContextDob").textContent = data.dob;
+                document.getElementById("patientContextAge").textContent = `${data.age} years`;
+                renderClinicalSummary("patientConditions", data.medicalConditions, "condition");
+                renderClinicalSummary("patientAllergies", data.allergies, "allergy");
+                renderClinicalSummary("patientCurrentMedications", data.currentMedications, "medication");
+                renderPastRequests(data.pastRequests);
+                // Do not announce the existence of hidden past clinical results.
+                patientContextLoading.style.display = "none";
+                patientContextContent.style.display = "block";
+            } catch (error) {
+                if (version === patientContextVersion)
+                    patientContextLoading.textContent = "Patient information could not be loaded.";
+            }
+        }
+        function escapeHtml(value) {
+            const div = document.createElement("div");
+            div.textContent = value ?? "";
+            return div.innerHTML;
+        }
+        patientSelect?.addEventListener("change", loadPatientContext);
+
+        // Compact live clinical-note word and character counter.
+        const clinicalNotesField = document.getElementById("ClinicalNotes");
+        const clinicalNotesCounter = document.getElementById("clinicalNotesCounter");
+        function updateClinicalNotesCounter() {
+            const note = clinicalNotesField?.value || "";
+            const words = note.trim() ? note.trim().split(/\s+/).length : 0;
+            clinicalNotesCounter.textContent = `${words} words · ${note.length}/500 characters`;
+            clinicalNotesCounter.classList.toggle("at-limit", note.length >= 500);
+        }
+        clinicalNotesField?.addEventListener("input", updateClinicalNotesCounter);
+        updateClinicalNotesCounter();
+
+        // ============================================
+        // TEST CATEGORY + SEARCH
+        // ============================================
+        const testCategory = document.getElementById("testCategory");
+        const testSearch = document.getElementById("testSearch");
+        const testList = document.getElementById("testList");
+        const testCategoryEmpty = document.getElementById("testCategoryEmpty");
+
+        function filterTests() {
+            const categoryId = testCategory.value;
+            const search = (testSearch.value || "").toLowerCase().trim();
+
+            if (!categoryId) {
+                testList.style.display = "none";
+                testCategoryEmpty.style.display = "block";
+                testSearch.disabled = true;
+                testSearch.placeholder = "Select a category first...";
+                return;
+            }
+
+            testList.style.display = "block";
+            testCategoryEmpty.style.display = "none";
+            testSearch.disabled = false;
+            testSearch.placeholder = "Search test types in selected category...";
+
+            document.querySelectorAll(".test-item").forEach(item => {
+                const inCategory = item.dataset.categoryId === categoryId;
+                const matchesSearch = (item.dataset.search || "").includes(search);
+                item.style.display = inCategory && matchesSearch ? "flex" : "none";
+            });
+        }
+
+        testCategory?.addEventListener("change", () => {
+            testSearch.value = "";
+            filterTests();
+        });
+        testSearch?.addEventListener("input", filterTests);
+
+        // ============================================
+        // ONE SAMPLE PER SELECTED TEST TYPE
+        // ============================================
+        const sampleContainer = document.getElementById("sampleContainer");
+
+        const initialSampleBarcodes = @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                (Model.Samples ?? new List<DoctorSampleInputViewModel>())
+                    .Where(s => s.TestTypeId > 0)
+                    .GroupBy(s => s.TestTypeId)
+                    .ToDictionary(
+                        g => g.Key.ToString(),
+                        g => g.First().SampleBarcode ?? string.Empty)));
+
+        const barcodeByTest = new Map(Object.entries(initialSampleBarcodes));
+
+        function captureCurrentBarcodes() {
+            document.querySelectorAll("[data-sample-barcode-for-test]")
+                .forEach(input => {
+                    barcodeByTest.set(
+                        input.dataset.sampleBarcodeForTest,
+                        input.value || "");
+                });
+        }
+
+        function updateRequiredSamples() {
+            captureCurrentBarcodes();
+
+            const checkedTests = Array.from(
+                document.querySelectorAll(".test-checkbox:checked"));
+
+            sampleContainer.innerHTML = "";
+            const selectionSummary = document.getElementById("selectedTestsSummary");
+            selectionSummary.textContent = checkedTests.length
+                ? `${checkedTests.length} test${checkedTests.length === 1 ? "" : "s"} selected across categories.`
+                : "";
+
+            if (checkedTests.length === 0) {
+                sampleContainer.innerHTML = `
+                    <div class="samples-empty">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Select one or more test types to see the required samples.
+                    </div>`;
+                return;
+            }
+
+            checkedTests
+                .sort((a, b) =>
+                    (a.dataset.testName || "").localeCompare(b.dataset.testName || ""))
+                .forEach((checkbox, index) => {
+                    const testId = checkbox.dataset.testId;
+                    const testName = checkbox.dataset.testName;
+                    const sampleId = checkbox.dataset.sampleId;
+                    const sampleName = checkbox.dataset.sampleName;
+                    const savedBarcode = barcodeByTest.get(testId) || "";
+
+                    const row = document.createElement("div");
+                    row.className = "sample-row";
+                    row.innerHTML = `
+                        <div class="sample-name">
+                            <i class="fas fa-vial"></i>
+                            ${escapeHtml(testName)}
+                            <span class="text-muted fw-normal">— ${escapeHtml(sampleName)}</span>
+                        </div>
+
+                        <input type="hidden"
+                               name="Samples[${index}].TestTypeId"
+                               value="${testId}" />
+
+                        <input type="hidden"
+                               name="Samples[${index}].TestName"
+                               value="${escapeHtml(testName)}" />
+
+                        <input type="hidden"
+                               name="Samples[${index}].SampleTypeId"
+                               value="${sampleId}" />
+
+                        <input type="hidden"
+                               name="Samples[${index}].SampleTypeName"
+                               value="${escapeHtml(sampleName)}" />
+
+                        <input type="text"
+                               name="Samples[${index}].SampleBarcode"
+                               data-sample-barcode-for-test="${testId}"
+                               class="form-control"
+                               maxlength="13"
+                               value="${escapeHtml(savedBarcode)}"
+                               placeholder="Enter a unique barcode for ${escapeHtml(testName)}"
+                               required />
+
+                        <small class="field-hint">
+                            This sample belongs only to ${escapeHtml(testName)}.
+                            Its barcode must differ from every other sample on this request.
+                        </small>`;
+
+                    sampleContainer.appendChild(row);
+                });
+        }
+
+        document.querySelectorAll(".test-checkbox").forEach(checkbox => {
+            checkbox.addEventListener("change", updateRequiredSamples);
+        });
+
+        // ============================================
+        // INITIAL LOAD
+        // If validation returned the form with tests already selected,
+        // reopen the category containing the first selected test.
+        // ============================================
+        const firstSelectedTest =
+            document.querySelector(".test-checkbox:checked");
+
+        if (firstSelectedTest && testCategory && !testCategory.value) {
+            const item = firstSelectedTest.closest(".test-item");
+            if (item) {
+                testCategory.value = item.dataset.categoryId || "";
+            }
+        }
+
+        // Preserve original form POST, barcode validation and anti-forgery token.
+        // Confirmation is a UI step only; it does not alter the server submission action.
+        const requestForm = document.getElementById("testRequestForm");
+        const confirmDialog = document.getElementById("testRequestConfirmDialog");
+        let submissionConfirmed = false;
+        requestForm.addEventListener("submit", event => {
+            if (submissionConfirmed) return;
+            event.preventDefault();
+            if (window.jQuery && window.jQuery.fn.valid && !window.jQuery(requestForm).valid())
+                return;
+            const tests = document.querySelectorAll(".test-checkbox:checked");
+            if (!tests.length) {
+                document.getElementById("testCategory").focus();
+                return;
+            }
+            // Honor browser-native required sample barcodes as well.
+            if (!requestForm.reportValidity()) return;
+            document.getElementById("confirmRequestMessage").textContent =
+                `Submit this request with ${tests.length} selected test${tests.length === 1 ? "" : "s"}?`;
+            if (typeof confirmDialog.showModal === "function") confirmDialog.showModal();
+            else if (window.confirm("Confirm submission of this test request?")) {
+                submissionConfirmed = true;
+                requestForm.requestSubmit();
+            }
+        });
+        document.getElementById("cancelRequestConfirmation").addEventListener("click", () => confirmDialog.close());
+        document.getElementById("confirmRequestSubmit").addEventListener("click", () => {
+            submissionConfirmed = true;
+            confirmDialog.close();
+            requestForm.requestSubmit();
+        });
+
+        filterTests();
+        updateRequiredSamples();
+        loadPatientContext();
+    </script>
+}

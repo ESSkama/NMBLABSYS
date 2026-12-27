@@ -1,0 +1,227 @@
+﻿@model AddTechnicianViewModel
+@using NMHL.Models
+
+@{
+    ViewData["Title"] = "Add Lab Technician";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">
+                        <i class="fas fa-microscope text-warning me-2"></i> Add Lab Technician
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="AddTechnician" method="post" id="addTechnicianForm">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <!-- Name -->
+                        <div class="form-group mb-3">
+                            <label asp-for="FirstName" class="form-label fw-bold">
+                                Name <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="FirstName" class="form-control" placeholder="Enter name" />
+                            <span asp-validation-for="FirstName" class="text-danger"></span>
+                        </div>
+
+                        <!-- Surname -->
+                        <div class="form-group mb-3">
+                            <label asp-for="LastName" class="form-label fw-bold">
+                                Surname <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="LastName" class="form-control" placeholder="Enter surname" />
+                            <span asp-validation-for="LastName" class="text-danger"></span>
+                        </div>
+
+                        <!-- SA ID Number -->
+                        <div class="form-group mb-3">
+                            <label asp-for="IDNumber" class="form-label fw-bold">
+                                SA ID Number <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="IDNumber" class="form-control" placeholder="e.g., 8501015009087" />
+                            <span asp-validation-for="IDNumber" class="text-danger"></span>
+                        </div>
+
+                        <!-- Employee Number -->
+                        <div class="form-group mb-3">
+                            <label asp-for="EmployeeNumber" class="form-label fw-bold">
+                                Employee Number <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="EmployeeNumber" class="form-control" placeholder="e.g., EMP-001" />
+                            <span asp-validation-for="EmployeeNumber" class="text-danger"></span>
+                        </div>
+
+                        <!-- Email Address -->
+                        <div class="form-group mb-3">
+                            <label asp-for="Email" class="form-label fw-bold">
+                                Email Address <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Email" class="form-control" placeholder="technician@example.com" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <!-- Contact Number -->
+                        <div class="form-group mb-3">
+                            <label asp-for="PhoneNumber" class="form-label fw-bold">
+                                Contact Number <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="e.g., 0821234567" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                        </div>
+
+                        <!-- Assigned Test Types - OPTIONAL -->
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">
+                                Assigned Test Types <span class="text-muted">(Optional)</span>
+                            </label>
+                            <input type="hidden" name="SelectedTestTypeIds" value="" />
+                            <div class="card">
+                                <div class="card-body" style="max-height: 200px; overflow-y: auto;">
+                                    @if (ViewBag.TestTypes != null && ((List<TestType>)ViewBag.TestTypes).Any())
+                                    {
+                                        <div class="row">
+                                            @foreach (var testType in ViewBag.TestTypes as List<TestType>)
+                                            {
+                                                <div class="col-md-6">
+                                                    <div class="form-check">
+                                                        <input type="checkbox" class="form-check-input"
+                                                               name="SelectedTestTypeIds"
+                                                               value="@testType.TestTypeId"
+                                                               id="testType_@testType.TestTypeId" />
+                                                        <label class="form-check-label" for="testType_@testType.TestTypeId">
+                                                            @testType.TestName
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="text-muted">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            No test types available. You can assign test types later.
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i> Select test types this technician can perform (optional)
+                            </small>
+                        </div>
+
+                        <!-- Auto-generated Password -->
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Auto-generated Password</label>
+                            <div class="input-group">
+                                <input type="password" id="generatedPassword" class="form-control" value="********" disabled />
+                                <button class="btn btn-outline-secondary" type="button" id="regeneratePasswordBtn">
+                                    <i class="fas fa-sync-alt me-1"></i> Regenerate
+                                </button>
+                            </div>
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i> Password will be auto-generated and emailed to the technician.
+                            </small>
+                            <div id="passwordMessage" class="text-success mt-1" style="display: none;">
+                                <i class="fas fa-check-circle me-1"></i> New password generated successfully
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-warning" id="saveTechnicianBtn">
+                                <i class="fas fa-save me-1"></i> Save Technician &amp; Send Email
+                            </button>
+                            <a asp-controller="Manager" asp-action="ManageTechnicians" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for Regenerate Password -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const regenerateBtn = document.getElementById('regeneratePasswordBtn');
+        const passwordMessage = document.getElementById('passwordMessage');
+        const form = document.getElementById('addTechnicianForm');
+        const saveBtn = document.getElementById('saveTechnicianBtn');
+        let currentPassword = '';
+
+        function generateRandomPassword() {
+            const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const lower = 'abcdefghijklmnopqrstuvwxyz';
+            const digits = '0123456789';
+            const special = '!@@#$%^&*';
+            const all = upper + lower + digits + special;
+
+            let password = '';
+            password += upper.charAt(Math.floor(Math.random() * upper.length));
+            password += lower.charAt(Math.floor(Math.random() * lower.length));
+            password += digits.charAt(Math.floor(Math.random() * digits.length));
+            password += special.charAt(Math.floor(Math.random() * special.length));
+
+            for (let i = 4; i < 12; i++) {
+                password += all.charAt(Math.floor(Math.random() * all.length));
+            }
+
+            return password.split('').sort(() => Math.random() - 0.5).join('');
+        }
+
+        function ensureHiddenField() {
+            let hiddenField = document.getElementById('hiddenPassword');
+            if (!hiddenField) {
+                hiddenField = document.createElement('input');
+                hiddenField.type = 'hidden';
+                hiddenField.id = 'hiddenPassword';
+                hiddenField.name = 'GeneratedPassword';
+                form.appendChild(hiddenField);
+            }
+            return hiddenField;
+        }
+
+        function updatePassword() {
+            currentPassword = generateRandomPassword();
+            ensureHiddenField().value = currentPassword;
+
+            passwordMessage.style.display = 'block';
+            setTimeout(function () {
+                passwordMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        // Initial password generation
+        currentPassword = generateRandomPassword();
+        ensureHiddenField().value = currentPassword;
+
+        regenerateBtn.addEventListener('click', function () {
+            updatePassword();
+        });
+
+        form.addEventListener('submit', function () {
+            const hidden = ensureHiddenField();
+            if (!hidden.value) {
+                hidden.value = generateRandomPassword();
+            }
+
+            if (saveBtn) {
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin me-1"></i> Saving...';
+            }
+        });
+    });
+</script>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

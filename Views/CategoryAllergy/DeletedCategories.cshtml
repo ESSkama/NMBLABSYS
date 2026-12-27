@@ -1,0 +1,449 @@
+﻿@model List<NMHL.Models.CategoryAllergy>
+<partial name="_AdminConsistencyStyles" />
+
+@{
+    ViewData["Title"] = "Inactive Allergy Categories";
+    var deletedCount = Model?.Count ?? 0;
+}
+
+<style>
+    :root {
+        /* Brand */
+        --crimson: #b52b49;
+        --crimson-dark: #94223b;
+        --crimson-light: #c93044;
+        --crimson-tint: rgba(181, 43, 73, 0.12);
+        --crimson-tint-soft: rgba(181, 43, 73, 0.06);
+        --crimson-tint-border: rgba(181, 43, 73, 0.15);
+        /* Neutrals */
+        --card-white: #ffffff;
+        --border-light: #e5e7eb;
+        --background-gray: #f8f9fa;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        /* Semantic — restore uses success green */
+        --state-success: #059669;
+        --state-success-dark: #047857;
+        --state-success-light: #10b981;
+        --state-success-tint: rgba(5, 150, 105, 0.12);
+    }
+
+    /* ============================================ */
+    /* PAGE HEADER                                  */
+    /* ============================================ */
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .breadcrumb-custom {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+        .breadcrumb-custom a {
+            color: var(--crimson);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+
+            .breadcrumb-custom a:hover {
+                text-decoration: underline;
+            }
+
+        .breadcrumb-custom i {
+            font-size: 0.7rem;
+            opacity: 0.6;
+        }
+
+    /* ============================================ */
+    /* RECYCLE PANEL — crimson header               */
+    /* ============================================ */
+    .recycle-panel {
+        background: var(--card-white);
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .recycle-header {
+        background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson-light) 100%);
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+        .recycle-header h5 {
+            color: white;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.05rem;
+        }
+
+    .header-icon {
+        background: rgba(255, 255, 255, 0.2);
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+    .header-count {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    .recycle-body {
+        padding: 20px 24px 24px;
+    }
+
+    /* ============================================ */
+    /* INFO BANNER — crimson accent                 */
+    /* ============================================ */
+    .info-banner {
+        background: var(--crimson-tint-soft);
+        border: 1px solid var(--crimson-tint-border);
+        border-left: 3px solid var(--crimson);
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-size: 0.82rem;
+        color: var(--text-dark);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+        .info-banner i {
+            color: var(--crimson);
+            font-size: 0.95rem;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+    /* ============================================ */
+    /* TABLE                                        */
+    /* ============================================ */
+    .recycle-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .recycle-table thead th {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-light);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .recycle-table tbody td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.86rem;
+            color: var(--text-dark);
+            vertical-align: middle;
+        }
+
+        .recycle-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .recycle-table tbody tr {
+            transition: background 0.15s;
+        }
+
+            .recycle-table tbody tr:hover {
+                background: var(--background-gray);
+            }
+
+    .category-name {
+        font-weight: 600;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .category-name i {
+            color: var(--crimson);
+            font-size: 0.85rem;
+        }
+
+    .category-desc {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .count-badge {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .date-cell {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+
+    /* ============================================ */
+    /* RESTORE BUTTON — semantic green              */
+    /* ============================================ */
+    .btn-restore {
+        background: linear-gradient(135deg, var(--state-success-dark) 0%, var(--state-success-light) 100%);
+        color: white;
+        padding: 7px 16px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 2px 4px rgba(5, 150, 105, 0.25);
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+        .btn-restore:hover {
+            background: linear-gradient(135deg, #065f46 0%, var(--state-success-dark) 100%);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(5, 150, 105, 0.35);
+        }
+
+    .btn-back {
+        background: var(--background-gray);
+        color: var(--text-dark);
+        padding: 9px 20px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        border: 1px solid var(--border-light);
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-back:hover {
+            background: var(--border-light);
+            color: var(--text-dark);
+        }
+
+    /* ============================================ */
+    /* EMPTY STATE                                  */
+    /* ============================================ */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+    }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+            color: var(--crimson);
+            display: block;
+        }
+
+        .empty-state h6 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+</style>
+
+<div class="container-fluid py-4">
+    <partial name="_AdminBackLink" />
+    <div class="page-header">
+        <div class="breadcrumb-custom">
+            <a asp-action="Index">
+                <i class="fas fa-arrow-left"></i> Allergy Categories
+            </a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Inactive Records</span>
+        </div>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="recycle-panel">
+        <div class="recycle-header">
+            <h1>
+                <span class="header-icon"><i class="fas fa-trash-restore"></i></span>
+                Inactive Allergy Categories
+            </h1>
+            <span class="header-count">@deletedCount item@(deletedCount == 1 ? "" : "s")</span>
+        </div>
+
+        <div class="recycle-body">
+            <div class="info-banner">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    These categories have been soft-deleted and are hidden from the active list.
+                    Reactivate them at any time — allergies linked to them remain intact.
+                </div>
+            </div>
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="recycle-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Category</th>
+                                <th scope="col">Description</th>
+                                <th scope="col">Allergies</th>
+                                <th scope="col">Last updated</th>
+                                <th scope="col">Updated by</th>
+                                <th class="text-center" scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var category in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="category-name">
+                                            <i class="fas fa-folder"></i> @category.CategoryName
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="category-desc">
+                                            @(string.IsNullOrEmpty(category.Description) ? "—" : category.Description)
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="count-badge">
+                                            <i class="fas fa-allergies"></i>
+                                            @(category.Allergies?.Count ?? 0)
+                                        </span>
+                                    </td>
+                                    <td class="date-cell">
+                                        @(category.UpdatedDate?.ToString("dd MMM yyyy") ?? "—")
+                                    </td>
+                                    <td class="date-cell">
+                                        @(string.IsNullOrEmpty(category.UpdatedBy) ? "System" : category.UpdatedBy)
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn-restore admin-action admin-action--success"
+                                                onclick="openRestoreCategoryModal(@category.CategoryAllergyId, @System.Text.Json.JsonSerializer.Serialize(category.CategoryName));">
+                                            <i class="fas fa-undo"></i> Reactivate
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-trash-restore"></i>
+                    <h6>Inactive list is empty</h6>
+                    <p>No deleted categories to show. Everything is active.</p>
+                    <a asp-action="Index" class="btn-back admin-action admin-action--neutral">
+                        <i class="fas fa-arrow-left"></i> Back to Categories
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- MODAL: Reactivate Category Confirmation         -->
+<!-- ============================================ -->
+<div class="modal fade admin-confirm--success" id="restoreCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, var(--state-success-dark) 0%, var(--state-success-light) 100%); color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-undo me-2"></i> Reactivate Category
+                </h5>
+                <button type="button" class="btn-close " data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <p class="mb-0">
+                    Are you sure you want to restore <strong id="restoreCategoryName">-</strong>?
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary admin-action admin-action--neutral" data-bs-dismiss="modal">Cancel</button>
+                <form id="restoreCategoryForm" asp-action="RestoreCategory" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="restoreCategoryId" />
+                    <button type="submit" class="btn-restore admin-action admin-action--success">
+                        <i class="fas fa-undo me-1"></i> Reactivate
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // ============================================
+        // OPEN RESTORE CATEGORY MODAL
+        // ============================================
+        function openRestoreCategoryModal(categoryId, categoryName) {
+            document.getElementById('restoreCategoryId').value = categoryId;
+            document.getElementById('restoreCategoryName').textContent = categoryName;
+            var modal = new bootstrap.Modal(document.getElementById('restoreCategoryModal'));
+            modal.show();
+        }
+    </script>
+}

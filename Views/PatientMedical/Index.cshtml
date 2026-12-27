@@ -1,0 +1,1259 @@
+﻿@model PatientMedicalHistoryViewModel
+
+@{
+    ViewData["Title"] = "My Medical History";
+    var doctorEntries = ViewBag.DoctorClinicalEntries as List<NMHL.Models.ViewModels.DoctorOwnClinicalEntryViewModel>
+        ?? new List<NMHL.Models.ViewModels.DoctorOwnClinicalEntryViewModel>();
+    var categories = Model.ConditionsByCategory.Keys
+        .Union(Model.AllergiesByCategory.Keys)
+        .Union(Model.MedicationsByCategory.Keys)
+        .OrderBy(c => c)
+        .ToList();
+}
+
+<style>
+    :root {
+        /* Brand */
+        --crimson: #b52b49;
+        --crimson-dark: #94223b;
+        --crimson-light: #c93044;
+        --crimson-tint: rgba(181, 43, 73, 0.12);
+        --crimson-tint-soft: rgba(181, 43, 73, 0.06);
+        --crimson-tint-border: rgba(181, 43, 73, 0.15);
+        /* Neutrals */
+        --card-white: #ffffff;
+        --border-light: #e5e7eb;
+        --background-gray: #f8f9fa;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        /* Semantic — state only */
+        --state-success: #059669;
+        --state-success-tint: rgba(5, 150, 105, 0.12);
+        --state-warning: #b45309;
+        --state-warning-tint: rgba(245, 158, 11, 0.14);
+        --state-danger: #b91c1c;
+        --state-danger-tint: rgba(220, 38, 38, 0.12);
+        --state-info: #0e7490;
+        --state-info-tint: rgba(14, 116, 144, 0.14);
+        --state-neutral: #6b7280;
+        --state-neutral-tint: rgba(107, 114, 128, 0.12);
+        --state-dark: #1f2937;
+        --state-dark-tint: rgba(31, 41, 55, 0.12);
+    }
+
+    /* ============================================ */
+    /* PAGE HEADER                                  */
+    /* ============================================ */
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .page-badge {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 8px 16px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .page-subtitle {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        margin: 8px 0 0 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* ============================================ */
+    /* BUTTONS                                      */
+    /* ============================================ */
+    .btn-add {
+        background: none;
+        border: 1px solid var(--border-light);
+        color: var(--crimson);
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        font-weight: 500;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+        .btn-add:hover {
+            background: var(--crimson);
+            color: white;
+            border-color: var(--crimson);
+        }
+
+    /* ============================================ */
+    /* STAT CARDS — unified crimson                 */
+    /* ============================================ */
+    .stat-card {
+        background: var(--card-white);
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+        padding: 22px 24px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        height: 100%;
+        transition: all 0.2s;
+    }
+
+        .stat-card:hover {
+            box-shadow: 0 4px 12px rgba(181, 43, 73, 0.10);
+        }
+
+    .stat-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        font-weight: 700;
+        color: var(--text-muted);
+        margin: 0 0 4px 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .stat-label i {
+            color: var(--crimson);
+        }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+        line-height: 1;
+        color: var(--text-dark);
+    }
+
+    .stat-sub {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-top: 6px;
+    }
+
+        .stat-sub strong {
+            color: var(--text-dark);
+        }
+
+    .stat-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+        background: var(--crimson-tint);
+        color: var(--crimson);
+    }
+
+    /* ============================================ */
+    /* SEARCH PANEL                                 */
+    /* ============================================ */
+    .search-panel {
+        background: var(--card-white);
+        border-radius: 16px;
+        border: 1px solid var(--border-light);
+        padding: 14px 18px;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .search-input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 14px;
+        color: var(--crimson);
+        font-size: 0.9rem;
+        pointer-events: none;
+    }
+
+    .search-box {
+        background: var(--background-gray);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        padding: 10px 42px 10px 40px;
+        font-size: 0.88rem;
+        width: 100%;
+        transition: all 0.2s;
+    }
+
+        .search-box:focus {
+            border-color: var(--crimson);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(181, 43, 73, 0.1);
+            background: white;
+        }
+
+    .search-clear {
+        position: absolute;
+        right: 10px;
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+
+        .search-clear:hover {
+            background: var(--border-light);
+            color: var(--text-dark);
+        }
+
+    .search-hint {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .search-hint i {
+            color: var(--crimson);
+        }
+
+    .search-result-count {
+        display: inline-block;
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 2px 10px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        margin-left: 8px;
+    }
+
+    /* ============================================ */
+    /* ACCORDION PANEL                              */
+    /* ============================================ */
+    .master-panel {
+        background: var(--card-white);
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+        padding: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .accordion-item {
+        border: 1px solid var(--border-light) !important;
+        border-radius: 12px !important;
+        margin-bottom: 10px;
+        overflow: hidden;
+        background: var(--card-white);
+    }
+
+        .accordion-item:last-child {
+            margin-bottom: 0;
+        }
+
+    .accordion-button {
+        background: var(--card-white);
+        color: var(--text-dark);
+        font-weight: 600;
+        font-size: 0.92rem;
+        padding: 16px 20px;
+        border: none;
+        box-shadow: none !important;
+    }
+
+        .accordion-button:not(.collapsed) {
+            background: linear-gradient(90deg, var(--crimson-tint-soft) 0%, transparent 100%);
+            color: var(--crimson);
+            border-left: 3px solid var(--crimson);
+        }
+
+        .accordion-button:focus {
+            box-shadow: none;
+            border-color: transparent;
+        }
+
+        .accordion-button i {
+            color: var(--crimson);
+        }
+
+    .accordion-body {
+        padding: 20px;
+        background: var(--card-white);
+        border-top: 1px solid var(--border-light);
+    }
+
+    .category-badge {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 2px 10px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        margin-left: 8px;
+    }
+
+    /* ============================================ */
+    /* SECTION HEADINGS — unified crimson           */
+    /* ============================================ */
+    .section-heading {
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin: 0 0 12px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--crimson);
+    }
+
+        .section-heading i {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            background: var(--crimson-tint);
+            color: var(--crimson);
+        }
+
+    /* ============================================ */
+    /* MEDICAL ITEM CARDS                           */
+    /* ============================================ */
+    .medical-item {
+        margin-bottom: 12px;
+    }
+
+    .medical-card {
+        background: var(--background-gray);
+        border: 1px solid var(--border-light);
+        border-radius: 12px;
+        padding: 14px 16px;
+        height: 100%;
+        transition: all 0.2s;
+        position: relative;
+    }
+
+        .medical-card:hover {
+            background: white;
+            border-color: var(--crimson-tint-border);
+            box-shadow: 0 2px 8px rgba(181, 43, 73, 0.06);
+        }
+
+    .medical-card-title {
+        font-weight: 600;
+        font-size: 0.92rem;
+        color: var(--text-dark);
+        margin: 0 0 6px 0;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+        .medical-card-title span:first-child {
+            flex: 1;
+            padding-right: 4px;
+        }
+
+    .medical-card-actions form {
+        margin: 0;
+        display: inline-flex;
+    }
+
+    .medical-card-actions button.btn-icon {
+        font-family: inherit;
+    }
+
+    .medical-card-actions {
+        display: flex;
+        gap: 4px;
+        flex-shrink: 0;
+    }
+
+    /* ============================================ */
+    /* ICON BUTTONS — unified crimson for edit,     */
+    /* semantic red for delete                      */
+    /* ============================================ */
+    .btn-icon {
+        background: none;
+        border: 1px solid var(--border-light);
+        padding: 4px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.72rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+    }
+
+    .btn-icon-edit {
+        color: var(--crimson);
+    }
+
+        .btn-icon-edit:hover {
+            background: var(--crimson);
+            border-color: var(--crimson);
+            color: white;
+        }
+
+    /* Delete keeps semantic red — this is destructive */
+    .btn-icon-delete {
+        color: var(--state-danger);
+    }
+
+        .btn-icon-delete:hover {
+            background: var(--state-danger);
+            border-color: var(--state-danger);
+            color: white;
+        }
+
+    .medical-meta {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        line-height: 1.7;
+        margin-top: 4px;
+    }
+
+        .medical-meta i {
+            font-size: 0.72rem;
+            opacity: 0.7;
+        }
+
+    /* ============================================ */
+    /* BADGES — semantic colours only               */
+    /* ============================================ */
+    .info-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        margin-right: 4px;
+        margin-bottom: 2px;
+        white-space: nowrap;
+    }
+
+    /* Neutral / default */
+    .badge-soft,
+    .badge-soft-gray,
+    .badge-soft-secondary {
+        background: var(--state-neutral-tint);
+        color: var(--state-neutral);
+    }
+
+    /* Success — active, mild */
+    .badge-soft-success {
+        background: var(--state-success-tint);
+        color: var(--state-success);
+    }
+
+    /* Warning — pending, moderate */
+    .badge-soft-warning,
+    .badge-soft-amber {
+        background: var(--state-warning-tint);
+        color: var(--state-warning);
+    }
+
+    /* Danger — severe, cancelled, inactive */
+    .badge-soft-danger {
+        background: var(--state-danger-tint);
+        color: var(--state-danger);
+    }
+
+    /* Dark — completed (medications) */
+    .badge-soft-dark {
+        background: var(--state-dark-tint);
+        color: var(--state-dark);
+    }
+
+    /* ============================================ */
+    /* EMPTY STATE                                  */
+    /* ============================================ */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+    }
+
+        .empty-state > i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+            color: var(--crimson);
+            display: block;
+        }
+
+        .empty-state h6 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+    /* ============================================ */
+    /* NO SEARCH RESULTS STATE                      */
+    /* ============================================ */
+    .no-results {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+    }
+
+        .no-results .no-results-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--crimson-tint-soft);
+            color: var(--crimson);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 18px;
+        }
+
+        .no-results h6 {
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+        }
+
+        .no-results p {
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+
+        .no-results .search-term {
+            display: inline-block;
+            background: var(--crimson-tint);
+            color: var(--crimson);
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin: 8px 0;
+            word-break: break-word;
+        }
+
+        .no-results .btn-clear-search {
+            background: none;
+            border: 1px solid var(--border-light);
+            color: var(--crimson);
+            padding: 9px 22px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            margin-top: 12px;
+        }
+
+            .no-results .btn-clear-search:hover {
+                background: var(--crimson);
+                color: white;
+                border-color: var(--crimson);
+            }
+
+    /* ============================================ */
+    /* CRIMSON CONFIRM MODAL                        */
+    /* ============================================ */
+    #deleteConfirmModal .modal-header {
+        background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson-light) 100%);
+        color: white;
+        border-bottom: none;
+    }
+
+        #deleteConfirmModal .modal-header .modal-title {
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+    #deleteConfirmModal .modal-body {
+        padding: 24px;
+        font-size: 0.92rem;
+        color: var(--text-dark);
+    }
+
+        #deleteConfirmModal .modal-body strong {
+            color: var(--crimson);
+        }
+
+    #deleteConfirmModal .modal-footer {
+        border-top: 1px solid var(--border-light);
+        padding: 14px 20px;
+    }
+
+    .btn-crimson {
+        background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson-light) 100%);
+        color: white;
+        padding: 8px 18px;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 2px 4px rgba(181, 43, 73, 0.2);
+    }
+
+        .btn-crimson:hover {
+            background: linear-gradient(135deg, #4a0c1f 0%, var(--crimson-dark) 100%);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(181, 43, 73, 0.3);
+        }
+
+    /* ============================================ */
+    /* RESPONSIVE                                   */
+    /* ============================================ */
+    @@media (max-width: 767px) {
+        .stat-card {
+            padding: 18px 20px;
+        }
+
+        .stat-value {
+            font-size: 1.6rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            font-size: 1.2rem;
+        }
+
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .page-header-actions {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+            .page-header-actions .btn-add {
+                flex: 1;
+                justify-content: center;
+                min-width: 120px;
+            }
+    }
+</style>
+
+<div class="container-fluid py-4 patient-review-page">
+
+    <!-- ============================================ -->
+    <!-- PAGE HEADER                                  -->
+    <!-- ============================================ -->
+    <div class="page-header">
+        <div>
+            <h1 class="page-badge">
+                <i class="fas fa-file-medical-alt"></i> My Medical History
+            </h1>
+            <p class="page-subtitle">
+                <i class="fas fa-info-circle"></i>
+                Your medical records — automatically updated when your doctor makes changes.
+            </p>
+        </div>
+
+        <div class="page-header-actions d-flex gap-2 flex-wrap">
+            <a asp-action="AddCondition" class="btn-add">
+                <i class="fas fa-plus"></i> Condition
+            </a>
+            <a asp-action="AddAllergy" class="btn-add">
+                <i class="fas fa-plus"></i> Allergy
+            </a>
+            <a asp-action="AddMedication" class="btn-add">
+                <i class="fas fa-plus"></i> Medication
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- ============================================ -->
+    <!-- STAT CARDS                                   -->
+    <!-- ============================================ -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-4 col-md-6">
+            <div class="stat-card">
+                <div>
+                    <p class="stat-label"><i class="fas fa-notes-medical"></i> Conditions</p>
+                    <h2 class="stat-value">@Model.TotalConditions</h2>
+                    <p class="stat-sub"><strong>@Model.ActiveConditions</strong> active</p>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-notes-medical"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="stat-card">
+                <div>
+                    <p class="stat-label"><i class="fas fa-allergies"></i> Allergies</p>
+                    <h2 class="stat-value">@Model.TotalAllergies</h2>
+                    <p class="stat-sub"><strong>@Model.ActiveAllergies</strong> active</p>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-allergies"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6">
+            <div class="stat-card">
+                <div>
+                    <p class="stat-label"><i class="fas fa-pills"></i> Medications</p>
+                    <h2 class="stat-value">@Model.TotalMedications</h2>
+                    <p class="stat-sub"><strong>@Model.ActiveMedications</strong> active</p>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-pills"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- SEARCH PANEL                                 -->
+    <!-- ============================================ -->
+    <div class="search-panel">
+        <div class="search-input-wrap">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text"
+                   id="searchInput"
+                   class="search-box"
+                   placeholder="Search your medical records by name, category or doctor..."
+                   autocomplete="off" />
+            <button class="search-clear" type="button" onclick="clearSearch()" title="Clear search">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="search-hint" id="searchHint">
+            <i class="fas fa-bolt"></i> Results update instantly as you type
+            <span class="search-result-count" id="searchResultCount" style="display: none;"></span>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- MEDICAL RECORDS                              -->
+    <!-- ============================================ -->
+    <div class="master-panel">
+        @if (categories.Any() || doctorEntries.Any())
+        {
+            <div class="accordion" id="medicalAccordion">
+                @if (doctorEntries.Any())
+                {
+                    <div class="accordion-item" data-category-name="Doctor-entered records">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#doctorClinicalHistory"
+                                    aria-expanded="true" aria-controls="doctorClinicalHistory">
+                                <i class="fas fa-user-md me-2"></i>
+                                Records added by your doctors
+                                <span class="category-badge">@doctorEntries.Count item@(doctorEntries.Count == 1 ? "" : "s")</span>
+                            </button>
+                        </h2>
+                        <div id="doctorClinicalHistory" class="accordion-collapse collapse show"
+                             data-bs-parent="#medicalAccordion">
+                            <div class="accordion-body">
+                                <p class="field-hint mb-3">These entries were added by your doctors. You can update details, deactivate an entry, or reactivate it later. The original recording doctor and the record history remain available after edits. Select <strong>View original record &amp; changes</strong> to see the first recorded version and every audited patient change.</p>
+                                @foreach (var group in doctorEntries.GroupBy(e => e.RecordType).OrderBy(g => g.Key))
+                                {
+                                    <section class="mb-4">
+                                        <h3 class="section-heading"><i class="fas fa-notes-medical"></i> @group.Key</h3>
+                                        <div class="row g-3">
+                                            @foreach (var entry in group)
+                                            {
+                                                <div class="col-md-6 col-lg-4 medical-item"
+                                                     data-type="@entry.RecordType.ToLowerInvariant()"
+                                                     data-name="@entry.ItemName.ToLowerInvariant()"
+                                                     data-category="@entry.RecordType.ToLowerInvariant() @entry.DoctorName.ToLowerInvariant()">
+                                                    <div class="medical-card">
+                                                        <div class="medical-card-title">
+                                                            <span>@entry.ItemName</span>
+                                                            <div class="medical-card-actions">
+                                                                <a asp-action="EditDoctorClinicalEntry" asp-route-id="@entry.Id"
+                                                                   class="btn-icon btn-icon-edit" title="Edit entry" aria-label="Edit @entry.ItemName">
+                                                                    <i class="fas fa-edit"></i>
+                                                                </a>
+                                                                @if (entry.IsActive)
+                                                                {
+                                                                    <a asp-action="DeactivateDoctorClinicalEntry" asp-route-id="@entry.Id"
+                                                                       class="btn-icon btn-icon-delete" title="Deactivate entry" aria-label="Deactivate @entry.ItemName">
+                                                                        <i class="fas fa-trash-alt"></i>
+                                                                    </a>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <form asp-action="ReactivateDoctorClinicalEntry" method="post">
+                                                                        @Html.AntiForgeryToken()
+                                                                        <input type="hidden" name="id" value="@entry.Id" />
+                                                                        <button type="submit" class="btn-icon btn-icon-edit" title="Reactivate" aria-label="Reactivate @entry.ItemName">
+                                                                            <i class="fas fa-undo"></i>
+                                                                        </button>
+                                                                    </form>
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                        <div class="mb-2">
+                                                            <a asp-controller="PatientMedical"
+                                                               asp-action="DoctorClinicalEntryHistory"
+                                                               asp-route-id="@entry.Id"
+                                                               class="btn btn-sm btn-outline-secondary mb-2"
+                                                               title="View original doctor record and patient changes">
+                                                                <i class="fas fa-history me-1"></i> View original record &amp; changes
+                                                            </a>
+                                                        </div>
+                                                        <div class="mb-2">
+                                                            <span class="info-badge @(entry.IsActive ? "badge-soft-success" : "badge-soft-gray")">
+                                                                @(entry.IsActive ? "Active" : "Inactive")
+                                                            </span>
+                                                            <span class="info-badge badge-soft">Doctor recorded</span>
+                                                        </div>
+                                                        <div class="medical-meta">
+                                                            <i class="fas fa-user-md"></i> @entry.DoctorName
+                                                            <br />
+                                                            <i class="fas fa-calendar-alt"></i> @($"{entry.EffectiveDate:dd MMM yyyy}")
+                                                            @if (!string.IsNullOrWhiteSpace(entry.Severity))
+                                                            {
+                                                                <div><strong>Severity:</strong> @entry.Severity</div>
+                                                            }
+                                                            @if (!string.IsNullOrWhiteSpace(entry.ReactionDescription))
+                                                            {
+                                                                <div><strong>Reaction:</strong> @entry.ReactionDescription</div>
+                                                            }
+                                                            @if (!string.IsNullOrWhiteSpace(entry.Dosage))
+                                                            {
+                                                                <div><strong>Dosage:</strong> @entry.Dosage</div>
+                                                            }
+                                                            @if (!string.IsNullOrWhiteSpace(entry.Frequency))
+                                                            {
+                                                                <div><strong>Frequency:</strong> @entry.Frequency</div>
+                                                            }
+                                                            @if (!string.IsNullOrWhiteSpace(entry.Timing))
+                                                            {
+                                                                <div><strong>Timing:</strong> @entry.Timing</div>
+                                                            }
+                                                            @if (!string.IsNullOrWhiteSpace(entry.Notes))
+                                                            {
+                                                                <div><strong>Notes:</strong> @entry.Notes</div>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </section>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+                @foreach (var category in categories)
+                {
+                    var conditions = Model.ConditionsByCategory.ContainsKey(category) ? Model.ConditionsByCategory[category] : new List<PatientConditionViewModel>();
+                    var allergies = Model.AllergiesByCategory.ContainsKey(category) ? Model.AllergiesByCategory[category] : new List<PatientAllergyViewModel>();
+                    var medications = Model.MedicationsByCategory.ContainsKey(category) ? Model.MedicationsByCategory[category] : new List<PatientMedicationViewModel>();
+
+                    var totalItems = conditions.Count + allergies.Count + medications.Count;
+                    var collapseId = "collapse-" + category.Replace(" ", "-").Replace("/", "_").Replace(".", "_");
+                    var isFirst = !doctorEntries.Any() && category == categories.First();
+
+                    <div class="accordion-item" data-category-name="@category">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button @(isFirst ? "" : "collapsed")"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#@collapseId"
+                                    aria-expanded="@(isFirst ? "true" : "false")">
+                                <i class="fas fa-tag me-2"></i>
+                                @category
+                                <span class="category-badge">@totalItems item@(totalItems == 1 ? "" : "s")</span>
+                            </button>
+                        </h2>
+                        <div id="@collapseId"
+                             class="accordion-collapse collapse @(isFirst ? "show" : "")"
+                             data-bs-parent="#medicalAccordion">
+                            <div class="accordion-body">
+
+                                <!-- CONDITIONS -->
+                                @if (conditions.Any())
+                                {
+                                    <div class="mb-4" data-section="conditions">
+                                        <h6 class="section-heading">
+                                            <i class="fas fa-notes-medical"></i> Conditions
+                                        </h6>
+                                        <div class="row g-3">
+                                            @foreach (var condition in conditions)
+                                            {
+                                                <div class="col-md-6 col-lg-4 medical-item"
+                                                     data-type="conditions"
+                                                     data-name="@condition.ConditionName.ToLower()"
+                                                     data-category="@condition.Category.ToLower()">
+                                                    <div class="medical-card">
+                                                        <div class="medical-card-title">
+                                                            <span>@condition.ConditionName</span>
+                                                            <div class="medical-card-actions">
+                                                                <a asp-action="EditCondition"
+                                                                   asp-route-id="@condition.ConditionId"
+                                                                   class="btn-icon btn-icon-edit"
+                                                                   title="Edit">
+                                                                    <i class="fas fa-edit"></i>
+                                                                </a>
+                                                                <a asp-action="DeleteConditionConfirm" asp-route-id="@condition.ConditionId" class="btn-icon btn-icon-delete" title="Remove condition" aria-label="Remove condition"><i class="fas fa-trash"></i></a>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="mt-2">
+                                                            <span class="info-badge badge-soft-@condition.StatusColor">
+                                                                <i class="fas @condition.StatusIcon"></i> @condition.Status
+                                                            </span>
+                                                        </div>
+
+                                                        <div class="medical-meta">
+                                                            <i class="fas fa-calendar-alt"></i> @condition.DiagnosisDateFormatted
+                                                            @if (!string.IsNullOrEmpty(condition.DiagnosedBy))
+                                                            {
+                                                                <br />
+                                                                <i class="fas fa-user-md"></i> <span>@condition.DiagnosedBy</span>
+                                                            }
+                                                            @if (!string.IsNullOrEmpty(condition.Description))
+                                                            {
+                                                                <br />
+                                                                <i class="fas fa-comment-medical"></i>
+                                                                @condition.Description
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+
+                                <!-- ALLERGIES -->
+                                @if (allergies.Any())
+                                {
+                                    <div class="mb-4" data-section="allergies">
+                                        <h6 class="section-heading">
+                                            <i class="fas fa-allergies"></i> Allergies
+                                        </h6>
+                                        <div class="row g-3">
+                                            @foreach (var allergy in allergies)
+                                            {
+                                                <div class="col-md-6 col-lg-4 medical-item"
+                                                     data-type="allergies"
+                                                     data-name="@allergy.AllergyName.ToLower()"
+                                                     data-category="@allergy.Category.ToLower()">
+                                                    <div class="medical-card">
+                                                        <div class="medical-card-title">
+                                                            <span>@allergy.AllergyName</span>
+                                                            <div class="medical-card-actions">
+                                                                <a asp-action="EditAllergy"
+                                                                   asp-route-id="@allergy.AllergyId"
+                                                                   class="btn-icon btn-icon-edit"
+                                                                   title="Edit">
+                                                                    <i class="fas fa-edit"></i>
+                                                                </a>
+                                                                <a asp-action="DeleteAllergyConfirm" asp-route-id="@allergy.AllergyId" class="btn-icon btn-icon-delete" title="Remove allergy" aria-label="Remove allergy"><i class="fas fa-trash"></i></a>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="mt-2">
+                                                            <span class="info-badge badge-soft-@allergy.SeverityColor">
+                                                                <i class="fas fa-exclamation-triangle"></i> @allergy.SeverityDisplay
+                                                            </span>
+                                                            <span class="info-badge badge-soft-@allergy.StatusColor">
+                                                                <i class="fas fa-circle"></i> @allergy.Status
+                                                            </span>
+                                                        </div>
+
+                                                        <div class="medical-meta">
+                                                            @if (allergy.FirstReactionDate.HasValue)
+                                                            {
+                                                                <i class="fas fa-calendar-alt"></i>
+                                                                <span>First reaction: @allergy.FirstReactionDate.Value.ToString("dd MMM yyyy")</span>
+                                                                <br />
+                                                            }
+                                                            @if (!string.IsNullOrEmpty(allergy.ReactionDescription))
+                                                            {
+                                                                <i class="fas fa-comment-medical"></i>
+                                                                @allergy.ReactionDescription
+                                                                <br />
+                                                            }
+                                                            @if (!string.IsNullOrEmpty(allergy.DiagnosedBy))
+                                                            {
+                                                                <i class="fas fa-user-md"></i> <span>@allergy.DiagnosedBy</span>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+
+                                <!-- MEDICATIONS -->
+                                @if (medications.Any())
+                                {
+                                    <div data-section="medications">
+                                        <h6 class="section-heading">
+                                            <i class="fas fa-pills"></i> Medications
+                                        </h6>
+                                        <div class="row g-3">
+                                            @foreach (var medication in medications)
+                                            {
+                                                <div class="col-md-6 col-lg-4 medical-item"
+                                                     data-type="medications"
+                                                     data-name="@medication.MedicationName.ToLower()"
+                                                     data-category="@medication.Category.ToLower()">
+                                                    <div class="medical-card">
+                                                        <div class="medical-card-title">
+                                                            <span>@medication.MedicationName</span>
+                                                            <div class="medical-card-actions">
+                                                                <a asp-action="EditMedication"
+                                                                   asp-route-id="@medication.MedicationId"
+                                                                   class="btn-icon btn-icon-edit"
+                                                                   title="Edit">
+                                                                    <i class="fas fa-edit"></i>
+                                                                </a>
+                                                                <a asp-action="DeleteMedicationConfirm" asp-route-id="@medication.MedicationId" class="btn-icon btn-icon-delete" title="Remove medication" aria-label="Remove medication"><i class="fas fa-trash"></i></a>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="mt-2">
+                                                            <span class="info-badge badge-soft-gray">
+                                                                @medication.Category
+                                                            </span>
+                                                            <span class="info-badge badge-soft-@medication.StatusColor">
+                                                                @if (medication.Status == "Completed")
+                                                                {
+                                                                    <i class="fas fa-check-circle"></i>
+                                                                }
+                                                                else if (medication.Status == "Scheduled")
+                                                                {
+                                                                    <i class="fas fa-calendar-alt"></i>
+                                                                }
+                                                                else if (medication.Status == "Discontinued")
+                                                                {
+                                                                    <i class="fas fa-times-circle"></i>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <i class="fas fa-play-circle"></i>
+                                                                }
+                                                                @medication.Status
+                                                            </span>
+                                                        </div>
+
+                                                        <div class="medical-meta">
+                                                            <i class="fas fa-prescription"></i>
+                                                            <strong>@medication.Dosage</strong> · @medication.Frequency
+                                                            @if (!string.IsNullOrEmpty(medication.Timing))
+                                                            {
+                                                                <br />
+                                                                <i class="fas fa-clock"></i> <span>@medication.Timing</span>
+                                                            }
+                                                            <br />
+                                                            <i class="fas fa-calendar-alt"></i>
+                                                            @medication.StartDateFormatted → @medication.EndDateFormatted
+                                                            <span class="info-badge badge-soft-amber ms-1">
+                                                                <i class="fas fa-hourglass-half"></i> @medication.DurationText
+                                                            </span>
+
+                                                            @if (!string.IsNullOrEmpty(medication.PrescribedBy))
+                                                            {
+                                                                <br />
+                                                                <i class="fas fa-user-md"></i> <span>@medication.PrescribedBy</span>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- ============================================ -->
+            <!-- NO SEARCH RESULTS STATE                      -->
+            <!-- ============================================ -->
+            <div id="noResults" class="no-results" style="display: none;">
+                <div class="no-results-icon">
+                    <i class="fas fa-search-minus"></i>
+                </div>
+                <h6>No matching records found</h6>
+                <p>We couldn't find anything matching your search for:</p>
+                <span class="search-term" id="searchTermDisplay">—</span>
+                <p style="margin-top: 12px;">Try a different keyword, or check the spelling.</p>
+                <button type="button" class="btn-clear-search" onclick="clearSearch()">
+                    <i class="fas fa-undo"></i> Clear Search
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-file-medical-alt"></i>
+                <h6>No medical records found</h6>
+                <p>No patient or doctor medical records are available yet.</p>
+                <a asp-action="AddCondition" class="btn-add">
+                    <i class="fas fa-plus"></i> Add Your First Condition
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // ============================================
+        // AUTO-SCROLL TO SECTION (works with accordion)
+        // ============================================
+        document.addEventListener('DOMContentLoaded', function () {
+            var scrollTo = '@(ViewBag.ScrollToSection ?? "")';
+            if (scrollTo && scrollTo !== '') {
+                var target = document.querySelector('[data-section="' + scrollTo + '"]');
+                if (target) {
+                    var accordionBody = target.closest('.accordion-collapse');
+                    if (accordionBody && !accordionBody.classList.contains('show')) {
+                        var bsCollapse = new bootstrap.Collapse(accordionBody, { toggle: false });
+                        bsCollapse.show();
+                    }
+
+                    setTimeout(function () {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                        target.style.transition = 'box-shadow 0.3s';
+                        target.style.boxShadow = '0 0 0 3px rgba(181, 43, 73, 0.35)';
+                        target.style.borderRadius = '12px';
+                        setTimeout(function () {
+                            target.style.boxShadow = '';
+                        }, 1500);
+                    }, 300);
+                }
+            }
+        });
+
+        // ============================================
+        // LIVE SEARCH
+        // ============================================
+        document.getElementById('searchInput').addEventListener('keyup', function () {
+            var searchTerm = this.value.toLowerCase().trim();
+            var items = document.querySelectorAll('.medical-item');
+            var accordionItems = document.querySelectorAll('.accordion-item');
+            var accordion = document.getElementById('medicalAccordion');
+            var noResults = document.getElementById('noResults');
+            var resultCount = document.getElementById('searchResultCount');
+            var searchTermDisplay = document.getElementById('searchTermDisplay');
+
+            var visibleCount = 0;
+
+            items.forEach(function (item) {
+                var name = item.dataset.name || '';
+                var category = item.dataset.category || '';
+
+                if (searchTerm === '' || name.includes(searchTerm) || category.includes(searchTerm)) {
+                    item.style.display = '';
+                    if (searchTerm !== '') visibleCount++;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            if (searchTerm !== '' && visibleCount === 0) {
+                if (accordion) accordion.style.display = 'none';
+                if (noResults) {
+                    noResults.style.display = 'block';
+                    if (searchTermDisplay) searchTermDisplay.textContent = this.value.trim();
+                }
+            } else {
+                if (accordion) accordion.style.display = '';
+                if (noResults) noResults.style.display = 'none';
+            }
+
+            if (searchTerm !== '') {
+                if (resultCount) {
+                    resultCount.style.display = 'inline-block';
+                    resultCount.textContent = visibleCount + ' match' + (visibleCount === 1 ? '' : 'es');
+                }
+
+                if (visibleCount > 0) {
+                    accordionItems.forEach(function (accItem) {
+                        var collapse = accItem.querySelector('.accordion-collapse');
+                        if (collapse && !collapse.classList.contains('show')) {
+                            new bootstrap.Collapse(collapse, { toggle: false }).show();
+                        }
+                    });
+                }
+            } else {
+                if (resultCount) resultCount.style.display = 'none';
+            }
+        });
+
+        function clearSearch() {
+            var input = document.getElementById('searchInput');
+            input.value = '';
+            input.dispatchEvent(new Event('keyup'));
+            input.focus();
+        }
+
+    </script>
+}

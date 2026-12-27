@@ -1,0 +1,607 @@
+﻿@model IEnumerable<SampleType>
+
+@{
+    ViewData["Title"] = "Sample Types";
+}
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">
+            <i class="fas fa-vial text-primary me-2"></i> Sample Types
+        </h2>
+        <div>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSampleTypeModal">
+                <i class="fas fa-plus me-1"></i> Add Sample Type
+            </button>
+        </div>
+    </div>
+
+    <!-- Search Box -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text bg-white">
+                    <i class="fas fa-search text-muted"></i>
+                </span>
+                <input type="text" id="searchInput" class="form-control" placeholder="Search by sample type name..." />
+            </div>
+        </div>
+        <div class="col-md-6 text-end">
+            <span class="text-muted">Total: <strong>@Model.Count(s => s.IsActive)</strong> active sample types</span>
+        </div>
+    </div>
+
+    <!-- Sample Types Table -->
+    <div class="card shadow">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="sampleTypeTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>Sample Type Name</th>
+                            <th style="width: 100px;">Status</th>
+                            <th style="width: 150px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            int counter = 1;
+                            @foreach (var item in Model)
+                            {
+                                var isActive = item.IsActive;
+                                var rowClass = isActive ? "" : "inactive-row";
+
+                                <tr class="@rowClass">
+                                    <td class="text-center">@counter</td>
+                                    <td>
+                                        <strong>@item.SampleTypeName</strong>
+                                    </td>
+                                    <td>
+                                        @if (isActive)
+                                        {
+                                            <span class="badge bg-success">
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Inactive
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (isActive)
+                                        {
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <button type="button"
+                                                        class="btn btn-outline-primary"
+                                                        title="Edit Sample Type"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#editSampleTypeModal"
+                                                        data-id="@item.SampleTypeId"
+                                                        data-name="@item.SampleTypeName">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+
+                                                <!-- ✅ NEW VIEW BUTTON -->
+                                                <button type="button"
+                                                        class="btn btn-outline-info"
+                                                        title="View Test Types"
+                                                        onclick="openViewSampleTypeModal(@item.SampleTypeId, '@item.SampleTypeName')">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <!-- END NEW VIEW BUTTON -->
+
+                                                <button type="button"
+                                                        class="btn btn-outline-danger"
+                                                        title="Deactivate"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#confirmSampleTypeModal"
+                                                        data-id="@item.SampleTypeId"
+                                                        data-name="@item.SampleTypeName"
+                                                        data-action="deactivate">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <button type="button"
+                                                        class="btn btn-outline-success"
+                                                        title="Restore"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#confirmSampleTypeModal"
+                                                        data-id="@item.SampleTypeId"
+                                                        data-name="@item.SampleTypeName"
+                                                        data-action="activate">
+                                                    <i class="fas fa-trash-restore"></i>
+                                                </button>
+                                            </div>
+                                        }
+                                    </td>
+                                </tr>
+                                counter++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">
+                                    <i class="fas fa-inbox fa-3x d-block mb-2"></i>
+                                    No sample types found.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- ADD SAMPLE TYPE MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="addSampleTypeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-plus me-2"></i> Add Sample Type
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="CreateSampleType" method="post" id="addSampleTypeForm" novalidate>
+                    @Html.AntiForgeryToken()
+                    <div class="form-group mb-3">
+                        <label for="addSampleTypeName" class="form-label fw-bold">
+                            Sample Type Name <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" id="addSampleTypeName" name="SampleTypeName" class="form-control" placeholder="Enter sample type name" maxlength="50" autocomplete="off" />
+                        <span class="text-danger" id="addSampleTypeNameError"></span>
+                    </div>
+                    <div class="modal-footer px-0 pb-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;">
+                            <i class="fas fa-save me-1"></i> Save
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- EDIT SAMPLE TYPE MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="editSampleTypeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-edit me-2"></i> Edit Sample Type
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="EditSampleType" method="post" id="editSampleTypeForm" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="editSampleTypeId" name="id" />
+                    <div class="form-group mb-3">
+                        <label for="editSampleTypeName" class="form-label fw-bold">
+                            Sample Type Name <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" id="editSampleTypeName" name="SampleTypeName" class="form-control" placeholder="Enter sample type name" maxlength="50" autocomplete="off" />
+                        <span class="text-danger" id="editSampleTypeNameError"></span>
+                    </div>
+                    <div class="modal-footer px-0 pb-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;">
+                            <i class="fas fa-save me-1"></i> Update
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- CONFIRMATION MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="confirmSampleTypeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white" id="confirmSampleTypeTitle">Confirm Action</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="confirmSampleTypeBody">
+                Are you sure you want to <strong id="sampleTypeActionText">deactivate</strong> sample type <strong id="sampleTypeNameText"></strong>?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form asp-action="ToggleSampleTypeStatus" method="post" style="display:inline;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="sampleTypeIdInput" value="" />
+                    <button type="submit" class="btn" style="background-color:#b02a37; color:white;" id="sampleTypeConfirmBtn">Deactivate</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- ✅ NEW: VIEW SAMPLE TYPE MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="viewSampleTypeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-vial me-2"></i> Test Types using this Sample
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="mb-3 fw-bold" style="color:#b02a37;">
+                    <i class="fas fa-tag me-2"></i> <span id="sampleTypeNameDisplay">Sample Type</span>
+                </h6>
+
+                <div id="sampleTypeTestTypesList">
+                    <div class="text-center text-muted py-3">
+                        <i class="fas fa-spinner fa-spin me-2"></i> Loading test types...
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- JAVASCRIPT -->
+<!-- ============================================ -->
+<script>
+    // Search Filter
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+        var searchValue = this.value.toLowerCase();
+        var rows = document.querySelectorAll('#sampleTypeTable tbody tr');
+
+        rows.forEach(function(row) {
+            var text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchValue) ? '' : 'none';
+        });
+    });
+
+    // =============================================
+    // ✅ NEW: VIEW SAMPLE TYPE
+    // =============================================
+    function openViewSampleTypeModal(sampleTypeId, sampleTypeName) {
+        document.getElementById('sampleTypeNameDisplay').textContent = sampleTypeName;
+
+        var list = document.getElementById('sampleTypeTestTypesList');
+        list.innerHTML = '<div class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin me-2"></i> Loading test types...</div>';
+
+        $('#viewSampleTypeModal').modal('show');
+
+        // 👇 FIXED URL ACTION 👇
+        fetch('@Url.Action("GetTestTypesBySampleType", "Manager")?sampleTypeId=' + sampleTypeId)
+            .then(function(response) {
+                if (!response.ok) throw new Error('Network error');
+                return response.json();
+            })
+            .then(function(data) {
+                if (!data || data.length === 0) {
+                    list.innerHTML = '<div class="text-center text-muted py-4"><i class="fas fa-info-circle me-2"></i> No test types are using this sample type.</div>';
+                    return;
+                }
+
+                var html = '<div class="list-group">';
+                data.forEach(function(item) {
+                    var badge = item.isActive
+                        ? '<span class="badge bg-success">Active</span>'
+                        : '<span class="badge bg-secondary">Inactive</span>';
+
+                    html += `
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>${escapeHtml(item.testName)}</strong>
+                                <br/>
+                                <small class="text-muted"><i class="fas fa-tag me-1"></i> ${escapeHtml(item.categoryName)}</small>
+                            </div>
+                            <div>${badge}</div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                list.innerHTML = html;
+            })
+            .catch(function(error) {
+                console.error('Error:', error);
+                list.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i> Error loading test types.</div>';
+            });
+    }
+
+    // Helper for HTML escaping
+    function escapeHtml(text) {
+        if (text === null || text === undefined) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    // =============================================
+    // VALIDATION HELPERS
+    // =============================================
+    var existingSampleTypeNames = [
+        @Html.Raw(string.Join(",", Model.Select(s => "\"" + System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(s.SampleTypeName.ToLower()) + "\"")))
+    ];
+
+    function validateSampleTypeName(value, currentId) {
+        var trimmed = (value || '').trim();
+        if (!trimmed) return 'Sample type name is required';
+
+        if (/[0-9]/.test(trimmed)) {
+            return 'Sample type name cannot contain numbers';
+        }
+
+        if (/[^A-Za-z\s\-']/.test(trimmed)) {
+            return 'Sample type name cannot contain special characters';
+        }
+
+        if (!/^[A-Z]/.test(trimmed)) {
+            return 'Sample type name must start with a capital letter';
+        }
+
+        if (trimmed.length < 2) return 'Sample type name must be at least 2 characters';
+        if (trimmed.length > 50) return 'Sample type name cannot exceed 50 characters';
+
+        var lower = trimmed.toLowerCase();
+        var currentName = '';
+        if (currentId) {
+            var row = document.querySelector('#sampleTypeTable button[data-id="' + currentId + '"]');
+            if (row) currentName = (row.getAttribute('data-name') || '').toLowerCase();
+        }
+        if (lower !== currentName && existingSampleTypeNames.indexOf(lower) !== -1) {
+            return "A sample type named '" + trimmed + "' already exists";
+        }
+
+        return '';
+    }
+
+    function showFieldError(inputEl, errorEl, message) {
+        if (message) {
+            errorEl.textContent = message;
+            inputEl.classList.add('is-invalid');
+        } else {
+            errorEl.textContent = '';
+            inputEl.classList.remove('is-invalid');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // =============================================
+        // ADD SAMPLE TYPE
+        // =============================================
+        var addForm = document.getElementById('addSampleTypeForm');
+        var addInput = document.getElementById('addSampleTypeName');
+        var addError = document.getElementById('addSampleTypeNameError');
+
+        if (addInput) {
+            addInput.addEventListener('input', function() {
+                showFieldError(addInput, addError, validateSampleTypeName(addInput.value, null));
+            });
+        }
+
+        if (addForm) {
+            addForm.addEventListener('submit', function(e) {
+                addError.innerHTML = '';
+                addInput.classList.remove('is-invalid');
+
+                var msg = validateSampleTypeName(addInput.value, null);
+                if (msg) {
+                    addError.textContent = msg;
+                    addInput.classList.add('is-invalid');
+                    e.preventDefault();
+                    return false;
+                }
+                return true;
+            });
+        }
+
+        // =============================================
+        // EDIT SAMPLE TYPE
+        // =============================================
+        var editModal = document.getElementById('editSampleTypeModal');
+        if (editModal) {
+            editModal.addEventListener('show.bs.modal', function(event) {
+                var button = event.relatedTarget;
+                var id = button.getAttribute('data-id');
+                var name = button.getAttribute('data-name');
+
+                document.getElementById('editSampleTypeId').value = id;
+                document.getElementById('editSampleTypeName').value = name;
+                document.getElementById('editSampleTypeName').classList.remove('is-invalid');
+                document.getElementById('editSampleTypeNameError').innerHTML = '';
+            });
+        }
+
+        var editForm = document.getElementById('editSampleTypeForm');
+        var editInput = document.getElementById('editSampleTypeName');
+        var editError = document.getElementById('editSampleTypeNameError');
+
+        if (editInput) {
+            editInput.addEventListener('input', function() {
+                var currentId = document.getElementById('editSampleTypeId').value;
+                showFieldError(editInput, editError, validateSampleTypeName(editInput.value, currentId));
+            });
+        }
+
+        if (editForm) {
+            editForm.addEventListener('submit', function(e) {
+                editError.innerHTML = '';
+                editInput.classList.remove('is-invalid');
+
+                var currentId = document.getElementById('editSampleTypeId').value;
+                var msg = validateSampleTypeName(editInput.value, currentId);
+                if (msg) {
+                    editError.textContent = msg;
+                    editInput.classList.add('is-invalid');
+                    e.preventDefault();
+                    return false;
+                }
+                return true;
+            });
+        }
+
+        // =============================================
+        // CONFIRMATION MODAL
+        // =============================================
+        var confirmModal = document.getElementById('confirmSampleTypeModal');
+        var modalTitle = document.getElementById('confirmSampleTypeTitle');
+        var modalBody = document.getElementById('confirmSampleTypeBody');
+        var actionText = document.getElementById('sampleTypeActionText');
+        var nameText = document.getElementById('sampleTypeNameText');
+        var idInput = document.getElementById('sampleTypeIdInput');
+        var confirmBtn = document.getElementById('sampleTypeConfirmBtn');
+
+        if (confirmModal) {
+            confirmModal.addEventListener('show.bs.modal', function(event) {
+                var button = event.relatedTarget;
+                var id = button.getAttribute('data-id');
+                var name = button.getAttribute('data-name');
+                var action = button.getAttribute('data-action');
+
+                idInput.value = id;
+                nameText.textContent = name;
+
+                if (action === 'activate') {
+                    modalTitle.textContent = 'Restore Sample Type';
+                    actionText.textContent = 'restore';
+                    confirmBtn.className = 'btn';
+                    confirmBtn.style.backgroundColor = '#b02a37';
+                    confirmBtn.style.color = 'white';
+                    confirmBtn.textContent = 'Restore';
+                    modalBody.innerHTML = 'Are you sure you want to <strong>restore</strong> sample type <strong>' + name + '</strong>?';
+                } else {
+                    modalTitle.textContent = 'Deactivate Sample Type';
+                    actionText.textContent = 'deactivate';
+                    confirmBtn.className = 'btn';
+                    confirmBtn.style.backgroundColor = '#b02a37';
+                    confirmBtn.style.color = 'white';
+                    confirmBtn.textContent = 'Deactivate';
+                    modalBody.innerHTML = 'Are you sure you want to <strong>deactivate</strong> sample type <strong>' + name + '</strong>?';
+                }
+            });
+        }
+    });
+</script>
+
+<style>
+    .btn-group .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+        border-radius: 0.2rem;
+    }
+
+        .btn-group .btn:not(:last-child) {
+            border-radius: 0.2rem 0 0 0.2rem;
+        }
+
+        .btn-group .btn:not(:first-child) {
+            border-radius: 0 0.2rem 0.2rem 0;
+        }
+
+    .btn-group {
+        gap: 2px;
+    }
+
+    .inactive-row {
+        opacity: 0.6;
+        background-color: #f5f5f5;
+    }
+
+        .inactive-row:hover {
+            opacity: 0.8;
+            background-color: #eeeeee;
+        }
+
+    .modal-header {
+        border-radius: 8px 8px 0 0;
+    }
+
+    .modal-content {
+        border-radius: 8px;
+        border: none;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+
+    .modal-body {
+        padding: 25px;
+        font-size: 1.05rem;
+    }
+
+    .modal-footer {
+        padding: 15px 25px;
+    }
+
+    .btn {
+        padding: 8px 25px;
+        border-radius: 6px;
+    }
+
+    .btn-close-white {
+        filter: brightness(0) invert(1);
+    }
+
+    /* ============================================
+                   Page title icon — crimson
+                   ============================================ */
+    .fa-vial.text-primary {
+        color: #b02a37 !important;
+    }
+
+    /* ============================================
+                   Primary buttons (Add Sample Type) — crimson
+                   ============================================ */
+    .btn-primary {
+        background-color: #b02a37 !important;
+        border-color: #b02a37 !important;
+        color: #fff !important;
+    }
+
+        .btn-primary:hover,
+        .btn-primary:focus,
+        .btn-primary:active {
+            background-color: #8b1e2a !important;
+            border-color: #8b1e2a !important;
+        }
+
+    /* ============================================
+                   Field-level validation (red border + red text)
+                   ============================================ */
+    .form-control.is-invalid {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.15rem rgba(220, 53, 69, 0.15) !important;
+    }
+
+    .text-danger[id$="Error"] {
+        display: block;
+        font-size: 0.85rem;
+        margin-top: 4px;
+        min-height: 0;
+    }
+</style>

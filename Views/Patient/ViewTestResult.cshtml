@@ -1,0 +1,18 @@
+﻿@model NMHL.Models.ViewModels.PatientTestResultDetailViewModel
+@{
+    ViewData["Title"] = "Test result details";
+    var isModal = Context.Request.Headers["X-Requested-With"].ToString() == "XMLHttpRequest";
+    if (isModal) { Layout = null; }
+}
+@if (isModal)
+{
+    <partial name="_ReleasedResults" model="Model" />
+}
+else
+{
+    <link rel="stylesheet" href="~/css/patient-results.css" asp-append-version="true" />
+    <div class="hlab-results">
+        <header class="hr-heading"><div><h1><span class="hr-title-icon"><i class="fas fa-file-medical-alt" aria-hidden="true"></i></span>Test result details</h1><p class="hr-muted">Results released by your doctor</p></div><a asp-controller="Patient" asp-action="TestResults" class="hr-button"><i class="fas fa-arrow-left" aria-hidden="true"></i>Back to test requests</a></header>
+        <partial name="_ReleasedResults" model="Model" />
+    </div>
+}

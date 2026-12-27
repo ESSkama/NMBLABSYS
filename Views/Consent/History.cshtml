@@ -1,0 +1,576 @@
+﻿@model List<ConsentLogViewModel>
+
+@{
+    ViewData["Title"] = "Consent History";
+}
+
+<style>
+    :root {
+        /* Brand */
+        --crimson: #b52b49;
+        --crimson-dark: #94223b;
+        --crimson-light: #c93044;
+        --crimson-tint: rgba(181, 43, 73, 0.12);
+        --crimson-tint-soft: rgba(181, 43, 73, 0.06);
+        --crimson-tint-border: rgba(181, 43, 73, 0.15);
+        --crimson-tint-faint: rgba(181, 43, 73, 0.04);
+        /* Neutrals */
+        --card-white: #ffffff;
+        --border-light: #e5e7eb;
+        --background-gray: #f8f9fa;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        /* Semantic */
+        --state-success: #059669;
+        --state-success-tint: rgba(5, 150, 105, 0.12);
+        --state-danger: #b91c1c;
+        --state-danger-tint: rgba(185, 28, 28, 0.12);
+        --state-info: #1b4f72;
+        --state-info-tint: rgba(27, 79, 114, 0.12);
+    }
+
+    /* ============================================ */
+    /* PAGE HEADER                                  */
+    /* ============================================ */
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .page-badge {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 8px 16px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .page-subtitle {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        margin: 8px 0 0 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .page-subtitle i {
+            color: var(--crimson);
+            opacity: 0.7;
+        }
+
+    /* ============================================ */
+    /* BUTTONS                                      */
+    /* ============================================ */
+    .btn-secondary-custom {
+        background: var(--background-gray);
+        color: var(--text-dark);
+        padding: 9px 20px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        border: 1px solid var(--border-light);
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-secondary-custom:hover {
+            background: var(--border-light);
+            color: var(--text-dark);
+        }
+
+    .btn-crimson-custom {
+        background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson-light) 100%);
+        color: white;
+        padding: 9px 20px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 2px 6px rgba(181, 43, 73, 0.25);
+        text-decoration: none;
+    }
+
+        .btn-crimson-custom:hover {
+            background: linear-gradient(135deg, #4a0c1f 0%, var(--crimson-dark) 100%);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(181, 43, 73, 0.35);
+        }
+
+    /* ============================================ */
+    /* FILTER PANEL                                 */
+    /* ============================================ */
+    .filter-panel {
+        background: var(--card-white);
+        border-radius: 16px;
+        border: 1px solid var(--border-light);
+        padding: 20px 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .filter-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .filter-label i {
+            color: var(--crimson);
+        }
+
+    .filter-select {
+        background: var(--background-gray);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.88rem;
+        width: 100%;
+        transition: all 0.2s;
+        color: var(--text-dark);
+    }
+
+        .filter-select:focus {
+            border-color: var(--crimson);
+            outline: none;
+            box-shadow: 0 0 0 3px var(--crimson-tint);
+            background: white;
+        }
+
+    .btn-filter {
+        background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson-light) 100%);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 2px 6px rgba(181, 43, 73, 0.25);
+    }
+
+        .btn-filter:hover {
+            background: linear-gradient(135deg, #4a0c1f 0%, var(--crimson-dark) 100%);
+            color: white;
+        }
+
+    .btn-reset {
+        background: var(--background-gray);
+        color: var(--text-dark);
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        border: 1px solid var(--border-light);
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .btn-reset:hover {
+            background: var(--border-light);
+            color: var(--text-dark);
+        }
+
+    /* ============================================ */
+    /* MASTER PANEL                                 */
+    /* ============================================ */
+    .master-panel {
+        background: var(--card-white);
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        overflow: hidden;
+    }
+
+    .master-panel-header {
+        padding: 18px 24px;
+        border-bottom: 1px solid var(--border-light);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: linear-gradient(90deg, var(--crimson-tint-faint) 0%, transparent 100%);
+    }
+
+    .master-panel-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text-dark);
+    }
+
+        .master-panel-title .title-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: var(--crimson-tint);
+            color: var(--crimson);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.82rem;
+        }
+
+    .master-panel-count {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 3px 12px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 600;
+    }
+
+
+    /* Consent History: match the white card headers used in Consent Management.
+           Scoped rules take precedence over patient layout's crimson header defaults. */
+    #consent-history-panel > .master-panel-header {
+        background: #ffffff !important;
+        color: #1f2937 !important;
+        border-bottom: 1px solid #e5e7eb !important;
+        padding: 18px 24px;
+    }
+
+        #consent-history-panel > .master-panel-header .master-panel-title {
+            color: #1f2937 !important;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        #consent-history-panel > .master-panel-header .title-icon {
+            color: #b52b49 !important;
+            background: #fbe9ee !important;
+            border-radius: 9px;
+            width: 34px;
+            height: 34px;
+        }
+
+        #consent-history-panel > .master-panel-header .master-panel-count {
+            color: #b52b49 !important;
+            background: #fbe9ee !important;
+            border: 1px solid #f1d2db;
+        }
+
+    /* ============================================ */
+    /* HISTORY TABLE                                */
+    /* ============================================ */
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .history-table thead th {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-light);
+            text-align: left;
+            white-space: nowrap;
+            background: var(--background-gray);
+        }
+
+        .history-table tbody td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.85rem;
+            color: var(--text-dark);
+            vertical-align: middle;
+        }
+
+        .history-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .history-table tbody tr:hover {
+            background: var(--background-gray);
+        }
+
+    .doctor-cell {
+        font-weight: 600;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .doctor-cell i {
+            color: var(--crimson);
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+    .request-badge {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+    }
+
+    /* ============================================ */
+    /* ACTION BADGES — semantic per action type     */
+    /* ============================================ */
+    .action-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .badge-action-granted {
+        background: var(--state-success-tint);
+        color: var(--state-success);
+    }
+
+    .badge-action-revoked {
+        background: var(--state-danger-tint);
+        color: var(--state-danger);
+    }
+
+    .badge-action-default {
+        background: var(--state-info-tint);
+        color: var(--state-info);
+    }
+
+    .date-cell {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+
+    .details-cell {
+        font-size: 0.82rem;
+        color: var(--text-dark);
+        line-height: 1.5;
+    }
+
+    .performed-by {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        display: block;
+        margin-top: 2px;
+    }
+
+    /* ============================================ */
+    /* EMPTY STATE                                  */
+    /* ============================================ */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+    }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.4;
+            color: var(--crimson);
+            display: block;
+        }
+
+        .empty-state h6 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .empty-state p {
+            font-size: 0.85rem;
+            margin-bottom: 0;
+        }
+
+    /* ============================================ */
+    /* RESPONSIVE                                   */
+    /* ============================================ */
+    @@media (max-width: 767px) {
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4 patient-review-page">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="page-badge">
+                <i class="fas fa-history"></i> Consent History
+            </h1>
+            <p class="page-subtitle">
+                <i class="fas fa-info-circle"></i>
+                A complete log of every access grant and revoke on your medical records.
+            </p>
+        </div>
+        <div>
+            <a asp-action="Index" class="btn-secondary-custom">
+                <i class="fas fa-arrow-left"></i> Back to Consent Management
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Panel -->
+    <div class="filter-panel">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label class="filter-label" for="historyDoctor">
+                    <i class="fas fa-user-md"></i> Filter by Doctor
+                </label>
+                <select id="historyDoctor" name="doctorId" class="filter-select">
+                    <option value="">All Doctors</option>
+                    @foreach (var doctor in ViewBag.Doctors)
+                    {
+                        <option value="@doctor.DoctorId" selected="@(Context.Request.Query["doctorId"].ToString() == doctor.DoctorId.ToString())">@doctor.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6 d-flex gap-2">
+                <button type="submit" class="btn-filter">
+                    <i class="fas fa-filter"></i> Apply Filter
+                </button>
+                <a asp-action="History" class="btn-reset">
+                    <i class="fas fa-undo"></i> Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- History Panel -->
+    <div class="master-panel" id="consent-history-panel">
+        <div class="master-panel-header">
+            <h2 class="master-panel-title">
+                <span class="title-icon"><i class="fas fa-history"></i></span>
+                All Consent Activities
+            </h2>
+            <span class="master-panel-count">
+                @Model.Count activit@(Model.Count == 1 ? "y" : "ies")
+            </span>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="history-table" id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>Action</th>
+                            <th>Doctor</th>
+                            <th>Test Request</th>
+                            <th>Details</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var log in Model)
+                        {
+                            var actionClass = log.Action?.ToLower() switch
+                            {
+                                "granted" or "access granted" => "badge-action-granted",
+                                "revoked" or "access revoked" => "badge-action-revoked",
+                                _ => "badge-action-default"
+                            };
+                            <tr>
+                                <td>
+                                    <span class="action-badge @actionClass">
+                                        <i class="fas @log.ActionIcon"></i> @log.Action
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="doctor-cell">
+                                        <i class="fas fa-user-md"></i> @log.DoctorName
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="request-badge">
+                                        <i class="fas fa-flask"></i> @log.TestRequestDetails
+                                    </span>
+                                </td>
+                                <td class="details-cell">
+                                    @log.Details
+                                    @if (!string.IsNullOrEmpty(log.PerformedBy))
+                                    {
+                                        <span class="performed-by">
+                                            <i class="fas fa-user"></i> Performed by @log.PerformedBy
+                                        </span>
+                                    }
+                                </td>
+                                <td class="date-cell">@log.ActionDateFormatted</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-history"></i>
+                <h6>No History Found</h6>
+                <p>No consent activities have been recorded yet.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            if ($.fn.DataTable && $('#historyTable').length > 0) {
+                $('#historyTable').DataTable({
+                    "pageLength": 25,
+                    "order": [[4, "desc"]],
+                    "language": {
+                        "search": "",
+                        "searchPlaceholder": "Search history...",
+                        "lengthMenu": "Show _MENU_ entries"
+                    }
+                });
+            }
+        });
+    </script>
+}

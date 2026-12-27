@@ -1,0 +1,565 @@
+﻿@using NMHL.Models
+@using NMHL.Models.ViewModels
+@model PendingVerificationsViewModel
+
+@{
+    ViewData["Title"] = "Pending Verifications";
+
+    var testsICanVerify = Model.Tests
+        .Where(t => t.CanVerify && !t.IsPerformedByMe)
+        .ToList();
+
+    var myTestsAwaitingVerification = Model.Tests
+        .Where(t => t.IsPerformedByMe)
+        .ToList();
+
+    var sections = new[]
+    {
+        new
+        {
+            Title = "Tests I Can Verify",
+            Description = "Results captured by other technicians that you are authorised to verify.",
+            Icon = "fa-check-double",
+            IsMine = false,
+            Tests = testsICanVerify
+        },
+        new
+        {
+            Title = "My Tests Awaiting Verification",
+            Description = "Results you captured that must be verified by another qualified technician.",
+            Icon = "fa-hourglass-half",
+            IsMine = true,
+            Tests = myTestsAwaitingVerification
+        }
+    };
+}
+
+<style>
+    /* Styling is scoped to this view. */
+    .pending-verifications-page {
+        color: #1f2937;
+    }
+
+    /* Content panels */
+    .pending-verifications-page .tech-panel {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 20px;
+        margin-bottom: 24px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
+    }
+
+    .pending-verifications-page .tech-panel-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #e5e7eb;
+        background: linear-gradient( 90deg, rgba(160, 30, 45, .06), transparent );
+    }
+
+    .pending-verifications-page .tech-panel-header h2 {
+        margin: 0;
+        font-size: .85rem;
+        font-weight: 700;
+    }
+
+    .pending-verifications-page .tech-panel-header i {
+        color: #a01e2d;
+        margin-right: 6px;
+    }
+
+    .pending-verifications-page .tech-panel-body {
+        padding: 20px;
+        font-size: .85rem;
+    }
+
+    /* Filter controls */
+    .pending-verifications-page .form-label {
+        font-size: .78rem;
+        font-weight: 600;
+        color: #6b7280;
+    }
+
+    .pending-verifications-page .form-control,
+    .pending-verifications-page .form-select {
+        border-color: #e5e7eb;
+        border-radius: 8px;
+        min-height: 40px;
+        font-size: .85rem;
+    }
+
+    .pending-verifications-page .form-control:focus,
+    .pending-verifications-page .form-select:focus {
+        border-color: #a01e2d;
+        box-shadow: 0 0 0 3px rgba(160, 30, 45, .12);
+    }
+
+    /* Buttons */
+    .pending-verifications-page .tech-primary,
+    .pending-verifications-page .tech-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 16px;
+        border-radius: 8px;
+        border: 1px solid #a01e2d;
+        font-size: .78rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .pending-verifications-page .tech-primary {
+        background: #a01e2d;
+        color: white;
+    }
+
+    .pending-verifications-page .tech-primary:hover {
+        background: #7a1522;
+        border-color: #7a1522;
+        color: white;
+    }
+
+    .pending-verifications-page .tech-action {
+        padding: 5px 10px;
+        background: white;
+        border-color: #e5e7eb;
+        color: #a01e2d;
+        font-size: .72rem;
+        white-space: nowrap;
+    }
+
+    .pending-verifications-page .tech-action:hover {
+        background: #a01e2d;
+        border-color: #a01e2d;
+        color: white;
+    }
+
+    .pending-verifications-page .tech-link {
+        color: #a01e2d;
+        font-size: .78rem;
+    }
+
+    /* Results table */
+    .pending-verifications-page .tech-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+    }
+
+    .pending-verifications-page .tech-table th {
+        padding: 10px 12px;
+        background: #f8f9fa;
+        color: #6b7280;
+        border-bottom: 1px solid #e5e7eb;
+        font-size: .68rem;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        white-space: nowrap;
+    }
+
+    .pending-verifications-page .tech-table td {
+        padding: 12px;
+        border-bottom: 1px solid #e5e7eb;
+        font-size: .82rem;
+        vertical-align: middle;
+    }
+
+    .pending-verifications-page .tech-table tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .pending-verifications-page .tech-table tbody tr:hover {
+        background: #f8f9fa;
+    }
+
+    /* Preserve urgency highlighting. */
+    .pending-verifications-page .tech-table tbody tr.tech-stat-row {
+        background: rgba(220, 38, 38, .06);
+    }
+
+    .pending-verifications-page .tech-table tbody tr.tech-urgent-row {
+        background: rgba(245, 158, 11, .07);
+    }
+
+    /* Urgency and result flags */
+    .pending-verifications-page .tech-badge {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 4px 10px;
+        font-size: .68rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .pending-verifications-page .tech-danger {
+        background: rgba(220, 38, 38, .12);
+        color: #b91c1c;
+    }
+
+    .pending-verifications-page .tech-warning {
+        background: rgba(245, 158, 11, .14);
+        color: #b45309;
+    }
+
+    .pending-verifications-page .tech-neutral {
+        background: rgba(107, 114, 128, .12);
+        color: #6b7280;
+    }
+
+    .pending-verifications-page .tech-success {
+        background: rgba(5, 150, 105, .12);
+        color: #047857;
+    }
+
+    /* Empty state */
+    .pending-verifications-page .tech-empty {
+        padding: 32px 20px;
+        text-align: center;
+        color: #6b7280;
+        font-size: .85rem;
+    }
+
+    .pending-verifications-page .tech-empty i {
+        display: block;
+        color: #a01e2d;
+        opacity: .4;
+        font-size: 1.8rem;
+        margin-bottom: 12px;
+    }
+
+    /* Validation messages returned by the controller */
+    .pending-verifications-page .validation-summary-errors {
+        color: #b91c1c;
+        font-size: .82rem;
+    }
+
+    .pending-verifications-page .validation-summary-valid {
+        display: none;
+    }
+
+    /* Keyboard accessibility */
+    .pending-verifications-page a:focus-visible,
+    .pending-verifications-page button:focus-visible {
+        outline: 3px solid #a01e2d;
+        outline-offset: 3px;
+    }
+</style>
+
+<div class="container-fluid py-4 pending-verifications-page">
+
+    <!-- Page header pill -->
+    <h2 class="mb-0">
+        <i class="fas fa-check-double" aria-hidden="true"></i>
+        Pending Verifications
+    </h2>
+
+    <p class="text-muted small mb-3">
+        Track your captured results awaiting another technician and
+        review results you are authorised to verify.
+    </p>
+
+    <!-- Filter form -->
+    <div class="tech-panel">
+        <div class="tech-panel-header">
+            <h2>
+                <i class="fas fa-filter" aria-hidden="true"></i>
+                Filter Tests
+            </h2>
+        </div>
+
+        <div class="tech-panel-body">
+            <form method="get"
+                  asp-controller="Technician"
+                  asp-action="PendingVerifications"
+                  class="row g-3 align-items-end">
+
+                <div asp-validation-summary="All"
+                     class="col-12"
+                     role="alert"></div>
+
+                <!-- Search -->
+                <div class="col-md-6 col-lg-4">
+                    <label for="searchTerm" class="form-label">
+                        Search
+                    </label>
+
+                    <input id="searchTerm"
+                           type="text"
+                           name="searchTerm"
+                           value="@Model.SearchTerm"
+                           class="form-control"
+                           placeholder="Request number or test name" />
+                </div>
+
+                <!-- Urgency -->
+                <div class="col-md-6 col-lg-2">
+                    <label for="urgency" class="form-label">
+                        Urgency
+                    </label>
+
+                    <select id="urgency"
+                            name="urgency"
+                            class="form-select">
+                        <option value="">-- All --</option>
+
+                        @foreach (var opt in Model.UrgencyOptions)
+                        {
+                            <option value="@opt.Value"
+                                    selected="@(Model.Urgency?.ToString() == opt.Value)">
+                                @opt.Text
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Date range -->
+                <div class="col-md-6 col-lg-2">
+                    <label for="fromDate" class="form-label">
+                        From
+                    </label>
+
+                    <input id="fromDate"
+                           type="date"
+                           name="fromDate"
+                           value="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-6 col-lg-2">
+                    <label for="toDate" class="form-label">
+                        To
+                    </label>
+
+                    <input id="toDate"
+                           type="date"
+                           name="toDate"
+                           value="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                           class="form-control" />
+                </div>
+
+                <div class="col-lg-2 d-grid">
+                    <button type="submit" class="tech-primary">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        Search
+                    </button>
+                </div>
+
+                <!-- Clear filters and result count -->
+                <div class="col-12 d-flex flex-wrap align-items-center gap-3">
+                    @if (Model.HasActiveFilters)
+                    {
+                        <a asp-controller="Technician"
+                           asp-action="PendingVerifications"
+                           class="tech-link">
+                            <i class="fas fa-times-circle" aria-hidden="true"></i>
+                            Clear filters
+                        </a>
+                    }
+
+                    <span class="text-muted small">
+                        Showing @Model.Tests.Count result(s)
+                    </span>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Separate verification lists -->
+    <p class="text-muted small mb-3">
+        Search, urgency and captured-date filters apply to both lists.
+        Counts reflect the current filters.
+    </p>
+
+    @foreach (var group in sections)
+    {
+        <section class="tech-panel"
+                 aria-labelledby="@(group.IsMine ? "my-pending-heading" : "can-verify-heading")">
+
+            <div class="tech-panel-header">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <h2 id="@(group.IsMine ? "my-pending-heading" : "can-verify-heading")">
+                        <i class="fas @group.Icon" aria-hidden="true"></i>
+                        @group.Title
+                    </h2>
+
+                    <span class="tech-badge @(group.IsMine ? "tech-warning" : "tech-neutral")">
+                        @group.Tests.Count test(s)
+                    </span>
+                </div>
+
+                <p class="text-muted small mt-2 mb-0">
+                    @group.Description
+                </p>
+            </div>
+
+            @if (!group.Tests.Any())
+            {
+                <div class="tech-empty">
+                    <i class="fas @group.Icon" aria-hidden="true"></i>
+
+                    @if (Model.HasActiveFilters)
+                    {
+                        <span>No tests in this list match your filters.</span>
+                    }
+                    else if (group.IsMine)
+                    {
+                        <span>
+                            None of your captured results are currently
+                            awaiting verification.
+                        </span>
+                    }
+                    else
+                    {
+                        <span>
+                            No results are currently available for you to verify.
+                        </span>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="tech-table" aria-label="@group.Title">
+                        <thead>
+                            <tr>
+                                <th scope="col">Request Number</th>
+                                <th scope="col">Test</th>
+                                <th scope="col">Category</th>
+                                <th scope="col">Performed By</th>
+                                <th scope="col">Result Captured</th>
+                                <th scope="col">Urgency</th>
+                                <th scope="col">Flag</th>
+                                <th scope="col">Verification Status</th>
+                                <th scope="col" class="text-end">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var t in group.Tests)
+                            {
+                                var rowClass =
+                                    t.Urgency == TestRequestUrgency.Stat
+                                        ? "tech-stat-row"
+                                        : t.Urgency == TestRequestUrgency.Urgent
+                                            ? "tech-urgent-row"
+                                            : "";
+
+                                var urgencyClass =
+                                    t.Urgency == TestRequestUrgency.Stat
+                                        ? "tech-danger"
+                                        : t.Urgency == TestRequestUrgency.Urgent
+                                            ? "tech-warning"
+                                            : "tech-neutral";
+
+                                var requestNumber =
+                                    string.IsNullOrWhiteSpace(t.RequestNumber)
+                                        ? $"#{t.TestRequestId}"
+                                        : t.RequestNumber;
+
+                                <tr class="@rowClass">
+                                    <td class="fw-semibold">
+                                        @requestNumber
+                                    </td>
+
+                                    <td>@t.TestName</td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(t.CategoryName)
+                                            ? "Not recorded"
+                                            : t.CategoryName)
+                                    </td>
+
+                                    <td>
+                                        @if (group.IsMine)
+                                        {
+                                            <strong>You</strong>
+                                            <div class="text-muted small">
+                                                @t.PerformedBy
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            @t.PerformedBy
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @(t.CompletedDate?.ToString("yyyy-MM-dd HH:mm")
+                                            ?? "Not recorded")
+                                    </td>
+
+                                    <td>
+                                        <span class="tech-badge @urgencyClass">
+                                            @(t.Urgency == TestRequestUrgency.Stat
+                                                ? "STAT"
+                                                : t.Urgency.ToString())
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @if (t.IsAbnormal)
+                                        {
+                                            <span class="tech-badge tech-danger">
+                                                Abnormal
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="tech-badge tech-success">
+                                                Normal
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (group.IsMine)
+                                        {
+                                            <span class="tech-badge tech-warning">
+                                                Awaiting another technician
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="tech-badge tech-neutral">
+                                                Ready for your verification
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="text-end">
+                                        @if (!group.IsMine &&
+                                             t.CanVerify &&
+                                             !t.IsPerformedByMe)
+                                        {
+                                            <a asp-controller="Technician"
+                                               asp-action="VerifyResult"
+                                               asp-route-id="@t.TestRequestDetailId"
+                                               class="tech-action">
+                                                <i class="fas fa-check-double"
+                                                   aria-hidden="true"></i>
+                                                Review and Verify
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">
+                                                <i class="fas fa-lock"
+                                                   aria-hidden="true"></i>
+                                                Read-only
+                                            </span>
+
+                                            <div class="text-muted small mt-1">
+                                                You cannot verify your own result.
+                                            </div>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+</div>

@@ -1,0 +1,764 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model IEnumerable<NMHL.Models.ViewModels.DoctorAlertViewModel>
+
+@using NMHL.Models
+
+@{
+    ViewData["Title"] = "Abnormal Result Alerts";
+}
+
+<style>
+    :root {
+        --crimson: #a01e2d;
+        --crimson-dark: #7a1522;
+        --crimson-light: #c93044;
+        --crimson-soft: rgba(160, 30, 45, 0.07);
+        --crimson-border: rgba(160, 30, 45, 0.18);
+        --border: #e5e7eb;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        --danger-soft: #fff5f5;
+        --danger-border: #f1aeb5;
+        --danger-text: #842029;
+    }
+
+    .alerts-page {
+        padding-top: 1.5rem;
+        padding-bottom: 2.5rem;
+    }
+
+    /* ============================================ */
+    /* HEADER                                       */
+    /* ============================================ */
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.4rem;
+    }
+
+    .page-title {
+        margin: 0;
+        color: var(--text-dark);
+        font-size: 1.3rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+        .page-title i {
+            color: var(--crimson);
+        }
+
+    .page-subtitle {
+        margin: 5px 0 0;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+    }
+
+    .btn-results {
+        background: white;
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 13px;
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .btn-results:hover {
+            color: var(--crimson);
+            background: var(--crimson-soft);
+            border-color: var(--crimson-border);
+        }
+
+    /* ============================================ */
+    /* SUMMARY                                      */
+    /* ============================================ */
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(180px, 1fr));
+        gap: 12px;
+        margin-bottom: 1.2rem;
+    }
+
+    .summary-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .summary-label {
+        color: var(--text-muted);
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .summary-value {
+        margin-top: 4px;
+        color: var(--text-dark);
+        font-size: 1.35rem;
+        font-weight: 700;
+    }
+
+    .summary-danger {
+        color: var(--crimson);
+    }
+
+    /* ============================================ */
+    /* FILTERS                                      */
+    /* ============================================ */
+
+    .filter-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .filter-label {
+        color: var(--text-muted);
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+    }
+
+    .form-control {
+        border-radius: 8px;
+        font-size: 0.8rem;
+    }
+
+        .form-control:focus {
+            border-color: rgba(160, 30, 45, 0.45);
+            box-shadow: 0 0 0 0.18rem rgba(160, 30, 45, 0.08);
+        }
+
+    .btn-filter {
+        background: linear-gradient( 135deg, var(--crimson-dark), var(--crimson-light) );
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .btn-clear {
+        background: white;
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 14px;
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    /* ============================================ */
+    /* ALERT TABLE                                  */
+    /* ============================================ */
+
+    .alert-table-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .alert-table {
+        margin: 0;
+    }
+
+        .alert-table th {
+            background: #f9fafb;
+            color: var(--text-muted);
+            font-size: 0.66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 10px;
+            white-space: nowrap;
+        }
+
+        .alert-table td {
+            color: var(--text-dark);
+            font-size: 0.77rem;
+            vertical-align: middle;
+            padding: 11px 10px;
+        }
+
+    .abnormal-row {
+        background: var(--danger-soft);
+    }
+
+        .abnormal-row td:first-child {
+            border-left: 4px solid var(--crimson);
+        }
+
+    .request-number {
+        color: var(--crimson);
+        font-weight: 700;
+    }
+
+    .test-name {
+        font-weight: 700;
+    }
+
+    .category-text {
+        color: var(--text-muted);
+        font-size: 0.68rem;
+        margin-top: 2px;
+    }
+
+    .result-value {
+        color: var(--crimson);
+        font-size: 0.84rem;
+        font-weight: 700;
+    }
+
+    /* ============================================ */
+    /* BADGES                                       */
+    /* ============================================ */
+
+    .alert-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 8px;
+        border-radius: 20px;
+        font-size: 0.66rem;
+        font-weight: 700;
+    }
+
+    .badge-abnormal {
+        background: #f8d7da;
+        color: #842029;
+    }
+
+    .badge-stat {
+        background: #f8d7da;
+        color: #842029;
+    }
+
+    .badge-urgent {
+        background: #fff3cd;
+        color: #664d03;
+    }
+
+    .badge-routine {
+        background: #e9ecef;
+        color: #495057;
+    }
+
+    .btn-view {
+        color: var(--crimson);
+        border: 1px solid var(--crimson-border);
+        border-radius: 7px;
+        padding: 5px 9px;
+        text-decoration: none;
+        font-size: 0.72rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .btn-view:hover {
+            background: var(--crimson);
+            color: white;
+        }
+
+    /* ============================================ */
+    /* EMPTY STATE                                  */
+    /* ============================================ */
+
+    .empty-state {
+        padding: 3rem 1rem;
+        text-align: center;
+        color: var(--text-muted);
+    }
+
+    .empty-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 12px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #d1e7dd;
+        color: #0f5132;
+        font-size: 1.3rem;
+    }
+
+    @@media (max-width: 768px) {
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+
+@{
+    var alerts =
+        Model.ToList();
+
+    var totalAlerts =
+        alerts.Count;
+
+    var affectedPatients =
+        alerts
+            .Select(a => a.PatientId)
+            .Distinct()
+            .Count();
+
+    var statAlerts =
+        alerts.Count(a =>
+            a.Urgency ==
+                TestRequestUrgency.Stat);
+}
+
+
+<div class="container-fluid alerts-page">
+
+    <!-- ============================================ -->
+    <!-- MESSAGES                                     -->
+    <!-- ============================================ -->
+    @if (TempData["WarningMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show">
+
+            <i class="fas fa-exclamation-triangle me-2"></i>
+
+            @TempData["WarningMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- ============================================ -->
+    <!-- HEADER                                       -->
+    <!-- ============================================ -->
+
+    <div class="page-header">
+
+        <div>
+
+            <h4 class="page-title">
+
+                <i class="fas fa-exclamation-triangle"></i>
+
+                Abnormal Result Alerts
+
+            </h4>
+
+
+            <p class="page-subtitle">
+
+                Verified abnormal laboratory results for
+                tests you requested.
+
+            </p>
+
+        </div>
+
+
+        <a asp-controller="Doctor"
+           asp-action="Results"
+           class="btn-results">
+
+            <i class="fas fa-microscope"></i>
+
+            Results
+
+        </a>
+
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- SUMMARY                                      -->
+    <!-- ============================================ -->
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Abnormal Results
+            </div>
+
+            <div class="summary-value summary-danger">
+                @totalAlerts
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Affected Patients
+            </div>
+
+            <div class="summary-value">
+                @affectedPatients
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                STAT Alerts
+            </div>
+
+            <div class="summary-value summary-danger">
+                @statAlerts
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- FILTERS                                      -->
+    <!-- ============================================ -->
+
+    <div class="filter-card">
+
+        <form asp-controller="Doctor"
+              asp-action="Alerts"
+              method="get">
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-3">
+
+                    <div class="filter-label">
+                        From Date
+                    </div>
+
+                    <input type="date"
+                           name="fromDate"
+                           value="@ViewBag.FromDate"
+                           class="form-control" />
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <div class="filter-label">
+                        To Date
+                    </div>
+
+                    <input type="date"
+                           name="toDate"
+                           value="@ViewBag.ToDate"
+                           class="form-control" />
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="filter-label">
+                        Search
+                    </div>
+
+                    <input type="text"
+                           name="search"
+                           value="@ViewBag.Search"
+                           class="form-control"
+                           placeholder="Request, patient, SA ID or test..." />
+
+                </div>
+
+
+                <div class="col-md-2">
+
+                    <div class="d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn-filter flex-fill">
+
+                            <i class="fas fa-filter me-1"></i>
+
+                            Filter
+
+                        </button>
+
+
+                        <a asp-controller="Doctor"
+                           asp-action="Alerts"
+                           class="btn-clear">
+
+                            <i class="fas fa-times"></i>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- ALERT TABLE                                  -->
+    <!-- ============================================ -->
+
+    <div class="alert-table-card">
+
+        <div class="table-responsive">
+
+            <table class="table alert-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Alert Date</th>
+                        <th>Request</th>
+                        <th>Patient</th>
+                        <th>Test</th>
+                        <th>Result</th>
+                        <th>Reference Range</th>
+                        <th>Flag</th>
+                        <th>Urgency</th>
+                        <th></th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @if (alerts.Any())
+                    {
+                        foreach (var alert in alerts)
+                        {
+                            <tr class="abnormal-row">
+
+                                <td>
+
+                                    @alert.AlertDate.ToString(
+                                        "dd MMM yyyy HH:mm")
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="request-number">
+                                        @alert.RequestNumber
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <strong>
+                                        @alert.PatientName
+                                    </strong>
+
+                                    <div class="category-text">
+                                        @alert.PatientIDNumber
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+
+                                    <div class="test-name">
+                                        @alert.TestName
+                                    </div>
+
+                                    <div class="category-text">
+                                        @alert.CategoryName
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="result-value">
+
+                                        @alert.ResultValue
+
+                                        @if (!string.IsNullOrWhiteSpace(
+                                            alert.UnitsOfMeasurement))
+                                        {
+                                            <span>
+                                                @alert.UnitsOfMeasurement
+                                            </span>
+                                        }
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+                                    @alert.ReferenceRange
+                                </td>
+
+
+                                <td>
+
+                                    <span class="
+                                        alert-badge
+                                        badge-abnormal">
+
+                                        <i class="fas fa-exclamation-triangle"></i>
+
+                                        @(
+                                            alert.ResultFlag.HasValue
+                                                ? alert.ResultFlag.Value
+                                                    .ToString()
+                                                : "Abnormal"
+                                        )
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    @switch (alert.Urgency)
+                                    {
+                                        case TestRequestUrgency.Stat:
+
+                                            <span class="
+                                                alert-badge
+                                                badge-stat">
+
+                                                STAT
+
+                                            </span>
+
+                                            break;
+
+
+                                        case TestRequestUrgency.Urgent:
+
+                                            <span class="
+                                                alert-badge
+                                                badge-urgent">
+
+                                                Urgent
+
+                                            </span>
+
+                                            break;
+
+
+                                        default:
+
+                                            <span class="
+                                                alert-badge
+                                                badge-routine">
+
+                                                Routine
+
+                                            </span>
+
+                                            break;
+                                    }
+
+                                </td>
+
+
+                                <td>
+
+                                    <a asp-controller="Doctor"
+                                       asp-action="ResultDetails"
+                                       asp-route-id="@alert.TestRequestId"
+                                       class="btn-view">
+
+                                        <i class="fas fa-eye"></i>
+
+                                        Review
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+
+                            <td colspan="9">
+
+                                <div class="empty-state">
+
+                                    <div class="empty-icon">
+
+                                        <i class="fas fa-check"></i>
+
+                                    </div>
+
+
+                                    <h6>
+                                        No abnormal results found
+                                    </h6>
+
+
+                                    <p class="mb-0">
+
+                                        No verified abnormal results were
+                                        found for the selected date range.
+
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

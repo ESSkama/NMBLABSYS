@@ -1,0 +1,1483 @@
+﻿@model IEnumerable<TechnicianListViewModel>
+
+@{
+    ViewData["Title"] = "Manage Lab Technicians";
+}
+
+<style>
+    .badge-active {
+        background-color: #28a745 !important;
+        color: #fff !important;
+    }
+
+    .badge-inactive {
+        background-color: #6c757d !important;
+        color: #fff !important;
+    }
+
+    /* ============================================
+                           Page title icon — crimson
+                           ============================================ */
+    .fa-microscope.text-warning {
+        color: #b02a37 !important;
+    }
+
+    /* ============================================
+                           "Add Technician" button (btn-warning) — crimson
+                           ============================================ */
+    .btn-warning {
+        background-color: #b02a37 !important;
+        border-color: #b02a37 !important;
+        color: #fff !important;
+    }
+
+        .btn-warning:hover,
+        .btn-warning:focus,
+        .btn-warning:active {
+            background-color: #8b1e2a !important;
+            border-color: #8b1e2a !important;
+        }
+
+    /* ============================================
+                           Inactive row — greyed out (matches other pages)
+                           ============================================ */
+    .inactive-row {
+        opacity: 0.6;
+        background-color: #f5f5f5;
+    }
+
+        .inactive-row:hover {
+            opacity: 0.8;
+            background-color: #eeeeee;
+        }
+
+    /* ============================================
+                           Field-level validation
+                           ============================================ */
+    .form-control.is-invalid {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.15rem rgba(220, 53, 69, 0.15) !important;
+    }
+
+    .text-danger[id$="Error"] {
+        display: block;
+        font-size: 0.85rem;
+        margin-top: 4px;
+        min-height: 0;
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">
+            <i class="fas fa-microscope text-warning me-2"></i> Manage Lab Technicians
+        </h4>
+        <button type="button" class="btn btn-warning btn-sm" onclick="openAddTechnicianModal()">
+            <i class="fas fa-plus me-1"></i> Add Technician
+        </button>
+    </div>
+
+    <!-- Search -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white">
+                    <i class="fas fa-search text-muted"></i>
+                </span>
+                <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Search by name, ID, employee number or email..." />
+            </div>
+        </div>
+        <div class="col-md-6 text-end">
+            <span class="text-muted small" id="resultCount">@Model.Count(t => t.IsActive)</span>
+            <span class="text-muted small"> active technician(s)</span>
+        </div>
+    </div>
+
+    <!-- Technicians Table -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 table-sm" id="technicianTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>Name</th>
+                            <th>Surname</th>
+                            <th>SA ID Number</th>
+                            <th>Employee #</th>
+                            <th>Email</th>
+                            <th>Contact</th>
+                            <th>Test Types</th>
+                            <th>Status</th>
+                            <th style="width: 200px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            int counter = 1;
+                            @foreach (var tech in Model.OrderBy(t => t.FirstName, StringComparer.OrdinalIgnoreCase))
+                            {
+                                var rowClass = tech.IsActive ? "" : "inactive-row";
+
+                                <tr class="@rowClass"
+                                    data-tech-id="@tech.Id"
+                                    data-email="@tech.Email.ToLower()"
+                                    data-idnum="@tech.IDNumber"
+                                    data-empnum="@tech.EmployeeNumber.ToLower()">
+                                    <td class="text-center">@counter</td>
+                                    <td>@tech.FirstName</td>
+                                    <td>@tech.LastName</td>
+                                    <td>@tech.IDNumber</td>
+                                    <td>@tech.EmployeeNumber</td>
+                                    <td>
+                                        <a href="mailto:@tech.Email" class="text-primary">
+                                            <i class="fas fa-envelope me-1"></i>@tech.Email
+                                        </a>
+                                    </td>
+                                    <td>@tech.PhoneNumber</td>
+                                    <td>
+                                        @if (tech.TestTypes != null && tech.TestTypes.Any())
+                                        {
+                                            @string.Join(", ", tech.TestTypes.Take(2))
+                                            if (tech.TestTypes.Count > 2)
+                                            {
+                                                <span class="badge bg-secondary ms-1">+@(tech.TestTypes.Count - 2)</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (tech.IsActive)
+                                        {
+                                            <span class="badge badge-active">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-inactive">Inactive</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (tech.IsActive)
+                                        {
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <button type="button" class="btn btn-outline-primary btn-sm" title="Edit"
+                                                        onclick="loadTechnicianForEdit(@tech.Id)">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+
+                                                <button type="button" class="btn btn-outline-warning btn-sm" title="Reset Password"
+                                                        onclick="resetTechPassword(@tech.Id, '@tech.FullName', '@tech.Email')">
+                                                    <i class="fas fa-key"></i>
+                                                </button>
+
+                                                <button type="button" class="btn btn-outline-danger btn-sm" title="Deactivate"
+                                                        onclick="openDeactivateTechModal(@tech.Id, '@tech.FullName')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-outline-success btn-sm" title="Restore"
+                                                    onclick="openActivateTechModal(@tech.Id, '@tech.FullName')">
+                                                <i class="fas fa-trash-restore"></i>
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                                counter++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="10" class="text-center py-3 text-muted">
+                                    <i class="fas fa-microscope fa-2x d-block mb-2"></i>
+                                    No technicians found.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- ADD TECHNICIAN MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="addTechnicianModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-microscope me-2"></i> Add Lab Technician
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="AddTechnician" asp-controller="Account" method="post" id="addTechnicianForm" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="techFirstName" class="form-label fw-bold">
+                                Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="techFirstName" name="FirstName" placeholder="Enter name" maxlength="50" autocomplete="off" />
+                            <span class="text-danger" id="techFirstNameError"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="techLastName" class="form-label fw-bold">
+                                Surname <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="techLastName" name="LastName" placeholder="Enter surname" maxlength="50" autocomplete="off" />
+                            <span class="text-danger" id="techLastNameError"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="techIDNumber" class="form-label fw-bold">
+                            SA ID Number <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="techIDNumber" name="IDNumber" placeholder="e.g., 8501015009087" maxlength="13" autocomplete="off" />
+                        <span class="text-danger" id="techIDNumberError"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="techEmployeeNumber" class="form-label fw-bold">
+                            Employee Number <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="techEmployeeNumber" name="EmployeeNumber" placeholder="e.g., EMP-001" maxlength="20" autocomplete="off" />
+                        <span class="text-danger" id="techEmployeeNumberError"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="techEmail" class="form-label fw-bold">
+                            Email Address <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" class="form-control" id="techEmail" name="Email" placeholder="technician@example.com" maxlength="150" autocomplete="off" />
+                        <span class="text-danger" id="techEmailError"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="techPhoneNumber" class="form-label fw-bold">
+                            Contact Number <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="techPhoneNumber" name="PhoneNumber" placeholder="e.g., 0821234567" maxlength="10" autocomplete="off" />
+                        <span class="text-danger" id="techPhoneNumberError"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Assigned Test Types</label>
+                        <div id="testTypesContainer">
+                            @if (ViewBag.TestTypes != null && ((List<TestType>)ViewBag.TestTypes).Any())
+                            {
+                                <div class="row">
+                                    @foreach (var testType in ViewBag.TestTypes as List<TestType>)
+                                    {
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input type="checkbox" class="form-check-input test-checkbox"
+                                                       name="SelectedTestTypeIds" value="@testType.TestTypeId"
+                                                       id="test_@testType.TestTypeId" />
+                                                <label class="form-check-label" for="test_@testType.TestTypeId">
+                                                    @testType.TestName
+                                                </label>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted">No test types available. You can assign test types later.</p>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Auto-generated Password</label>
+                        <div class="input-group">
+                            <input type="password" id="techGeneratedPassword" class="form-control" value="********" disabled />
+                            <button class="btn btn-outline-secondary" type="button" id="regenerateTechPasswordBtn">
+                                <i class="fas fa-sync-alt me-1"></i> Regenerate
+                            </button>
+                        </div>
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i> Password will be auto-generated and emailed to the technician.
+                        </small>
+                        <div id="techPasswordMessage" class="text-success mt-1" style="display: none;">
+                            <i class="fas fa-check-circle me-1"></i> New password generated successfully
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="hiddenTechPassword" name="GeneratedPassword" />
+
+                    <div class="modal-footer px-0 pb-0 mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;" id="saveTechnicianBtn">
+                            <i class="fas fa-save me-1"></i> Save Technician &amp; Send Email
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- EDIT TECHNICIAN MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="editTechnicianModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-user-edit me-2"></i> Edit Technician
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editTechnicianForm" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="editTechnicianId" name="id" />
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="editTechFirstName" class="form-label fw-bold">
+                                First Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="editTechFirstName" name="FirstName" maxlength="50" autocomplete="off" />
+                            <span class="text-danger" id="editTechFirstNameError"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="editTechLastName" class="form-label fw-bold">
+                                Last Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="editTechLastName" name="LastName" maxlength="50" autocomplete="off" />
+                            <span class="text-danger" id="editTechLastNameError"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editTechEmail" class="form-label fw-bold">
+                            Email <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" class="form-control" id="editTechEmail" name="Email" maxlength="150" autocomplete="off" />
+                        <span class="text-danger" id="editTechEmailError"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editTechPhoneNumber" class="form-label fw-bold">
+                            Contact Number <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="editTechPhoneNumber" name="PhoneNumber" maxlength="10" autocomplete="off" />
+                        <span class="text-danger" id="editTechPhoneNumberError"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="editTechIDNumber" class="form-label fw-bold">
+                                ID Number <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="editTechIDNumber" name="IDNumber" maxlength="13" autocomplete="off" />
+                            <span class="text-danger" id="editTechIDNumberError"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="editTechEmployeeNumber" class="form-label fw-bold">
+                                Employee Number <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="editTechEmployeeNumber" name="EmployeeNumber" maxlength="20" autocomplete="off" />
+                            <span class="text-danger" id="editTechEmployeeNumberError"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Assigned Test Types</label>
+                        <div id="editTechTestTypesContainer">
+                            <p class="text-muted">Loading test types...</p>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0 mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;" id="editTechnicianSubmitBtn">
+                            <i class="fas fa-save me-1"></i> Update Technician
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- RESET PASSWORD MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="resetTechPasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-key me-2"></i> Reset Password
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">
+                    Reset password for: <strong id="resetTechName">-</strong>
+                </p>
+
+                <form id="resetTechPasswordForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="resetTechId" name="id" />
+                    <input type="hidden" id="resetTechEmail" name="email" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">New Password</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="newTechPassword" value="********" disabled />
+                            <button class="btn btn-outline-secondary" type="button" id="regenerateTechResetPasswordBtn">
+                                <i class="fas fa-sync-alt me-1"></i> Regenerate
+                            </button>
+                        </div>
+                        <div id="techResetPasswordMessage" class="text-success mt-1" style="display: none;">
+                            <i class="fas fa-check-circle me-1"></i> New password generated successfully
+                        </div>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0 mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;" id="resetTechPasswordSubmitBtn">
+                            <i class="fas fa-key me-1"></i> Reset Password &amp; Email Technician
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- EMAIL PREVIEW MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="emailTechPreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-envelope me-2"></i> Email Preview
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-success mb-3">
+                    <i class="fas fa-check-circle me-2"></i>
+                    Email sent to: <strong id="emailTechPreviewRecipient">-</strong>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <strong>Subject: HemaLab - Password Reset</strong>
+                    </div>
+                    <div class="card-body">
+                        <p>Dear <strong id="emailTechPreviewName">-</strong>,</p>
+                        <p>Your password has been reset.</p>
+                        <p>
+                            <strong>Username:</strong> <span id="emailTechPreviewEmail">-</span><br />
+                            <strong>New Password:</strong> <span id="emailTechPreviewPassword">********</span>
+                        </p>
+                        <p><strong>Please change your password at first login.</strong></p>
+                        <p class="mt-3">
+                            Regards,<br />
+                            <strong>NMB Haematology Laboratory Team</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- DEACTIVATE TECHNICIAN MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="deactivateTechModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-trash me-2"></i> Deactivate Technician
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">
+                    Are you sure you want to <strong>deactivate</strong> technician:
+                    <br />
+                    <strong id="deactivateTechName">-</strong>
+                </p>
+                <form id="deactivateTechForm" asp-action="ToggleTechnicianStatus" asp-controller="Manager" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="deactivateTechId" name="id" />
+                    <div class="modal-footer px-0 pb-0 mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;" id="deactivateTechSubmitBtn">
+                            <i class="fas fa-trash me-1"></i> Deactivate
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- ACTIVATE TECHNICIAN MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="activateTechModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-check-circle me-2"></i> Activate Technician
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">
+                    Are you sure you want to <strong>activate</strong> technician:
+                    <br />
+                    <strong id="activateTechName">-</strong>
+                </p>
+                <form id="activateTechForm" asp-action="ToggleTechnicianStatus" asp-controller="Manager" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="activateTechId" name="id" />
+                    <div class="modal-footer px-0 pb-0 mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;" id="activateTechSubmitBtn">
+                            <i class="fas fa-check me-1"></i> Activate
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- JAVASCRIPT — SINGLE DOMContentLoaded BLOCK -->
+<!-- ============================================ -->
+<script>
+    // ============================================
+    // FORCE ALPHABETICAL SORT ON LOAD
+    // ============================================
+    document.addEventListener('DOMContentLoaded', function() {
+        var tbody = document.querySelector('#technicianTable tbody');
+        if (tbody) {
+            var rows = Array.from(tbody.querySelectorAll('tr'));
+
+            // Only sort if there are actual technician rows (not the "No technicians found" row)
+            if (rows.length > 0 && !rows[0].querySelector('td[colspan="10"]')) {
+                rows.sort(function(a, b) {
+                    // Column index 1 is the First Name
+                    var nameA = a.cells[1].textContent.trim().toLowerCase();
+                    var nameB = b.cells[1].textContent.trim().toLowerCase();
+                    return nameA.localeCompare(nameB);
+                });
+
+                // Re-append rows in the new sorted order
+                rows.forEach(function(row) {
+                    tbody.appendChild(row);
+                });
+
+                // Fix the numbering column (#) after sorting
+                var counter = 1;
+                rows.forEach(function(row) {
+                    row.cells[0].textContent = counter;
+                    counter++;
+                });
+            }
+        }
+    });
+
+    // ============================================
+    // EXISTING DATA (for duplicate checks)
+    // ============================================
+    var existingEmails = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(t => t.Email.ToLower()).ToList()));
+    var existingIdNumbers = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(t => t.IDNumber).ToList()));
+    var existingEmployeeNumbers = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(t => t.EmployeeNumber.ToLower()).ToList()));
+        var existingPhones = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(t => t.PhoneNumber).ToList()));
+    // ============================================
+    // VALIDATION HELPERS
+    // ============================================
+    var EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+    function validateName(value, fieldLabel) {
+        var trimmed = (value || '').trim();
+        if (!trimmed) return fieldLabel + ' is required';
+
+        if (/[0-9]/.test(trimmed)) {
+            return fieldLabel + ' cannot contain numbers';
+        }
+
+        if (/[^A-Za-z\s\-']/.test(trimmed)) {
+            return fieldLabel + ' cannot contain special characters';
+        }
+
+        if (!/^[A-Z]/.test(trimmed)) {
+            return fieldLabel + ' must start with a capital letter';
+        }
+
+        if (trimmed.length < 2) return fieldLabel + ' must be at least 2 characters';
+        if (trimmed.length > 50) return fieldLabel + ' cannot exceed 50 characters';
+        return '';
+    }
+
+        function validateIdNumber(value, currentId) {
+        var trimmed = (value || '').trim();
+        if (!trimmed) return 'SA ID number is required';
+
+        if (!/^\d+$/.test(trimmed)) return 'SA ID number must contain only digits';
+        if (trimmed.length !== 13) return 'SA ID number must be exactly 13 digits';
+
+        // ---- Validate first 6 digits as a real date (YYMMDD) ----
+        var yy = parseInt(trimmed.substring(0, 2), 10);
+        var mm = parseInt(trimmed.substring(2, 4), 10);
+        var dd = parseInt(trimmed.substring(4, 6), 10);
+
+        // Month must be 1-12
+        if (mm < 1 || mm > 12) {
+            return 'SA ID number has an invalid month (must be 01-12)';
+        }
+
+        // Day must be 1-31
+        if (dd < 1 || dd > 31) {
+            return 'SA ID number has an invalid day (must be 01-31)';
+        }
+
+        // Infer century: if YY > current YY, then 1900s; else 2000s
+        var currentYY = new Date().getFullYear() % 100;
+        var fullYear = (yy <= currentYY) ? 2000 + yy : 1900 + yy;
+
+        // Check the day is valid for that month/year (handles leap years)
+        var daysInMonth = new Date(fullYear, mm, 0).getDate();
+        if (dd > daysInMonth) {
+            return 'SA ID number has an invalid day for that month';
+        }
+
+        // ---- Duplicate check ----
+        var currentIdNum = '';
+        if (currentId) {
+            var row = document.querySelector('#technicianTable tr[data-tech-id="' + currentId + '"]');
+            if (row) currentIdNum = (row.getAttribute('data-idnum') || '');
+        }
+        if (trimmed !== currentIdNum && existingIdNumbers.indexOf(trimmed) !== -1) {
+            return 'A technician with this ID number already exists';
+        }
+        return '';
+    }
+
+    function validateEmployeeNumber(value, currentId) {
+        var trimmed = (value || '').trim();
+        if (!trimmed) return 'Employee number is required';
+        if (trimmed.length < 2) return 'Employee number must be at least 2 characters';
+        if (trimmed.length > 20) return 'Employee number cannot exceed 20 characters';
+
+        var lower = trimmed.toLowerCase();
+        var currentEmpNum = '';
+        if (currentId) {
+            var row = document.querySelector('#technicianTable tr[data-tech-id="' + currentId + '"]');
+            if (row) currentEmpNum = (row.getAttribute('data-empnum') || '').toLowerCase();
+        }
+        if (lower !== currentEmpNum && existingEmployeeNumbers.indexOf(lower) !== -1) {
+            return 'A technician with this employee number already exists';
+        }
+        return '';
+    }
+
+    function validateEmail(value, currentId) {
+        var trimmed = (value || '').trim();
+        if (!trimmed) return 'Email is required';
+        if (!EMAIL_REGEX.test(trimmed)) return 'Please enter a valid email address';
+
+        var lower = trimmed.toLowerCase();
+        var currentEmail = '';
+        if (currentId) {
+            var row = document.querySelector('#technicianTable tr[data-tech-id="' + currentId + '"]');
+            if (row) currentEmail = (row.getAttribute('data-email') || '').toLowerCase();
+        }
+        if (lower !== currentEmail && existingEmails.indexOf(lower) !== -1) {
+            return 'This email is already registered';
+        }
+        return '';
+    }
+
+        function validatePhone(value, currentId) {
+        var trimmed = (value || '').trim();
+        if (!trimmed) return 'Contact number is required';
+        if (!/^\d{10}$/.test(trimmed)) return 'Contact number must be 10 digits';
+        if (!/^0/.test(trimmed)) return 'Contact number must start with 0';
+
+        // Duplicate check — skip if editing the same technician
+        var currentPhone = '';
+        if (currentId) {
+            var row = document.querySelector('#technicianTable tr[data-tech-id="' + currentId + '"]');
+            if (row) {
+                // Column index 6 is Contact
+                currentPhone = (row.cells[6].textContent || '').trim();
+            }
+        }
+        if (trimmed !== currentPhone && existingPhones.indexOf(trimmed) !== -1) {
+            return 'This contact number is already registered';
+        }
+
+        return '';
+    }
+
+    function showFieldError(inputEl, errorEl, message) {
+        if (message) {
+            errorEl.textContent = message;
+            inputEl.classList.add('is-invalid');
+        } else {
+            errorEl.textContent = '';
+            inputEl.classList.remove('is-invalid');
+        }
+    }
+
+    // ============================================
+    // OPEN ADD MODAL
+    // ============================================
+    function openAddTechnicianModal() {
+        document.getElementById('addTechnicianForm').reset();
+        document.querySelectorAll('#addTechnicianForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+        document.querySelectorAll('#addTechnicianForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
+        if (typeof window.generateAndSetTechPassword === 'function') {
+            window.generateAndSetTechPassword(false);
+        }
+
+        var modal = new bootstrap.Modal(document.getElementById('addTechnicianModal'));
+        modal.show();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // ============================================
+        // SHOW TOAST HELPER (crimson brand)
+        // ============================================
+        function showToast(message, isError) {
+            var existing = document.getElementById('jsToast');
+            if (existing) existing.remove();
+
+            var bg = '#b02a37';
+            var icon = isError ? 'fa-exclamation-circle' : 'fa-check-circle';
+            var title = isError ? 'Error' : 'Notification';
+
+            var toastHtml = `
+                <div class="toast toast-custom show" role="alert" aria-live="assertive" aria-atomic="true"
+                     id="jsToast"
+                     style="position: fixed; top: 80px; right: 20px; z-index: 99999; min-width: 300px; max-width: 450px;">
+                    <div class="toast-header text-white" style="background: ${bg}; border-radius: 10px 10px 0 0; border-bottom: none;">
+                        <i class="fas ${icon} me-2"></i>
+                        <strong class="me-auto">${title}</strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body" style="background: #f8f9fa; border-radius: 0 0 10px 10px;">
+                        ${message}
+                    </div>
+                </div>
+            `;
+
+            document.body.insertAdjacentHTML('beforeend', toastHtml);
+            var toastEl = document.getElementById('jsToast');
+
+            if (typeof bootstrap === 'undefined' || !bootstrap.Toast) {
+                alert(message);
+                return;
+            }
+
+            var toast = new bootstrap.Toast(toastEl, { delay: 4000 });
+            toast.show();
+        }
+
+        // ============================================
+        // SEARCH FILTER
+        // ============================================
+        const searchInput = document.getElementById('searchInput');
+        const resultCount = document.getElementById('resultCount');
+        const rows = document.querySelectorAll('#technicianTable tbody tr');
+
+        function filterTable() {
+            const searchValue = searchInput.value.toLowerCase();
+            let visibleCount = 0;
+
+            rows.forEach(function(row) {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchValue)) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            resultCount.textContent = visibleCount;
+        }
+
+        searchInput.addEventListener('keyup', filterTable);
+
+        // ============================================
+        // ADD TECHNICIAN - Password Generation
+        // ============================================
+        const techRegenerateBtn = document.getElementById('regenerateTechPasswordBtn');
+        const techPasswordMessage = document.getElementById('techPasswordMessage');
+        const techForm = document.getElementById('addTechnicianForm');
+        let currentTechPassword = '';
+
+        function generateTechPassword() {
+            const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const lower = 'abcdefghijklmnopqrstuvwxyz';
+            const digits = '0123456789';
+            const special = '!@@#$%^&*';
+            const all = upper + lower + digits + special;
+
+            let password = '';
+            password += upper[Math.floor(Math.random() * upper.length)];
+            password += lower[Math.floor(Math.random() * lower.length)];
+            password += digits[Math.floor(Math.random() * digits.length)];
+            password += special[Math.floor(Math.random() * special.length)];
+
+            for (let i = 0; i < 6; i++) {
+                password += all[Math.floor(Math.random() * all.length)];
+            }
+
+            password = password.split('').sort(() => Math.random() - 0.5).join('');
+            return password;
+        }
+
+        window.generateAndSetTechPassword = function(showMessage) {
+            currentTechPassword = generateTechPassword();
+            var hiddenField = document.getElementById('hiddenTechPassword');
+            if (hiddenField) {
+                hiddenField.value = currentTechPassword;
+            }
+            if (showMessage && techPasswordMessage) {
+                techPasswordMessage.style.display = 'block';
+                setTimeout(function() {
+                    techPasswordMessage.style.display = 'none';
+                }, 5000);
+            }
+        };
+
+        currentTechPassword = generateTechPassword();
+        var hiddenField = document.getElementById('hiddenTechPassword');
+        if (hiddenField) {
+            hiddenField.value = currentTechPassword;
+        }
+
+        if (techRegenerateBtn) {
+            techRegenerateBtn.addEventListener('click', function() {
+                window.generateAndSetTechPassword(true);
+            });
+        }
+
+        // ============================================
+        // ADD TECHNICIAN - LIVE VALIDATION
+        // ============================================
+        var addFirstName = document.getElementById('techFirstName');
+        var addFirstNameErr = document.getElementById('techFirstNameError');
+        var addLastName = document.getElementById('techLastName');
+        var addLastNameErr = document.getElementById('techLastNameError');
+        var addIdNumber = document.getElementById('techIDNumber');
+        var addIdNumberErr = document.getElementById('techIDNumberError');
+        var addEmpNumber = document.getElementById('techEmployeeNumber');
+        var addEmpNumberErr = document.getElementById('techEmployeeNumberError');
+        var addEmail = document.getElementById('techEmail');
+        var addEmailErr = document.getElementById('techEmailError');
+        var addPhone = document.getElementById('techPhoneNumber');
+        var addPhoneErr = document.getElementById('techPhoneNumberError');
+
+        if (addFirstName) {
+            addFirstName.addEventListener('input', function() {
+                showFieldError(addFirstName, addFirstNameErr, validateName(addFirstName.value, 'First name'));
+            });
+        }
+        if (addLastName) {
+            addLastName.addEventListener('input', function() {
+                showFieldError(addLastName, addLastNameErr, validateName(addLastName.value, 'Last name'));
+            });
+        }
+        if (addIdNumber) {
+            addIdNumber.addEventListener('input', function() {
+                var cleaned = addIdNumber.value.replace(/\D/g, '');
+                if (cleaned !== addIdNumber.value) addIdNumber.value = cleaned;
+                showFieldError(addIdNumber, addIdNumberErr, validateIdNumber(addIdNumber.value, null));
+            });
+        }
+        if (addEmpNumber) {
+            addEmpNumber.addEventListener('input', function() {
+                showFieldError(addEmpNumber, addEmpNumberErr, validateEmployeeNumber(addEmpNumber.value, null));
+            });
+        }
+        if (addEmail) {
+            addEmail.addEventListener('input', function() {
+                showFieldError(addEmail, addEmailErr, validateEmail(addEmail.value, null));
+            });
+        }
+        if (addPhone) {
+            addPhone.addEventListener('input', function() {
+                var cleaned = addPhone.value.replace(/\D/g, '');
+                if (cleaned !== addPhone.value) addPhone.value = cleaned;
+                showFieldError(addPhone, addPhoneErr, validatePhone(addPhone.value));
+            });
+        }
+
+        // ============================================
+        // ADD TECHNICIAN - AJAX SUBMIT
+        // ============================================
+        if (techForm) {
+            techForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                document.querySelectorAll('#addTechnicianForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+                document.querySelectorAll('#addTechnicianForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
+                var hasError = false;
+
+                var m1 = validateName(addFirstName.value, 'First name');
+                if (m1) { addFirstNameErr.textContent = m1; addFirstName.classList.add('is-invalid'); hasError = true; }
+
+                var m2 = validateName(addLastName.value, 'Last name');
+                if (m2) { addLastNameErr.textContent = m2; addLastName.classList.add('is-invalid'); hasError = true; }
+
+                var m3 = validateIdNumber(addIdNumber.value, null);
+                if (m3) { addIdNumberErr.textContent = m3; addIdNumber.classList.add('is-invalid'); hasError = true; }
+
+                var m4 = validateEmployeeNumber(addEmpNumber.value, null);
+                if (m4) { addEmpNumberErr.textContent = m4; addEmpNumber.classList.add('is-invalid'); hasError = true; }
+
+                var m5 = validateEmail(addEmail.value, null);
+                if (m5) { addEmailErr.textContent = m5; addEmail.classList.add('is-invalid'); hasError = true; }
+
+                var m6 = validatePhone(addPhone.value);
+                if (m6) { addPhoneErr.textContent = m6; addPhone.classList.add('is-invalid'); hasError = true; }
+
+                if (hasError) { return false; }
+
+                var submitBtn = document.getElementById('saveTechnicianBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Saving...';
+
+                var hidden = document.getElementById('hiddenTechPassword');
+                if (!hidden || !hidden.value) {
+                    currentTechPassword = generateTechPassword();
+                    if (!hidden) {
+                        hidden = document.createElement('input');
+                        hidden.type = 'hidden';
+                        hidden.id = 'hiddenTechPassword';
+                        hidden.name = 'GeneratedPassword';
+                        techForm.appendChild(hidden);
+                    }
+                    hidden.value = currentTechPassword;
+                }
+
+                var formData = new FormData(techForm);
+
+                // 👇 FIXED URL ACTION 👇
+                fetch('@Url.Action("AddTechnician", "Account")', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.text())
+                .then(html => {
+                    try {
+                        var data = JSON.parse(html);
+                        if (data.success === false) {
+                            var field = data.field || '';
+                            var msg = data.message || 'Error saving technician.';
+
+                            if (field === 'Email' || msg.toLowerCase().indexOf('email') !== -1) {
+                                addEmailErr.textContent = msg;
+                                addEmail.classList.add('is-invalid');
+                            } else if (field === 'IDNumber' || msg.toLowerCase().indexOf('id number') !== -1) {
+                                addIdNumberErr.textContent = msg;
+                                addIdNumber.classList.add('is-invalid');
+                            } else if (field === 'EmployeeNumber' || msg.toLowerCase().indexOf('employee') !== -1) {
+                                addEmpNumberErr.textContent = msg;
+                                addEmpNumber.classList.add('is-invalid');
+                            } else {
+                                showToast(msg, true);
+                            }
+
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Save Technician &amp; Send Email';
+                            return;
+                        }
+                    } catch (err) {
+                        // not JSON — success partial view
+                    }
+
+                    $('#addTechnicianModal').modal('hide');
+                    $('#successModal').remove();
+
+                    var modalHtml = `
+                        <div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                                <div class="modal-content">
+                                    ${html}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    $('body').append(modalHtml);
+
+                    var successModal = document.getElementById('successModal');
+                    successModal.addEventListener('hidden.bs.modal', function () {
+                        showToast('Technician added successfully.');
+                        setTimeout(function() { location.reload(); }, 800);
+                    });
+
+                    $('#successModal').modal('show');
+
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Save Technician &amp; Send Email';
+                })
+                .catch(error => {
+                    showToast('An error occurred. Please try again.', true);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Save Technician &amp; Send Email';
+                });
+            });
+        }
+
+        // Reset add technician modal when closed
+        var techModal = document.getElementById('addTechnicianModal');
+        if (techModal) {
+            techModal.addEventListener('hidden.bs.modal', function() {
+                var form = document.getElementById('addTechnicianForm');
+                if (form) {
+                    form.reset();
+                    var submitBtn = document.getElementById('saveTechnicianBtn');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Save Technician &amp; Send Email';
+                }
+                document.querySelectorAll('#addTechnicianForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+                document.querySelectorAll('#addTechnicianForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+            });
+        }
+
+        // ============================================
+        // RESET TECHNICIAN PASSWORD - Open Modal
+        // ============================================
+        window.resetTechPassword = function(techId, techName, email) {
+            document.getElementById('resetTechId').value = techId;
+            document.getElementById('resetTechName').textContent = techName;
+            document.getElementById('resetTechEmail').value = email;
+
+            currentTechResetPassword = generateTechResetPassword();
+            newTechPasswordField.value = '********';
+            newTechPasswordField.setAttribute('data-password', currentTechResetPassword);
+
+            $('#resetTechPasswordModal').modal('show');
+        };
+
+        // ============================================
+        // DEACTIVATE TECHNICIAN - Open Modal
+        // ============================================
+        window.openDeactivateTechModal = function(id, name) {
+            document.getElementById('deactivateTechId').value = id;
+            document.getElementById('deactivateTechName').textContent = name;
+            $('#deactivateTechModal').modal('show');
+        };
+
+        // ============================================
+        // ACTIVATE TECHNICIAN - Open Modal
+        // ============================================
+        window.openActivateTechModal = function(id, name) {
+            document.getElementById('activateTechId').value = id;
+            document.getElementById('activateTechName').textContent = name;
+            $('#activateTechModal').modal('show');
+        };
+
+        // ============================================
+        // RESET TECHNICIAN PASSWORD - Regenerate
+        // ============================================
+        const regenerateTechResetBtn = document.getElementById('regenerateTechResetPasswordBtn');
+        const newTechPasswordField = document.getElementById('newTechPassword');
+        const techResetPasswordMessage = document.getElementById('techResetPasswordMessage');
+        let currentTechResetPassword = '';
+
+        function generateTechResetPassword() {
+            const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const lower = 'abcdefghijklmnopqrstuvwxyz';
+            const digits = '0123456789';
+            const special = '!@@#$%^&*';
+            const all = upper + lower + digits + special;
+
+            let password = '';
+            password += upper[Math.floor(Math.random() * upper.length)];
+            password += lower[Math.floor(Math.random() * lower.length)];
+            password += digits[Math.floor(Math.random() * digits.length)];
+            password += special[Math.floor(Math.random() * special.length)];
+
+            for (let i = 0; i < 6; i++) {
+                password += all[Math.floor(Math.random() * all.length)];
+            }
+
+            password = password.split('').sort(() => Math.random() - 0.5).join('');
+            return password;
+        }
+
+        if (regenerateTechResetBtn) {
+            regenerateTechResetBtn.addEventListener('click', function() {
+                currentTechResetPassword = generateTechResetPassword();
+                newTechPasswordField.value = '********';
+                newTechPasswordField.setAttribute('data-password', currentTechResetPassword);
+
+                if (techResetPasswordMessage) {
+                    techResetPasswordMessage.style.display = 'block';
+                    setTimeout(function() {
+                        techResetPasswordMessage.style.display = 'none';
+                    }, 5000);
+                }
+            });
+        }
+
+        var techResetModal = document.getElementById('resetTechPasswordModal');
+        if (techResetModal) {
+            techResetModal.addEventListener('hidden.bs.modal', function() {
+                newTechPasswordField.value = '********';
+                newTechPasswordField.removeAttribute('data-password');
+                if (techResetPasswordMessage) {
+                    techResetPasswordMessage.style.display = 'none';
+                }
+                var submitBtn = document.getElementById('resetTechPasswordSubmitBtn');
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-key me-1"></i> Reset Password &amp; Email Technician';
+                }
+            });
+        }
+
+        // ============================================
+        // RESET TECHNICIAN PASSWORD - AJAX Submit
+        // ============================================
+        var resetTechForm = document.getElementById('resetTechPasswordForm');
+        if (resetTechForm) {
+            resetTechForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                var submitBtn = document.getElementById('resetTechPasswordSubmitBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Sending...';
+
+                var formData = new FormData(resetTechForm);
+                var password = document.getElementById('newTechPassword').getAttribute('data-password') || '';
+                formData.append('newPassword', password);
+
+                // 👇 FIXED URL ACTION 👇
+                fetch('@Url.Action("ResetTechnicianPassword", "Manager")', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(function(response) {
+                    return response.json();
+                })
+                .then(function(data) {
+                    $('#resetTechPasswordModal').modal('hide');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-key me-1"></i> Reset Password &amp; Email Technician';
+
+                    if (data.success) {
+                        showToast('Password reset successfully. Email sent to technician.');
+
+                        var techName = document.getElementById('resetTechName').textContent;
+                        var techEmail = document.getElementById('resetTechEmail').value || '';
+
+                        document.getElementById('emailTechPreviewRecipient').textContent = techEmail;
+                        document.getElementById('emailTechPreviewName').textContent = techName;
+                        document.getElementById('emailTechPreviewEmail').textContent = techEmail;
+                        document.getElementById('emailTechPreviewPassword').textContent = '********';
+
+                        $('#emailTechPreviewModal').modal('show');
+                    } else {
+                        showToast(data.message || 'Error resetting password.', true);
+                    }
+                })
+                .catch(function(error) {
+                    showToast('An error occurred. Please try again.', true);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-key me-1"></i> Reset Password &amp; Email Technician';
+                });
+            });
+        }
+
+        // ============================================
+        // DEACTIVATE TECHNICIAN - simple form submit
+        // ============================================
+        var deactivateTechForm = document.getElementById('deactivateTechForm');
+        if (deactivateTechForm) {
+            deactivateTechForm.addEventListener('submit', function() {
+                var submitBtn = document.getElementById('deactivateTechSubmitBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Processing...';
+            });
+        }
+
+        // ============================================
+        // ACTIVATE TECHNICIAN - simple form submit
+        // ============================================
+        var activateTechForm = document.getElementById('activateTechForm');
+        if (activateTechForm) {
+            activateTechForm.addEventListener('submit', function() {
+                var submitBtn = document.getElementById('activateTechSubmitBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Processing...';
+            });
+        }
+
+        // Reset modals when closed
+        var deactivateModal = document.getElementById('deactivateTechModal');
+        if (deactivateModal) {
+            deactivateModal.addEventListener('hidden.bs.modal', function() {
+                var submitBtn = document.getElementById('deactivateTechSubmitBtn');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-trash me-1"></i> Deactivate';
+            });
+        }
+
+        var activateModal = document.getElementById('activateTechModal');
+        if (activateModal) {
+            activateModal.addEventListener('hidden.bs.modal', function() {
+                var submitBtn = document.getElementById('activateTechSubmitBtn');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-check me-1"></i> Activate';
+            });
+        }
+
+        // ============================================
+        // EDIT TECHNICIAN - Load Data and Open Modal
+        // ============================================
+        window.loadTechnicianForEdit = function(technicianId) {
+            var submitBtn = document.getElementById('editTechnicianSubmitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Loading...';
+
+            // 👇 FIXED URL ACTION 👇
+            fetch('@Url.Action("GetTechnicianForEdit", "Manager")?id=' + technicianId)
+                .then(function(response) {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(function(data) {
+                    document.getElementById('editTechnicianId').value = data.technicianId;
+                    document.getElementById('editTechFirstName').value = data.firstName;
+                    document.getElementById('editTechLastName').value = data.lastName;
+                    document.getElementById('editTechEmail').value = data.email;
+                    document.getElementById('editTechPhoneNumber').value = data.phoneNumber;
+                    document.getElementById('editTechIDNumber').value = data.idNumber;
+                    document.getElementById('editTechEmployeeNumber').value = data.employeeNumber;
+
+                    document.querySelectorAll('#editTechnicianForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+                    document.querySelectorAll('#editTechnicianForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
+                    var container = document.getElementById('editTechTestTypesContainer');
+                                        if (data.testTypes && data.testTypes.length > 0) {
+                        var html = '';
+                        html += '<div class="row">';
+                        data.testTypes.forEach(function(test) {
+                            html += '<div class="col-md-6">';
+                            html += '<div class="form-check">';
+                            html += '<input type="checkbox" class="form-check-input test-checkbox" ';
+                            html += 'name="SelectedTestTypeIds" value="' + test.testTypeId + '" ';
+                            html += 'id="edit_test_' + test.testTypeId + '" ';
+                            html += (test.isAssigned ? 'checked' : '') + ' />';
+                            html += '<label class="form-check-label" for="edit_test_' + test.testTypeId + '">';
+                            html += test.testName;
+                            html += '</label>';
+                            html += '</div>';
+                            html += '</div>';
+                        });
+                        html += '</div>';
+                        container.innerHTML = html;
+                    } else {
+                        container.innerHTML = '<p class="text-muted">No test types available.</p>';
+                    }
+
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Update Technician';
+
+                    $('#editTechnicianModal').modal('show');
+                })
+                .catch(function(error) {
+                    console.error('Error loading technician:', error);
+                    showToast('Error loading technician details.', true);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Update Technician';
+                });
+        };
+
+        // ============================================
+        // EDIT TECHNICIAN - LIVE VALIDATION
+        // ============================================
+        var editFirstName = document.getElementById('editTechFirstName');
+        var editFirstNameErr = document.getElementById('editTechFirstNameError');
+        var editLastName = document.getElementById('editTechLastName');
+        var editLastNameErr = document.getElementById('editTechLastNameError');
+        var editIdNumber = document.getElementById('editTechIDNumber');
+        var editIdNumberErr = document.getElementById('editTechIDNumberError');
+        var editEmpNumber = document.getElementById('editTechEmployeeNumber');
+        var editEmpNumberErr = document.getElementById('editTechEmployeeNumberError');
+        var editEmail = document.getElementById('editTechEmail');
+        var editEmailErr = document.getElementById('editTechEmailError');
+        var editPhone = document.getElementById('editTechPhoneNumber');
+        var editPhoneErr = document.getElementById('editTechPhoneNumberError');
+
+        if (editFirstName) {
+            editFirstName.addEventListener('input', function() {
+                showFieldError(editFirstName, editFirstNameErr, validateName(editFirstName.value, 'First name'));
+            });
+        }
+        if (editLastName) {
+            editLastName.addEventListener('input', function() {
+                showFieldError(editLastName, editLastNameErr, validateName(editLastName.value, 'Last name'));
+            });
+        }
+        if (editIdNumber) {
+            editIdNumber.addEventListener('input', function() {
+                var cleaned = editIdNumber.value.replace(/\D/g, '');
+                if (cleaned !== editIdNumber.value) editIdNumber.value = cleaned;
+                var currentId = document.getElementById('editTechnicianId').value;
+                showFieldError(editIdNumber, editIdNumberErr, validateIdNumber(editIdNumber.value, currentId));
+            });
+        }
+        if (editEmpNumber) {
+            editEmpNumber.addEventListener('input', function() {
+                var currentId = document.getElementById('editTechnicianId').value;
+                showFieldError(editEmpNumber, editEmpNumberErr, validateEmployeeNumber(editEmpNumber.value, currentId));
+            });
+        }
+        if (editEmail) {
+            editEmail.addEventListener('input', function() {
+                var currentId = document.getElementById('editTechnicianId').value;
+                showFieldError(editEmail, editEmailErr, validateEmail(editEmail.value, currentId));
+            });
+        }
+                if (editPhone) {
+            editPhone.addEventListener('input', function() {
+                var cleaned = editPhone.value.replace(/\D/g, '');
+                if (cleaned !== editPhone.value) editPhone.value = cleaned;
+                var currentId = document.getElementById('editTechnicianId').value;
+                showFieldError(editPhone, editPhoneErr, validatePhone(editPhone.value, currentId));
+            });
+        }
+
+        // ============================================
+        // EDIT TECHNICIAN - AJAX Submit
+        // ============================================
+        var editForm = document.getElementById('editTechnicianForm');
+        if (editForm) {
+            editForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                document.querySelectorAll('#editTechnicianForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+                document.querySelectorAll('#editTechnicianForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
+                var hasError = false;
+                var currentId = document.getElementById('editTechnicianId').value;
+
+                var m1 = validateName(editFirstName.value, 'First name');
+                if (m1) { editFirstNameErr.textContent = m1; editFirstName.classList.add('is-invalid'); hasError = true; }
+
+                var m2 = validateName(editLastName.value, 'Last name');
+                if (m2) { editLastNameErr.textContent = m2; editLastName.classList.add('is-invalid'); hasError = true; }
+
+                var m3 = validateIdNumber(editIdNumber.value, currentId);
+                if (m3) { editIdNumberErr.textContent = m3; editIdNumber.classList.add('is-invalid'); hasError = true; }
+
+                var m4 = validateEmployeeNumber(editEmpNumber.value, currentId);
+                if (m4) { editEmpNumberErr.textContent = m4; editEmpNumber.classList.add('is-invalid'); hasError = true; }
+
+                var m5 = validateEmail(editEmail.value, currentId);
+                if (m5) { editEmailErr.textContent = m5; editEmail.classList.add('is-invalid'); hasError = true; }
+
+                                var m6 = validatePhone(editPhone.value, currentId);
+                if (m6) { editPhoneErr.textContent = m6; editPhone.classList.add('is-invalid'); hasError = true; }
+
+                if (hasError) { return false; }
+
+                var submitBtn = document.getElementById('editTechnicianSubmitBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Updating...';
+
+                var formData = new FormData(editForm);
+
+                // 👇 FIXED URL ACTION 👇
+                fetch('@Url.Action("EditTechnician", "Manager")', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(function(response) {
+                    return response.json();
+                })
+                .then(function(data) {
+                    if (data.success === false) {
+                        var msg = data.message || 'Error updating technician.';
+
+                        if (msg.toLowerCase().indexOf('email') !== -1) {
+                            editEmailErr.textContent = msg;
+                            editEmail.classList.add('is-invalid');
+                        } else if (msg.toLowerCase().indexOf('id number') !== -1) {
+                            editIdNumberErr.textContent = msg;
+                            editIdNumber.classList.add('is-invalid');
+                        } else if (msg.toLowerCase().indexOf('employee') !== -1) {
+                            editEmpNumberErr.textContent = msg;
+                            editEmpNumber.classList.add('is-invalid');
+                        } else {
+                            showToast(msg, true);
+                        }
+
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Update Technician';
+                        return;
+                    }
+
+                    $('#editTechnicianModal').modal('hide');
+                    showToast('Technician updated successfully.');
+                    setTimeout(function() { location.reload(); }, 800);
+                })
+                .catch(function(error) {
+                    showToast('An error occurred. Please try again.', true);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Update Technician';
+                });
+            });
+        }
+    });
+</script>

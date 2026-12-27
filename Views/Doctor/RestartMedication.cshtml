@@ -1,0 +1,43 @@
+﻿@model NMHL.Models.ViewModels.DoctorRestartMedicationViewModel
+@{ ViewData["Title"] = "Restart Medication"; }
+<style>
+    .clinical-action-page { --crimson:#a01e2d; max-width:1000px; margin:0 auto; padding:1.5rem 0 3rem; }
+    .clinical-action-page .clinical-card { background:white; border:1px solid #e5e7eb; border-radius:14px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.04); }
+    .clinical-action-page .clinical-head { background:linear-gradient(90deg,rgba(160,30,45,.07),white); padding:1rem 1.3rem; border-bottom:1px solid #e5e7eb; }
+    .clinical-action-page .clinical-body { padding:1.3rem; }
+    .clinical-action-page .form-label { font-size:.8rem; font-weight:600; }
+    .clinical-action-page .form-control,.clinical-action-page .form-select { border-radius:8px; font-size:.85rem; padding:9px 12px; }
+    .clinical-action-page .form-control:focus,.clinical-action-page .form-select:focus { border-color:var(--crimson); box-shadow:0 0 0 .18rem rgba(160,30,45,.09); }
+    .clinical-action-page .required-indicator { color:var(--crimson); }
+    .clinical-action-page .clinical-actions { display:flex; justify-content:flex-end; gap:.65rem; flex-wrap:wrap; padding-top:1rem; border-top:1px solid #e5e7eb; }
+    .clinical-action-page .btn-save { background:var(--crimson); border:1px solid var(--crimson); color:white; border-radius:8px; padding:8px 17px; font-size:.83rem; font-weight:600; }
+    .clinical-action-page .btn-cancel { background:white; border:1px solid #e5e7eb; color:#374151; border-radius:8px; padding:8px 17px; font-size:.83rem; text-decoration:none; }
+    .clinical-action-page .helper { color:#6b7280; font-size:.8rem; }
+    @@media(max-width:575px){ .clinical-action-page .clinical-actions > * { flex:1; text-align:center; } }
+</style>
+<div class="container-fluid clinical-action-page">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <div><h4 class="mb-1" style="font-size:1.3rem"><i class="fas fa-rotate me-2" style="color:#a01e2d"></i>Restart Medication</h4>
+            <p class="helper mb-0">A NEW treatment course is created. The earlier dates, notes and prescriber are retained.</p></div>
+        <a asp-controller="Doctor" asp-action="PatientDetails" asp-route-id="@Model.PatientId" class="btn-cancel"><i class="fas fa-arrow-left me-1"></i> Patient Record</a>
+    </div>
+    <div class="clinical-card">
+      <div class="clinical-head"><strong>@Model.MedicationName</strong>
+      <p class="helper mb-0 mt-1">The patient's earlier clinical history will be retained.</p></div>
+      <div class="clinical-body">
+        <form asp-controller="Doctor" asp-action="RestartMedication" method="post">
+          @Html.AntiForgeryToken()
+          <input asp-for="PatientId" type="hidden" />
+          <input asp-for="MedicationId" type="hidden" />
+          <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+          <div class="row g-3"><div class="col-12"><div class="rounded border bg-light p-3"><div class="form-label">Previous regimen (read-only)</div>
+<div>@Model.Dosage · @Model.Frequency · @Model.Timing</div><small class="helper">To change this regimen, create a revised treatment rather than silently reusing the old instructions.</small></div></div><div class="col-md-6"><label asp-for="StartDate" class="form-label">New start date <span class="required-indicator">*</span></label><input asp-for="StartDate" type="date" class="form-control" /><span asp-validation-for="StartDate" class="text-danger small d-block"></span></div><div class="col-md-6"><label asp-for="EndDate" class="form-label">New end date <span class="text-muted fw-normal">(optional)</span></label><input asp-for="EndDate" type="date" class="form-control" /><span asp-validation-for="EndDate" class="text-danger small d-block"></span></div><div class="col-md-6"><label asp-for="DoctorNote" class="form-label">Doctor's restart note <span class="required-indicator">*</span></label><textarea asp-for="DoctorNote" rows="3" class="form-control"></textarea><span asp-validation-for="DoctorNote" class="text-danger small d-block"></span></div></div>
+          <div class="clinical-actions mt-4">
+            <a asp-controller="Doctor" asp-action="PatientDetails" asp-route-id="@Model.PatientId" class="btn-cancel">Cancel</a>
+            <button type="submit" class="btn-save"><i class="fas fa-check me-1"></i> Confirm Restart</button>
+          </div>
+        </form>
+      </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

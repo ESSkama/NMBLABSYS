@@ -1,0 +1,341 @@
+﻿@model NMHL.Models.CategoryCondition
+<partial name="_AdminConsistencyStyles" />
+
+@{
+    ViewData["Title"] = "Edit Condition Category";
+}
+
+<style>
+    :root {
+        /* Brand */
+        --crimson: #b52b49;
+        --crimson-dark: #94223b;
+        --crimson-light: #c93044;
+        --crimson-tint: rgba(181, 43, 73, 0.12);
+        --crimson-tint-soft: rgba(181, 43, 73, 0.06);
+        --crimson-tint-border: rgba(181, 43, 73, 0.15);
+        /* Neutrals */
+        --card-white: #ffffff;
+        --border-light: #e5e7eb;
+        --background-gray: #f8f9fa;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        /* Semantic */
+        --state-danger: #b91c1c;
+    }
+
+    /* ============================================ */
+    /* PAGE HEADER                                  */
+    /* ============================================ */
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .breadcrumb-custom {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+        .breadcrumb-custom a {
+            color: var(--crimson);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+
+            .breadcrumb-custom a:hover {
+                text-decoration: underline;
+            }
+
+        .breadcrumb-custom i {
+            font-size: 0.7rem;
+            opacity: 0.6;
+        }
+
+    /* ============================================ */
+    /* FORM CARD                                    */
+    /* ============================================ */
+    .form-card {
+        background: var(--card-white);
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+        overflow: hidden;
+        max-width: 720px;
+        margin: 0 auto;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-header-custom {
+        background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson-light) 100%);
+        padding: 24px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+        .card-header-custom h4 {
+            color: white;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.15rem;
+        }
+
+    .header-icon {
+        background: rgba(255, 255, 255, 0.2);
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+    }
+
+    .card-body-custom {
+        padding: 32px 28px;
+    }
+
+    /* ============================================ */
+    /* FORM SECTIONS                                */
+    /* ============================================ */
+    .form-section-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--crimson);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .form-section-divider {
+        border-top: 1px solid var(--border-light);
+        margin: 24px 0;
+    }
+
+    .form-label-custom {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+        letter-spacing: 0.5px;
+        display: block;
+    }
+
+    .form-control-custom {
+        background: var(--background-gray);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        padding: 11px 14px;
+        font-size: 0.9rem;
+        width: 100%;
+        transition: all 0.2s;
+        color: var(--text-dark);
+    }
+
+        .form-control-custom:focus {
+            border-color: var(--crimson);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(181, 43, 73, 0.1);
+            background: white;
+        }
+
+    .validation-message {
+        color: var(--state-danger);
+        font-size: 0.75rem;
+        margin-top: 4px;
+        display: block;
+    }
+
+    /* ============================================ */
+    /* STATUS CHECKBOX                              */
+    /* ============================================ */
+    .status-check-box {
+        background: var(--background-gray);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        padding: 14px 16px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        transition: all 0.2s;
+    }
+
+        .status-check-box:hover {
+            border-color: var(--crimson);
+        }
+
+    .form-check-input:checked {
+        background-color: var(--crimson);
+        border-color: var(--crimson);
+    }
+
+    .form-check-input {
+        width: 1.2em;
+        height: 1.2em;
+        margin-top: 0;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .form-check-label {
+        font-size: 0.88rem;
+        color: var(--text-dark);
+        cursor: pointer;
+        margin: 0;
+        font-weight: 500;
+    }
+
+    .status-hint {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        display: block;
+        margin-top: 2px;
+        font-weight: 400;
+    }
+
+    /* ============================================ */
+    /* ACTIONS                                      */
+    /* ============================================ */
+    .actions-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 24px;
+        margin-top: 8px;
+        border-top: 1px solid var(--border-light);
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .btn-crimson-custom {
+        background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson-light) 100%);
+        color: white;
+        padding: 11px 26px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 2px 6px rgba(181, 43, 73, 0.25);
+    }
+
+        .btn-crimson-custom:hover {
+            background: linear-gradient(135deg, #4a0c1f 0%, var(--crimson-dark) 100%);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(181, 43, 73, 0.35);
+        }
+
+    .btn-secondary-custom {
+        background: var(--background-gray);
+        color: var(--text-dark);
+        padding: 11px 24px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        border: 1px solid var(--border-light);
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-secondary-custom:hover {
+            background: var(--border-light);
+            color: var(--text-dark);
+        }
+</style>
+
+<div class="container-fluid py-4">
+    <partial name="_AdminBackLink" />
+    <!-- Breadcrumb -->
+    <div class="page-header">
+        <div class="breadcrumb-custom">
+            <a asp-action="Index">
+                <i class="fas fa-arrow-left"></i> Condition Categories
+            </a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Edit</span>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <div class="card-header-custom">
+            <h1>
+                <span class="header-icon"><i class="fas fa-edit"></i></span>
+                Edit Condition Category
+            </h1>
+        </div>
+
+        <div class="card-body-custom">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="CategoryConditionId" />
+                <div asp-validation-summary="ModelOnly" class="validation-message mb-3"></div>
+
+                <!-- ============================================ -->
+                <!-- Section: Basic Information                   -->
+                <!-- ============================================ -->
+                <div class="form-section-title">
+                    <i class="fas fa-info-circle"></i> Basic Information
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="CategoryName" class="form-label-custom">
+                        Category Name <span class="text-danger">*</span>
+                    </label>
+                    <input asp-for="CategoryName" class="form-control-custom" maxlength="50" />
+                    <span asp-validation-for="CategoryName" class="validation-message"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label-custom">Description <span class="text-danger">*</span></label>
+                    <textarea asp-for="Description" class="form-control-custom" rows="3" maxlength="200" required data-val="true" data-val-required="Description is required."></textarea>
+                    <span asp-validation-for="Description" class="validation-message"></span>
+                </div>
+
+                <div class="form-section-divider"></div>
+
+                <!-- ============================================ -->
+                <!-- Record lifecycle                             -->
+                <p class="status-hint mb-3">Use Deactivate to make an entry unavailable for new selection and Reactivate to make it available again.</p>
+
+                <!-- ============================================ -->
+                <div class="actions-bar">
+                    <a asp-action="Index" class="btn-secondary-custom admin-action admin-action--neutral">
+                        <i class="fas fa-arrow-left"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn-crimson-custom admin-action admin-action--primary">
+                        <i class="fas fa-save"></i> Update Category
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

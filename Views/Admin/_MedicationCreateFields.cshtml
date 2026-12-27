@@ -1,0 +1,148 @@
+﻿@model NMHL.Models.ViewModels.CreateMedicationViewModel
+<div asp-validation-summary="ModelOnly" class="validation-message mb-3"></div>
+
+<!-- ============================================ -->
+<!-- Section: Basic Information                   -->
+<!-- ============================================ -->
+<div class="form-section-title">
+    <i class="fas fa-info-circle"></i> Basic Information
+</div>
+
+<div class="mb-3">
+    <label asp-for="CategoryMedicationId" class="form-label-custom">
+        Category <span class="text-danger">*</span>
+    </label>
+    <select asp-for="CategoryMedicationId" class="form-control-custom" required>
+        <option value="">Select a medication category</option>
+        @if (Model.AvailableCategories != null)
+        {
+            foreach (var category in Model.AvailableCategories)
+            {
+                <option value="@category.CategoryMedicationId">@category.CategoryName</option>
+            }
+        }
+    </select>
+    <span asp-validation-for="CategoryMedicationId" class="validation-message"></span>
+    <small class="field-hint">
+        Don't see the category?
+        <a asp-controller="CategoryMedication" asp-action="Create">
+            <i class="fas fa-plus-circle"></i> Create New Category
+        </a>
+    </small>
+</div>
+
+<div class="mb-3">
+    <label asp-for="MedicationName" class="form-label-custom">
+        Medication Name <span class="text-danger">*</span>
+    </label>
+    <input asp-for="MedicationName" class="form-control-custom" required placeholder="e.g., Amoxicillin" maxlength="100" />
+    <span asp-validation-for="MedicationName" class="validation-message"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label-custom">Description <span class="text-danger">*</span></label>
+    <textarea asp-for="Description" class="form-control-custom" rows="3"
+              placeholder="Brief description of what this medication is used for..." maxlength="500" required data-val="true" data-val-required="Description is required."></textarea>
+    <span asp-validation-for="Description" class="validation-message"></span>
+</div>
+
+<div class="form-section-divider"></div>
+
+<!-- ============================================ -->
+<!-- Section: Dosage Details                      -->
+<!-- ============================================ -->
+<div class="form-section-title">
+    <i class="fas fa-pills"></i> Dosage Details
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="DosageForm" class="form-label-custom">Dosage Form <span class="text-danger">*</span></label>
+        <select asp-for="DosageForm" class="form-control-custom" required>
+            <option value="">Select a dosage form</option>
+            <option>Tablet</option>
+            <option>Capsule</option>
+            <option>Liquid</option>
+            <option>Syrup</option>
+            <option>Injection</option>
+            <option>Cream</option>
+            <option>Ointment</option>
+            <option>Drops</option>
+            <option>Inhaler</option>
+            <option>Suppository</option>
+        </select>
+        <span asp-validation-for="DosageForm" class="validation-message"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="Strength" class="form-label-custom">Strength <span class="text-danger">*</span></label>
+        <input asp-for="Strength" class="form-control-custom" placeholder="e.g. 500mg" maxlength="50" required />
+        <span asp-validation-for="Strength" class="validation-message"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Frequency" class="form-label-custom">Frequency <span class="text-danger">*</span></label>
+        <select asp-for="Frequency" class="form-control-custom" required>
+            <option value="">Select a frequency</option>
+            <option>Once daily</option>
+            <option>Twice daily</option>
+            <option>Three times daily</option>
+            <option>Four times daily</option>
+            <option>Every 4 hours</option>
+            <option>Every 6 hours</option>
+            <option>Every 8 hours</option>
+            <option>As needed</option>
+            <option>Weekly</option>
+            <option>Monthly</option>
+            <option value="As prescribed">As prescribed</option>
+        </select>
+        <span asp-validation-for="Frequency" class="validation-message"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="Timing" class="form-label-custom">Timing (When to take) <span class="text-danger">*</span></label>
+        <select asp-for="Timing" class="form-control-custom" required>
+            <option value="">Select a timing</option>
+            <option>With meals</option>
+            <option>Before meals</option>
+            <option>After meals</option>
+            <option>On empty stomach</option>
+            <option>Morning</option>
+            <option>Evening</option>
+            <option>Before bed</option>
+            <option>Morning &amp; evening</option>
+            <option>As needed</option>
+            <option>Any time</option>
+            <option value="As prescribed">As prescribed</option>
+        </select>
+        <span asp-validation-for="Timing" class="validation-message"></span>
+    </div>
+</div>
+
+<div class="form-section-divider"></div>
+
+<!-- ============================================ -->
+<!-- Section: Common Side Effects                 -->
+<!-- ============================================ -->
+<div class="form-section-title">
+    <i class="fas fa-exclamation-triangle"></i> Common Side Effects
+</div>
+
+<div class="mb-3">
+    <label asp-for="CommonSideEffects" class="form-label-custom">
+        Known Side Effects
+        <span class="text-muted" style="font-weight: 400; text-transform: none; letter-spacing: 0;">
+            (optional)
+        </span>
+    </label>
+    <textarea asp-for="CommonSideEffects" class="form-control-custom" rows="2"
+              placeholder="e.g., Nausea, drowsiness, dry mouth, headache" maxlength="500"></textarea>
+    <span asp-validation-for="CommonSideEffects" class="validation-message"></span>
+    <small class="field-hint">
+        General reference — side effects typically associated with this drug.
+        Patient-specific adverse reactions are captured separately.
+    </small>
+</div>
+

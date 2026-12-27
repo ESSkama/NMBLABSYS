@@ -1,0 +1,123 @@
+﻿@model NMHL.Models.ViewModels.PatientDoctorClinicalEditViewModel
+@{
+    ViewData["Title"] = "Edit medical history";
+}
+<div class="container-fluid py-4 patient-review-page">
+    <div class="page-header d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="page-badge"><i class="fas fa-edit"></i> Edit medical history</h1>
+            <p class="page-subtitle">Update this entry. The original doctor and recorded date remain linked to it.</p>
+        </div>
+        <a asp-action="Index" asp-route-section="doctorClinicalHistory" class="btn-secondary-custom">Back to medical history</a>
+    </div>
+    <div class="form-card" style="max-width:850px;margin:auto;border-radius:12px;border:1px solid #e3dce0;overflow:hidden;background:#fff;">
+        <div class="card-header-custom" style="background:#f2dce3;padding:18px 24px;border-bottom:1px solid #dfbcc8;">
+            <h2 style="margin:0;font-size:1rem;color:#67283c;">@Model.ItemName — @Model.RecordType</h2>
+            <p class="small mb-0 mt-2" style="color:#67283c;">Recorded by @Model.DoctorName on @Model.RecordedUtc.ToLocalTime().ToString("dd MMM yyyy")</p>
+        </div>
+        <div class="card-body-custom" style="padding:24px;">
+            <form asp-action="EditDoctorClinicalEntry" method="post">
+                @Html.AntiForgeryToken()
+                <input asp-for="Id" type="hidden" />
+                <input asp-for="RecordType" type="hidden" />
+                <p class="small text-muted">You are updating the displayed details of this medical record. This does not change the original doctor attribution.</p>
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="CategoryId" class="form-label">Category *</label>
+                        <select asp-for="CategoryId" id="editCategory" class="form-select" required>
+                            <option value="">Select category</option>
+                            @foreach (var category in Model.AvailableCategories)
+                            {
+                                <option value="@category.Id">@category.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="CatalogueItemId" class="form-label">Select @Model.RecordType *</label>
+                        <select asp-for="CatalogueItemId" id="editCatalogue" class="form-select" required>
+                            <option value="">Select @Model.RecordType</option>
+                            @foreach (var item in Model.AvailableItems)
+                            {
+                                <option value="@item.Id" data-category="@item.CategoryId" data-description="@item.Description">@item.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CatalogueItemId" class="text-danger small"></span>
+                    </div>
+                </div>
+                @if (Model.RecordType == "Condition")
+                {
+                    <div class="mb-3">
+                        <label class="form-label" for="catalogueDescription">Condition description</label>
+                        <textarea id="catalogueDescription" class="form-control" rows="2" readonly></textarea>
+                    </div>
+                }
+                <div class="mb-3">
+                    <label asp-for="EffectiveDate" class="form-label">Recorded clinical date</label>
+                    <input asp-for="EffectiveDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" required />
+                    <span asp-validation-for="EffectiveDate" class="text-danger"></span>
+                </div>
+                @if (Model.RecordType == "Allergy")
+                {
+                    <div class="mb-3">
+                        <label asp-for="Severity" class="form-label">Severity</label>
+                        <select asp-for="Severity" class="form-select">
+                            <option value="">Not recorded</option>
+                            @foreach (var severity in Enum.GetNames(typeof(NMHL.Models.AllergySeverity)))
+                            {
+                                <option value="@severity">@severity</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Severity" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3"><label asp-for="ReactionDescription" class="form-label">Reaction</label><textarea asp-for="ReactionDescription" rows="3" class="form-control"></textarea><span asp-validation-for="ReactionDescription" class="text-danger"></span></div>
+                }
+                @if (Model.RecordType == "Medication")
+                {
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label asp-for="Dosage" class="form-label">Dosage</label><input asp-for="Dosage" class="form-control" /><span asp-validation-for="Dosage" class="text-danger"></span></div>
+                        <div class="col-md-6 mb-3"><label asp-for="Frequency" class="form-label">Frequency</label><input asp-for="Frequency" class="form-control" /><span asp-validation-for="Frequency" class="text-danger"></span></div>
+                        <div class="col-md-6 mb-3"><label asp-for="Timing" class="form-label">Timing</label><input asp-for="Timing" class="form-control" /><span asp-validation-for="Timing" class="text-danger"></span></div>
+                        <div class="col-md-6 mb-3"><label asp-for="StartDate" class="form-label">Start date</label><input asp-for="StartDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /><span asp-validation-for="StartDate" class="text-danger"></span></div>
+                        <div class="col-md-6 mb-3"><label asp-for="EndDate" class="form-label">End date</label><input asp-for="EndDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /><span asp-validation-for="EndDate" class="text-danger"></span></div>
+                    </div>
+                }
+                <div class="mb-3"><label asp-for="Notes" class="form-label">Notes</label><textarea asp-for="Notes" rows="4" class="form-control"></textarea><span asp-validation-for="Notes" class="text-danger"></span></div>
+                <div class="d-flex justify-content-between gap-2 mt-4">
+                    <a asp-action="Index" asp-route-section="doctorClinicalHistory" class="btn-secondary-custom">Cancel</a>
+                    <button class="btn-crimson-custom" type="submit"><i class="fas fa-save"></i> Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const category = document.getElementById('editCategory');
+            const item = document.getElementById('editCatalogue');
+            const description = document.getElementById('catalogueDescription');
+            const originalItem = item.value;
+            function filterItems(keepValue) {
+                const selected = category.value;
+                Array.from(item.options).forEach(opt => {
+                    if (!opt.value) return;
+                    opt.hidden = opt.dataset.category !== selected;
+                    opt.disabled = opt.hidden;
+                });
+                if (!keepValue || !Array.from(item.options).some(o => o.value === item.value && !o.disabled)) item.value = '';
+                updateDescription();
+            }
+            function updateDescription() {
+                if (description) description.value = item.selectedOptions[0]?.dataset.description || '';
+            }
+            category.addEventListener('change', () => filterItems(false));
+            item.addEventListener('change', updateDescription);
+            filterItems(true);
+            if (originalItem && !item.value) item.value = originalItem;
+            updateDescription();
+        });
+    </script>
+}

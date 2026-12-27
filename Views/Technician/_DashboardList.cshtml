@@ -1,0 +1,373 @@
+﻿@using NMHL.Models
+@using NMHL.Models.ViewModels
+@model DashboardListSectionViewModel
+
+<style>
+    /* Scoped styling for dashboard workload sections. */
+    .tech-workload-panel {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 20px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        margin-bottom: 24px;
+        overflow: hidden;
+        color: #1f2937;
+    }
+
+        .tech-workload-panel .workload-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            background: linear-gradient( 90deg, rgba(160, 30, 45, 0.06) 0%, transparent 100% );
+        }
+
+        .tech-workload-panel .workload-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .tech-workload-panel .workload-title-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            flex-shrink: 0;
+            background: rgba(160, 30, 45, 0.12);
+        }
+
+            .tech-workload-panel .workload-title-icon i {
+                color: #a01e2d !important;
+                font-size: 0.8rem;
+            }
+
+        .tech-workload-panel .workload-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tech-workload-panel .workload-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(160, 30, 45, 0.12);
+            color: #a01e2d;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .tech-workload-panel .workload-view-all {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            color: #a01e2d;
+            background: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background 0.2s, color 0.2s, border-color 0.2s;
+        }
+
+            .tech-workload-panel .workload-view-all:hover {
+                background: #a01e2d;
+                border-color: #a01e2d;
+                color: #ffffff;
+            }
+
+            .tech-workload-panel .workload-view-all:focus-visible {
+                outline: 3px solid #a01e2d;
+                outline-offset: 3px;
+            }
+
+        .tech-workload-panel .workload-table-scroll {
+            overflow-x: auto;
+        }
+
+        .tech-workload-panel .workload-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+            .tech-workload-panel .workload-table thead th {
+                padding: 10px 12px;
+                border-bottom: 1px solid #e5e7eb;
+                background: #f8f9fa;
+                color: #6b7280;
+                font-size: 0.68rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                text-align: left;
+                white-space: nowrap;
+            }
+
+            .tech-workload-panel .workload-table tbody td {
+                padding: 12px;
+                border-bottom: 1px solid #e5e7eb;
+                color: #1f2937;
+                font-size: 0.82rem;
+                vertical-align: middle;
+            }
+
+            .tech-workload-panel .workload-table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+            .tech-workload-panel .workload-table tbody tr:hover {
+                background: #f8f9fa;
+            }
+
+            /* Keep overdue and nearing-limit rows visually distinct. */
+            .tech-workload-panel .workload-table tbody tr.workload-overdue {
+                background: rgba(220, 38, 38, 0.06);
+            }
+
+                .tech-workload-panel .workload-table tbody tr.workload-overdue:hover {
+                    background: rgba(220, 38, 38, 0.10);
+                }
+
+            .tech-workload-panel .workload-table tbody tr.workload-nearing {
+                background: rgba(245, 158, 11, 0.07);
+            }
+
+                .tech-workload-panel .workload-table tbody tr.workload-nearing:hover {
+                    background: rgba(245, 158, 11, 0.12);
+                }
+
+        .tech-workload-panel .workload-request {
+            color: #a01e2d;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .tech-workload-panel .workload-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .tech-workload-panel .workload-stat {
+            background: rgba(220, 38, 38, 0.12);
+            color: #b91c1c;
+        }
+
+        .tech-workload-panel .workload-urgent {
+            background: rgba(245, 158, 11, 0.14);
+            color: #b45309;
+        }
+
+        .tech-workload-panel .workload-routine {
+            background: rgba(107, 114, 128, 0.12);
+            color: #6b7280;
+        }
+
+        .tech-workload-panel .workload-due {
+            white-space: nowrap;
+        }
+
+        .tech-workload-panel .workload-due-overdue {
+            color: #b91c1c;
+            font-weight: 600;
+        }
+
+        .tech-workload-panel .workload-due-nearing {
+            color: #b45309;
+            font-weight: 600;
+        }
+
+        .tech-workload-panel .workload-muted {
+            color: #6b7280;
+        }
+
+        .tech-workload-panel .workload-empty {
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .tech-workload-panel .workload-empty-icon {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+            color: #a01e2d;
+            opacity: 0.4;
+        }
+
+        .tech-workload-panel .workload-empty p {
+            margin: 0 0 4px;
+            color: #1f2937;
+            font-size: 0.82rem;
+            font-weight: 500;
+        }
+
+        .tech-workload-panel .workload-empty small {
+            color: #6b7280;
+            font-size: 0.72rem;
+        }
+
+    @@media (max-width: 767px) {
+        .tech-workload-panel .workload-header {
+            padding: 14px 16px;
+        }
+
+        .tech-workload-panel .workload-table {
+            min-width: 600px;
+        }
+    }
+</style>
+
+<div class="tech-workload-panel">
+
+    <!-- Section heading, total count and navigation -->
+    <div class="workload-header">
+        <h2 class="workload-title">
+            <span class="workload-title-icon">
+                <i class="fas @Model.IconClass" aria-hidden="true"></i>
+            </span>
+            @Model.Title
+        </h2>
+
+        <div class="workload-header-actions">
+            <span class="workload-count"
+                  aria-label="@($"{Model.TotalCount} tests")">
+                @Model.TotalCount
+            </span>
+
+            @if (Model.TotalCount > 0)
+            {
+                <a asp-controller="Technician"
+                   asp-action="@Model.ViewAllAction"
+                   class="workload-view-all"
+                   aria-label="@($"View all: {Model.Title}")">
+                    View all
+                    <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- Section content -->
+    @if (Model.Items == null || !Model.Items.Any())
+    {
+        <div class="workload-empty">
+            <i class="fas fa-clipboard-check workload-empty-icon"
+               aria-hidden="true"></i>
+
+            <p>No tests to display</p>
+            <small>No tests match this section and the current filters.</small>
+        </div>
+    }
+    else
+    {
+        <div class="workload-table-scroll">
+            <table class="workload-table" aria-label="@Model.Title">
+                <thead>
+                    <tr>
+                        <th scope="col">Req #</th>
+                        <th scope="col">Test</th>
+                        <th scope="col">Patient</th>
+                        <th scope="col">Urgency</th>
+                        <th scope="col">Expected By</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var t in Model.Items)
+                    {
+                        var rowClass = t.IsOverdue
+                            ? "workload-overdue"
+                            : t.IsNearingLimit
+                                ? "workload-nearing"
+                                : "";
+
+                        var urgencyClass = t.Urgency == TestRequestUrgency.Stat
+                            ? "workload-stat"
+                            : t.Urgency == TestRequestUrgency.Urgent
+                                ? "workload-urgent"
+                                : "workload-routine";
+
+                        var dueClass = t.IsOverdue
+                            ? "workload-due-overdue"
+                            : t.IsNearingLimit
+                                ? "workload-due-nearing"
+                                : "";
+
+                        <tr class="@rowClass">
+                            <td>
+                                <span class="workload-request">
+                                    #@t.TestRequestId
+                                </span>
+                            </td>
+
+                            <td>@t.TestName</td>
+
+                            <td>@t.PatientName</td>
+
+                            <td>
+                                <span class="workload-badge @urgencyClass">
+                                    @if (t.Urgency == TestRequestUrgency.Stat)
+                                    {
+                                        <i class="fas fa-bolt" aria-hidden="true"></i>
+                                    }
+                                    else if (t.Urgency == TestRequestUrgency.Urgent)
+                                    {
+                                        <i class="fas fa-exclamation-circle"
+                                           aria-hidden="true"></i>
+                                    }
+
+                                    @t.Urgency
+                                </span>
+                            </td>
+
+                            <td>
+                                @if (t.ExpectedCompletion.HasValue)
+                                {
+                                    <span class="workload-due @dueClass">
+                                        @t.ExpectedCompletion.Value.ToString("MM-dd HH:mm")
+
+                                        @if (t.IsOverdue)
+                                        {
+                                            <text> (overdue)</text>
+                                        }
+                                        else if (t.IsNearingLimit)
+                                        {
+                                            <text> (nearing)</text>
+                                        }
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="workload-muted">—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+</div>

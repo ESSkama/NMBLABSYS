@@ -1,0 +1,19 @@
+@model NMHL.Models.Province
+@{
+    ViewData["Title"] = "Deactivate Province";
+}
+<partial name="_AdminConsistencyStyles" />
+<div class="subsystem-page">
+    <partial name="_AdminBackLink" />
+    <partial name="_SubsystemPageHeader" />
+    <div class="workspace-card workspace-form">
+        <h2 class="h5">Deactivate @Model.ProvinceName?</h2>
+        <p>Existing patient addresses, cities and suburbs will remain intact. This province and its locations will not be available for new patient selections until it is reactivated.</p>
+        <form asp-action="Deactivate" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.ProvinceId" />
+            <button type="submit" class="btn btn-danger btn-sm admin-action admin-action--warning">Deactivate</button>
+            <a asp-action="Index" asp-route-inactive="false" class="btn btn-outline-secondary btn-sm admin-action admin-action--neutral">Cancel</a>
+        </form>
+    </div>
+</div>

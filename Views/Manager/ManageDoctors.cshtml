@@ -1,0 +1,1293 @@
+﻿@model IEnumerable<NMHL.Models.Doctor>
+
+@{
+    ViewData["Title"] = "Manage Doctors";
+}
+
+<style>
+    .badge-active {
+        background-color: #28a745 !important;
+        color: #fff !important;
+    }
+
+    .badge-inactive {
+        background-color: #6c757d !important;
+        color: #fff !important;
+    }
+
+    /* ============================================
+                       Page title icon — crimson
+                       ============================================ */
+    .fa-user-md.text-success {
+        color: #b02a37 !important;
+    }
+
+    /* ============================================
+                       "Add Doctor" button (btn-success) — crimson
+                       ============================================ */
+    .btn-success {
+        background-color: #b02a37 !important;
+        border-color: #b02a37 !important;
+        color: #fff !important;
+    }
+
+        .btn-success:hover,
+        .btn-success:focus,
+        .btn-success:active {
+            background-color: #8b1e2a !important;
+            border-color: #8b1e2a !important;
+        }
+
+    /* ============================================
+                       Inactive row — greyed out
+                       ============================================ */
+    .inactive-row {
+        opacity: 0.6;
+        background-color: #f5f5f5;
+    }
+
+        .inactive-row:hover {
+            opacity: 0.8;
+            background-color: #eeeeee;
+        }
+
+    /* ============================================
+                       Field-level validation
+                       ============================================ */
+    .form-control.is-invalid {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.15rem rgba(220, 53, 69, 0.15) !important;
+    }
+
+    .text-danger[id$="Error"] {
+        display: block;
+        font-size: 0.85rem;
+        margin-top: 4px;
+        min-height: 0;
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Page Header with Add Doctor Button -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">
+            <i class="fas fa-user-md text-success me-2"></i> Manage Doctors
+        </h4>
+        <button type="button" class="btn btn-success btn-sm" onclick="openAddDoctorModal()">
+            <i class="fas fa-plus me-1"></i> Add Doctor
+        </button>
+    </div>
+
+    <!-- Search -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white">
+                    <i class="fas fa-search text-muted"></i>
+                </span>
+                <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Search by name, HPCSA number or email..." />
+            </div>
+        </div>
+        <div class="col-md-6 text-end">
+            <span class="text-muted small" id="resultCount">@Model.Count(d => d.IsActive)</span>
+            <span class="text-muted small"> active doctor(s)</span>
+        </div>
+    </div>
+
+    <!-- Doctors Table -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 table-sm" id="doctorTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>Name</th>
+                            <th>Surname</th>
+                            <th>HPCSA Number</th>
+                            <th>Email</th>
+                            <th>Contact Number</th>
+                            <th>Status</th>
+                            <th style="width: 200px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            int counter = 1;
+                            // 👇 SORTED STRICTLY BY FIRST NAME (A→Z) 👇
+                            @foreach (var doctor in Model.OrderBy(d => d.FirstName, StringComparer.OrdinalIgnoreCase))
+                            {
+                                var rowClass = doctor.IsActive ? "" : "inactive-row";
+
+                                <tr class="@rowClass"
+                                    data-doctor-id="@doctor.DoctorId"
+                                    data-email="@doctor.Email.ToLower()"
+                                    data-hpcsa="@doctor.HPCSANumber.ToLower()">
+                                    <td class="text-center">@counter</td>
+                                    <td>@doctor.FirstName</td>
+                                    <td>@doctor.LastName</td>
+                                    <td>@doctor.HPCSANumber</td>
+                                    <td>
+                                        <a href="mailto:@doctor.Email" class="text-primary">
+                                            <i class="fas fa-envelope me-1"></i>@doctor.Email
+                                        </a>
+                                    </td>
+                                    <td>@doctor.PhoneNumber</td>
+                                    <td>
+                                        @if (doctor.IsActive)
+                                        {
+                                            <span class="badge badge-active">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-inactive">Inactive</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (doctor.IsActive)
+                                        {
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <button type="button" class="btn btn-outline-primary btn-sm" title="Edit"
+                                                        onclick="loadDoctorForEdit(@doctor.DoctorId)">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+
+                                                <button type="button" class="btn btn-outline-warning btn-sm" title="Reset Password"
+                                                        onclick="resetDoctorPassword(@doctor.DoctorId, '@doctor.FirstName @doctor.LastName', '@doctor.Email')">
+                                                    <i class="fas fa-key"></i>
+                                                </button>
+
+                                                <button type="button" class="btn btn-outline-danger btn-sm" title="Deactivate"
+                                                        onclick="openDeactivateModal(@doctor.DoctorId, '@doctor.FirstName @doctor.LastName')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-outline-success btn-sm" title="Restore"
+                                                    onclick="openActivateModal(@doctor.DoctorId, '@doctor.FirstName @doctor.LastName')">
+                                                <i class="fas fa-trash-restore"></i>
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                                counter++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center py-3 text-muted">
+                                    <i class="fas fa-user-md fa-2x d-block mb-2"></i>
+                                    No doctors found.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- ADD DOCTOR MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="addDoctorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-user-md me-2"></i> Add Doctor
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="AddDoctor" asp-controller="Account" method="post" id="addDoctorForm" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="FirstName" class="form-label fw-bold">
+                                Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="FirstName" name="FirstName" placeholder="Enter name" maxlength="50" autocomplete="off" />
+                            <span class="text-danger" id="FirstNameError"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="LastName" class="form-label fw-bold">
+                                Surname <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="LastName" name="LastName" placeholder="Enter surname" maxlength="50" autocomplete="off" />
+                            <span class="text-danger" id="LastNameError"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="HPCSANumber" class="form-label fw-bold">
+                            HPCSA Number <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="HPCSANumber" name="HPCSANumber" placeholder="e.g., HPCSA-12345" maxlength="30" autocomplete="off" />
+                        <span class="text-danger" id="HPCSANumberError"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="Email" class="form-label fw-bold">
+                            Email Address <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" class="form-control" id="Email" name="Email" placeholder="doctor@example.com" maxlength="150" autocomplete="off" />
+                        <span class="text-danger" id="EmailError"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="PhoneNumber" class="form-label fw-bold">
+                            Contact Number <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="PhoneNumber" name="PhoneNumber" placeholder="e.g., 0821234567" maxlength="10" autocomplete="off" />
+                        <span class="text-danger" id="PhoneNumberError"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Auto-generated Password</label>
+                        <div class="input-group">
+                            <input type="password" id="generatedPassword" class="form-control" value="********" disabled />
+                            <button class="btn btn-outline-secondary" type="button" id="regeneratePasswordBtn">
+                                <i class="fas fa-sync-alt me-1"></i> Regenerate
+                            </button>
+                        </div>
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i> Password will be auto-generated and emailed to the doctor.
+                        </small>
+                        <div id="passwordMessage" class="text-success mt-1" style="display: none;">
+                            New password generated successfully
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="hiddenPassword" name="GeneratedPassword" />
+
+                    <div class="modal-footer px-0 pb-0 mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;" id="saveDoctorBtn">
+                            <i class="fas fa-save me-1"></i> Save Doctor &amp; Send Email
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- EDIT DOCTOR MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="editDoctorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-user-edit me-2"></i> Edit Doctor
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editDoctorForm" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="editDoctorId" name="id" />
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="editFirstName" class="form-label fw-bold">
+                                First Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="editFirstName" name="FirstName" maxlength="50" autocomplete="off" />
+                            <span class="text-danger" id="editFirstNameError"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="editLastName" class="form-label fw-bold">
+                                Last Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="editLastName" name="LastName" maxlength="50" autocomplete="off" />
+                            <span class="text-danger" id="editLastNameError"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editEmail" class="form-label fw-bold">
+                            Email <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" class="form-control" id="editEmail" name="Email" maxlength="150" autocomplete="off" />
+                        <span class="text-danger" id="editEmailError"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editPhoneNumber" class="form-label fw-bold">
+                            Contact Number <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="editPhoneNumber" name="PhoneNumber" maxlength="10" autocomplete="off" />
+                        <span class="text-danger" id="editPhoneNumberError"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editHPCSANumber" class="form-label fw-bold">
+                            HPCSA Number <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="editHPCSANumber" name="HPCSANumber" maxlength="30" autocomplete="off" />
+                        <span class="text-danger" id="editHPCSANumberError"></span>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0 mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;" id="editDoctorSubmitBtn">
+                            <i class="fas fa-save me-1"></i> Update Doctor
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- RESET PASSWORD MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="resetPasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-key me-2"></i> Reset Password
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">
+                    Reset password for: <strong id="resetDoctorName">-</strong>
+                </p>
+
+                <form id="resetPasswordForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="resetDoctorId" name="id" />
+                    <input type="hidden" id="resetDoctorEmail" name="email" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">New Password</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="newPassword" value="********" disabled />
+                            <button class="btn btn-outline-secondary" type="button" id="regenerateResetPasswordBtn">
+                                <i class="fas fa-sync-alt me-1"></i> Regenerate
+                            </button>
+                        </div>
+                        <div id="doctorResetPasswordMessage" class="text-success mt-1" style="display: none;">
+                            New password generated successfully
+                        </div>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0 mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;" id="resetPasswordSubmitBtn">
+                            <i class="fas fa-key me-1"></i> Reset Password &amp; Email Doctor
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- DEACTIVATE DOCTOR MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="deactivateDoctorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-trash me-2"></i> Deactivate Doctor
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">
+                    Are you sure you want to <strong>deactivate</strong> doctor:
+                    <br />
+                    <strong id="deactivateDoctorName">-</strong>
+                </p>
+                <form id="deactivateDoctorForm" asp-action="ToggleDoctorStatus" asp-controller="Manager" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="deactivateDoctorId" name="id" />
+                    <div class="modal-footer px-0 pb-0 mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;" id="deactivateDoctorSubmitBtn">
+                            <i class="fas fa-trash me-1"></i> Deactivate
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- EMAIL PREVIEW MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="emailPreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-envelope me-2"></i> Email Preview
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-success mb-3">
+                    <i class="fas fa-check-circle me-2"></i>
+                    Email sent to: <strong id="emailPreviewRecipient">-</strong>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <strong>Subject: HemaLab - Password Reset</strong>
+                    </div>
+                    <div class="card-body">
+                        <p>Dear <strong id="emailPreviewName">-</strong>,</p>
+                        <p>Your password has been reset.</p>
+                        <p>
+                            <strong>Username:</strong> <span id="emailPreviewEmail">-</span><br />
+                            <strong>New Password:</strong> <span id="emailPreviewPassword">********</span>
+                        </p>
+                        <p><strong>Please change your password at first login.</strong></p>
+                        <p class="mt-3">
+                            Regards,<br />
+                            <strong>NMB Haematology Laboratory Team</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- ACTIVATE DOCTOR MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="activateDoctorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #b02a37; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-check-circle me-2"></i> Activate Doctor
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">
+                    Are you sure you want to <strong>activate</strong> doctor:
+                    <br />
+                    <strong id="activateDoctorName">-</strong>
+                </p>
+                <form id="activateDoctorForm" asp-action="ToggleDoctorStatus" asp-controller="Manager" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="activateDoctorId" name="id" />
+                    <div class="modal-footer px-0 pb-0 mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn" style="background-color:#b02a37; color:white;" id="activateDoctorSubmitBtn">
+                            <i class="fas fa-check me-1"></i> Activate
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+    // ============================================
+    // FORCE ALPHABETICAL SORT ON LOAD
+    // ============================================
+    document.addEventListener('DOMContentLoaded', function() {
+        var tbody = document.querySelector('#doctorTable tbody');
+        if (tbody) {
+            var rows = Array.from(tbody.querySelectorAll('tr'));
+
+            // Only sort if there are actual doctor rows (not the "No doctors found" row)
+            if (rows.length > 0 && !rows[0].querySelector('td[colspan="8"]')) {
+                rows.sort(function(a, b) {
+                    // Column index 1 is the First Name
+                    var nameA = a.cells[1].textContent.trim().toLowerCase();
+                    var nameB = b.cells[1].textContent.trim().toLowerCase();
+                    return nameA.localeCompare(nameB);
+                });
+
+                // Re-append rows in the new sorted order
+                rows.forEach(function(row) {
+                    tbody.appendChild(row);
+                });
+
+                // Fix the numbering column (#) after sorting
+                var counter = 1;
+                rows.forEach(function(row) {
+                    row.cells[0].textContent = counter;
+                    counter++;
+                });
+            }
+        }
+    });
+
+    // ============================================
+    // EXISTING DATA (for duplicate checks)
+    // ============================================
+    var existingEmails = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(d => d.Email.ToLower()).ToList()));
+    var existingHpcsa = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(d => d.HPCSANumber.ToLower()).ToList()));
+    var existingPhones = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(d => d.PhoneNumber).ToList()));
+    // ============================================
+    // VALIDATION HELPERS
+    // ============================================
+    var HPCSA_REGEX = /^HPCSA-\d+$/;
+    var EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+    function validateName(value, fieldLabel) {
+        var trimmed = (value || '').trim();
+        if (!trimmed) return fieldLabel + ' is required';
+
+        if (/[0-9]/.test(trimmed)) {
+            return fieldLabel + ' cannot contain numbers';
+        }
+
+        if (/[^A-Za-z\s\-']/.test(trimmed)) {
+            return fieldLabel + ' cannot contain special characters';
+        }
+
+        if (!/^[A-Z]/.test(trimmed)) {
+            return fieldLabel + ' must start with a capital letter';
+        }
+
+        if (trimmed.length < 2) return fieldLabel + ' must be at least 2 characters';
+        if (trimmed.length > 50) return fieldLabel + ' cannot exceed 50 characters';
+        return '';
+    }
+
+    function validateHpcsa(value, currentId) {
+        var trimmed = (value || '').trim();
+        if (!trimmed) return 'HPCSA number is required';
+        if (!HPCSA_REGEX.test(trimmed))
+            return 'HPCSA number must be in format HPCSA-12345';
+
+        var lower = trimmed.toLowerCase();
+        var currentHpcsa = '';
+        if (currentId) {
+            var row = document.querySelector('#doctorTable tr[data-doctor-id="' + currentId + '"]');
+            if (row) currentHpcsa = (row.getAttribute('data-hpcsa') || '').toLowerCase();
+        }
+        if (lower !== currentHpcsa && existingHpcsa.indexOf(lower) !== -1) {
+            return 'A doctor with this HPCSA number already exists';
+        }
+        return '';
+    }
+
+    function validateEmail(value, currentId) {
+        var trimmed = (value || '').trim();
+        if (!trimmed) return 'Email is required';
+        if (!EMAIL_REGEX.test(trimmed)) return 'Please enter a valid email address';
+
+        var lower = trimmed.toLowerCase();
+        var currentEmail = '';
+        if (currentId) {
+            var row = document.querySelector('#doctorTable tr[data-doctor-id="' + currentId + '"]');
+            if (row) currentEmail = (row.getAttribute('data-email') || '').toLowerCase();
+        }
+        if (lower !== currentEmail && existingEmails.indexOf(lower) !== -1) {
+            return 'This email is already registered';
+        }
+        return '';
+    }
+
+       function validatePhone(value, currentId) {
+        var trimmed = (value || '').trim();
+        if (!trimmed) return 'Contact number is required';
+        if (!/^\d{10}$/.test(trimmed)) return 'Contact number must be 10 digits';
+        if (!/^0/.test(trimmed)) return 'Contact number must start with 0';
+
+        // Duplicate check — skip if editing the same doctor
+        var currentPhone = '';
+        if (currentId) {
+            var row = document.querySelector('#doctorTable tr[data-doctor-id="' + currentId + '"]');
+            if (row) {
+                // The 6th column is Contact Number
+                currentPhone = (row.cells[5].textContent || '').trim();
+            }
+        }
+                if (trimmed !== currentPhone && existingPhones.indexOf(trimmed) !== -1) {
+            return 'This contact number is already registered';
+        }
+
+        return '';
+    }
+
+    function showFieldError(inputEl, errorEl, message) {
+        if (message) {
+            errorEl.textContent = message;
+            inputEl.classList.add('is-invalid');
+        } else {
+            errorEl.textContent = '';
+            inputEl.classList.remove('is-invalid');
+        }
+    }
+
+    // ============================================
+    // OPEN ADD MODAL
+    // ============================================
+    function openAddDoctorModal() {
+        document.getElementById('addDoctorForm').reset();
+        document.querySelectorAll('#addDoctorForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+        document.querySelectorAll('#addDoctorForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
+        if (typeof window.generateAndSetPassword === 'function') {
+            window.generateAndSetPassword(false);
+        }
+
+        var modal = new bootstrap.Modal(document.getElementById('addDoctorModal'));
+        modal.show();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Search filter
+        const searchInput = document.getElementById('searchInput');
+        const resultCount = document.getElementById('resultCount');
+        const rows = document.querySelectorAll('#doctorTable tbody tr');
+
+        function filterTable() {
+            const searchValue = searchInput.value.toLowerCase();
+            let visibleCount = 0;
+
+            rows.forEach(function(row) {
+                const text = row.textContent.toLowerCase();
+
+                if (text.includes(searchValue)) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            resultCount.textContent = visibleCount;
+        }
+
+        searchInput.addEventListener('keyup', filterTable);
+
+        // ============================================
+        // SHOW TOAST HELPER
+        // ============================================
+        function showToast(message, isError) {
+            var existing = document.getElementById('jsToast');
+            if (existing) existing.remove();
+
+            var bg = '#b02a37';
+            var icon = isError ? 'fa-exclamation-circle' : 'fa-check-circle';
+            var title = isError ? 'Error' : 'Notification';
+
+            var toastHtml = `
+                <div class="toast toast-custom show" role="alert" aria-live="assertive" aria-atomic="true"
+                     id="jsToast"
+                     style="position: fixed; top: 80px; right: 20px; z-index: 9999; min-width: 300px; max-width: 450px;">
+                    <div class="toast-header text-white" style="background: ${bg}; border-radius: 10px 10px 0 0; border-bottom: none;">
+                        <i class="fas ${icon} me-2"></i>
+                        <strong class="me-auto">${title}</strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body" style="background: #f8f9fa; border-radius: 0 0 10px 10px;">
+                        ${message}
+                    </div>
+                </div>
+            `;
+
+            document.body.insertAdjacentHTML('beforeend', toastHtml);
+            var toastEl = document.getElementById('jsToast');
+            var toast = new bootstrap.Toast(toastEl, { delay: 4000 });
+            toast.show();
+        }
+
+        // ============================================
+        // ADD DOCTOR — PASSWORD GENERATION
+        // ============================================
+        const regenerateBtn = document.getElementById('regeneratePasswordBtn');
+        const passwordMessage = document.getElementById('passwordMessage');
+        const form = document.getElementById('addDoctorForm');
+        let currentPassword = '';
+
+        function generateRandomPassword() {
+            const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const lower = 'abcdefghijklmnopqrstuvwxyz';
+            const digits = '0123456789';
+            const special = '!@@$%^&*';
+            const all = upper + lower + digits + special;
+
+            let password = '';
+            password += upper[Math.floor(Math.random() * upper.length)];
+            password += lower[Math.floor(Math.random() * lower.length)];
+            password += digits[Math.floor(Math.random() * digits.length)];
+            password += special[Math.floor(Math.random() * special.length)];
+
+            for (let i = 0; i < 6; i++) {
+                password += all[Math.floor(Math.random() * all.length)];
+            }
+
+            password = password.split('').sort(() => Math.random() - 0.5).join('');
+            return password;
+        }
+
+        window.generateAndSetPassword = function(showMessage) {
+            currentPassword = generateRandomPassword();
+            var hiddenField = document.getElementById('hiddenPassword');
+            if (hiddenField) {
+                hiddenField.value = currentPassword;
+            }
+            if (showMessage && passwordMessage) {
+                passwordMessage.style.display = 'block';
+                setTimeout(function() {
+                    passwordMessage.style.display = 'none';
+                }, 5000);
+            }
+        };
+
+        currentPassword = generateRandomPassword();
+        var hiddenField = document.getElementById('hiddenPassword');
+        if (hiddenField) {
+            hiddenField.value = currentPassword;
+        }
+
+        if (regenerateBtn) {
+            regenerateBtn.addEventListener('click', function() {
+                window.generateAndSetPassword(true);
+            });
+        }
+
+        // ============================================
+        // ADD DOCTOR — LIVE VALIDATION
+        // ============================================
+        var addFirstName = document.getElementById('FirstName');
+        var addFirstNameErr = document.getElementById('FirstNameError');
+        var addLastName = document.getElementById('LastName');
+        var addLastNameErr = document.getElementById('LastNameError');
+        var addHpcsa = document.getElementById('HPCSANumber');
+        var addHpcsaErr = document.getElementById('HPCSANumberError');
+        var addEmail = document.getElementById('Email');
+        var addEmailErr = document.getElementById('EmailError');
+        var addPhone = document.getElementById('PhoneNumber');
+        var addPhoneErr = document.getElementById('PhoneNumberError');
+
+        if (addFirstName) {
+            addFirstName.addEventListener('input', function() {
+                showFieldError(addFirstName, addFirstNameErr, validateName(addFirstName.value, 'First name'));
+            });
+        }
+        if (addLastName) {
+            addLastName.addEventListener('input', function() {
+                showFieldError(addLastName, addLastNameErr, validateName(addLastName.value, 'Last name'));
+            });
+        }
+        if (addHpcsa) {
+            addHpcsa.addEventListener('input', function() {
+                showFieldError(addHpcsa, addHpcsaErr, validateHpcsa(addHpcsa.value, null));
+            });
+        }
+        if (addEmail) {
+            addEmail.addEventListener('input', function() {
+                showFieldError(addEmail, addEmailErr, validateEmail(addEmail.value, null));
+            });
+        }
+        if (addPhone) {
+            addPhone.addEventListener('input', function() {
+                var cleaned = addPhone.value.replace(/\D/g, '');
+                if (cleaned !== addPhone.value) addPhone.value = cleaned;
+                showFieldError(addPhone, addPhoneErr, validatePhone(addPhone.value));
+            });
+        }
+
+        // ============================================
+        // ADD DOCTOR — AJAX SUBMIT
+        // ============================================
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                document.querySelectorAll('#addDoctorForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+                document.querySelectorAll('#addDoctorForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
+                var hasError = false;
+
+                var m1 = validateName(addFirstName.value, 'First name');
+                if (m1) { addFirstNameErr.textContent = m1; addFirstName.classList.add('is-invalid'); hasError = true; }
+
+                var m2 = validateName(addLastName.value, 'Last name');
+                if (m2) { addLastNameErr.textContent = m2; addLastName.classList.add('is-invalid'); hasError = true; }
+
+                var m3 = validateHpcsa(addHpcsa.value, null);
+                if (m3) { addHpcsaErr.textContent = m3; addHpcsa.classList.add('is-invalid'); hasError = true; }
+
+                var m4 = validateEmail(addEmail.value, null);
+                if (m4) { addEmailErr.textContent = m4; addEmail.classList.add('is-invalid'); hasError = true; }
+
+                var m5 = validatePhone(addPhone.value);
+                if (m5) { addPhoneErr.textContent = m5; addPhone.classList.add('is-invalid'); hasError = true; }
+
+                if (hasError) { return false; }
+
+                var submitBtn = document.getElementById('saveDoctorBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Saving...';
+
+                var hidden = document.getElementById('hiddenPassword');
+                if (!hidden || !hidden.value) {
+                    currentPassword = generateRandomPassword();
+                    if (!hidden) {
+                        hidden = document.createElement('input');
+                        hidden.type = 'hidden';
+                        hidden.id = 'hiddenPassword';
+                        hidden.name = 'GeneratedPassword';
+                        form.appendChild(hidden);
+                    }
+                    hidden.value = currentPassword;
+                }
+
+                var formData = new FormData(form);
+
+                // 👇 FIXED URL ACTION 👇
+                fetch('@Url.Action("AddDoctor", "Account")', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.text())
+                .then(html => {
+                    try {
+                        var data = JSON.parse(html);
+                        if (data.success === false) {
+                            var field = data.field || '';
+                            var msg = data.message || 'Error saving doctor.';
+
+                            if (field === 'Email' || msg.toLowerCase().indexOf('email') !== -1) {
+                                addEmailErr.textContent = msg;
+                                addEmail.classList.add('is-invalid');
+                            } else if (field === 'HPCSANumber' || msg.toLowerCase().indexOf('hpcsa') !== -1) {
+                                addHpcsaErr.textContent = msg;
+                                addHpcsa.classList.add('is-invalid');
+                                                        } else if (field === 'PhoneNumber' || msg.toLowerCase().indexOf('phone') !== -1 || msg.toLowerCase().indexOf('contact') !== -1) {
+                                addPhoneErr.textContent = 'This contact number is already registered';
+                                addPhone.classList.add('is-invalid');
+                            } else {
+                                showToast(msg, true);
+                            }
+
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Save Doctor &amp; Send Email';
+                        }
+                    } catch (err) {
+                        $('#addDoctorModal').modal('hide');
+                        $('#successModal').remove();
+
+                        var modalHtml = `
+                            <div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                                    <div class="modal-content">
+                                        ${html}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+
+                        $('body').append(modalHtml);
+
+                        var successModal = document.getElementById('successModal');
+                        successModal.addEventListener('hidden.bs.modal', function () {
+                            showToast('Doctor added successfully.');
+                            location.reload();
+                        });
+
+                        $('#successModal').modal('show');
+
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Save Doctor &amp; Send Email';
+                    }
+                })
+                .catch(error => {
+                    showToast('An error occurred. Please try again.', true);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Save Doctor &amp; Send Email';
+                });
+            });
+        }
+
+        // reset modal on close
+        var modal = document.getElementById('addDoctorModal');
+        if (modal) {
+            modal.addEventListener('hidden.bs.modal', function() {
+                var form = document.getElementById('addDoctorForm');
+                if (form) {
+                    form.reset();
+                    var submitBtn = document.getElementById('saveDoctorBtn');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Save Doctor &amp; Send Email';
+                }
+                document.querySelectorAll('#addDoctorForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+                document.querySelectorAll('#addDoctorForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+            });
+        }
+
+        // ============================================
+        // EDIT DOCTOR — LOAD + OPEN
+        // ============================================
+        window.loadDoctorForEdit = function(doctorId) {
+            var submitBtn = document.getElementById('editDoctorSubmitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Loading...';
+
+            // 👇 FIXED URL ACTION 👇
+            fetch('@Url.Action("GetDoctorForEdit", "Manager")?id=' + doctorId)
+                .then(function(response) {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return response.json();
+                })
+                .then(function(data) {
+                    document.getElementById('editDoctorId').value = data.doctorId;
+                    document.getElementById('editFirstName').value = data.firstName;
+                    document.getElementById('editLastName').value = data.lastName;
+                    document.getElementById('editEmail').value = data.email;
+                    document.getElementById('editPhoneNumber').value = data.phoneNumber;
+                    document.getElementById('editHPCSANumber').value = data.hpcsanumber;
+
+                    document.querySelectorAll('#editDoctorForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+                    document.querySelectorAll('#editDoctorForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Update Doctor';
+
+                    $('#editDoctorModal').modal('show');
+                })
+                .catch(function(error) {
+                    console.error('Error loading doctor:', error);
+                    showToast('Error loading doctor details.', true);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Update Doctor';
+                });
+        };
+
+        // ============================================
+        // EDIT DOCTOR — LIVE VALIDATION
+        // ============================================
+        var editFirstName = document.getElementById('editFirstName');
+        var editFirstNameErr = document.getElementById('editFirstNameError');
+        var editLastName = document.getElementById('editLastName');
+        var editLastNameErr = document.getElementById('editLastNameError');
+        var editHpcsa = document.getElementById('editHPCSANumber');
+        var editHpcsaErr = document.getElementById('editHPCSANumberError');
+        var editEmail = document.getElementById('editEmail');
+        var editEmailErr = document.getElementById('editEmailError');
+        var editPhone = document.getElementById('editPhoneNumber');
+        var editPhoneErr = document.getElementById('editPhoneNumberError');
+
+        if (editFirstName) {
+            editFirstName.addEventListener('input', function() {
+                showFieldError(editFirstName, editFirstNameErr, validateName(editFirstName.value, 'First name'));
+            });
+        }
+        if (editLastName) {
+            editLastName.addEventListener('input', function() {
+                showFieldError(editLastName, editLastNameErr, validateName(editLastName.value, 'Last name'));
+            });
+        }
+        if (editHpcsa) {
+            editHpcsa.addEventListener('input', function() {
+                var currentId = document.getElementById('editDoctorId').value;
+                showFieldError(editHpcsa, editHpcsaErr, validateHpcsa(editHpcsa.value, currentId));
+            });
+        }
+        if (editEmail) {
+            editEmail.addEventListener('input', function() {
+                var currentId = document.getElementById('editDoctorId').value;
+                showFieldError(editEmail, editEmailErr, validateEmail(editEmail.value, currentId));
+            });
+        }
+                if (editPhone) {
+            editPhone.addEventListener('input', function() {
+                var cleaned = editPhone.value.replace(/\D/g, '');
+                if (cleaned !== editPhone.value) editPhone.value = cleaned;
+                var currentId = document.getElementById('editDoctorId').value;
+                showFieldError(editPhone, editPhoneErr, validatePhone(editPhone.value, currentId));
+            });
+        }
+
+        // ============================================
+        // EDIT DOCTOR — AJAX SUBMIT
+        // ============================================
+        var editForm = document.getElementById('editDoctorForm');
+        if (editForm) {
+            editForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                document.querySelectorAll('#editDoctorForm .text-danger[id$="Error"]').forEach(function(el) { el.textContent = ''; });
+                document.querySelectorAll('#editDoctorForm .is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
+                var hasError = false;
+                var currentId = document.getElementById('editDoctorId').value;
+
+                var m1 = validateName(editFirstName.value, 'First name');
+                if (m1) { editFirstNameErr.textContent = m1; editFirstName.classList.add('is-invalid'); hasError = true; }
+
+                var m2 = validateName(editLastName.value, 'Last name');
+                if (m2) { editLastNameErr.textContent = m2; editLastName.classList.add('is-invalid'); hasError = true; }
+
+                var m3 = validateHpcsa(editHpcsa.value, currentId);
+                if (m3) { editHpcsaErr.textContent = m3; editHpcsa.classList.add('is-invalid'); hasError = true; }
+
+                var m4 = validateEmail(editEmail.value, currentId);
+                if (m4) { editEmailErr.textContent = m4; editEmail.classList.add('is-invalid'); hasError = true; }
+
+                                var m5 = validatePhone(editPhone.value, currentId);
+                if (m5) { editPhoneErr.textContent = m5; editPhone.classList.add('is-invalid'); hasError = true; }
+
+                var submitBtn = document.getElementById('editDoctorSubmitBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Updating...';
+
+                var formData = new FormData(editForm);
+
+                // 👇 FIXED URL ACTION 👇
+                fetch('@Url.Action("EditDoctor", "Manager")', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(function(response) { return response.json(); })
+                .then(function(data) {
+                    if (data.success === false) {
+                        var msg = data.message || 'Error updating doctor.';
+
+                        if (msg.toLowerCase().indexOf('email') !== -1) {
+                            editEmailErr.textContent = msg;
+                            editEmail.classList.add('is-invalid');
+                        } else if (msg.toLowerCase().indexOf('hpcsa') !== -1) {
+                            editHpcsaErr.textContent = msg;
+                            editHpcsa.classList.add('is-invalid');
+                        } else {
+                            showToast(msg, true);
+                        }
+
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Update Doctor';
+                        return;
+                    }
+
+                    $('#editDoctorModal').modal('hide');
+                    showToast('Doctor updated successfully.');
+                    location.reload();
+                })
+                .catch(function(error) {
+                    showToast('An error occurred. Please try again.', true);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Update Doctor';
+                });
+            });
+        }
+
+        // ============================================
+        // RESET DOCTOR PASSWORD
+        // ============================================
+        window.resetDoctorPassword = function(doctorId, doctorName, email) {
+            document.getElementById('resetDoctorId').value = doctorId;
+            document.getElementById('resetDoctorName').textContent = doctorName;
+            document.getElementById('resetDoctorEmail').value = email;
+
+            currentResetPassword = generateResetPassword();
+            newPasswordField.value = '********';
+            newPasswordField.setAttribute('data-password', currentResetPassword);
+
+            $('#resetPasswordModal').modal('show');
+        };
+
+        // ============================================
+        // DEACTIVATE / ACTIVATE DOCTOR — OPEN MODAL
+        // ============================================
+        window.openDeactivateModal = function(doctorId, doctorName) {
+            document.getElementById('deactivateDoctorId').value = doctorId;
+            document.getElementById('deactivateDoctorName').textContent = doctorName;
+            $('#deactivateDoctorModal').modal('show');
+        };
+
+        window.openActivateModal = function(doctorId, doctorName) {
+            document.getElementById('activateDoctorId').value = doctorId;
+            document.getElementById('activateDoctorName').textContent = doctorName;
+            $('#activateDoctorModal').modal('show');
+        };
+
+        // ============================================
+        // RESET PASSWORD — REGENERATE
+        // ============================================
+        const regenerateResetBtn = document.getElementById('regenerateResetPasswordBtn');
+        const newPasswordField = document.getElementById('newPassword');
+        const doctorResetPasswordMessage = document.getElementById('doctorResetPasswordMessage');
+        let currentResetPassword = '';
+
+        function generateResetPassword() {
+            const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const lower = 'abcdefghijklmnopqrstuvwxyz';
+            const digits = '0123456789';
+            const special = '!@@#$%^&*';
+            const all = upper + lower + digits + special;
+
+            let password = '';
+            password += upper[Math.floor(Math.random() * upper.length)];
+            password += lower[Math.floor(Math.random() * lower.length)];
+            password += digits[Math.floor(Math.random() * digits.length)];
+            password += special[Math.floor(Math.random() * special.length)];
+
+            for (let i = 0; i < 6; i++) {
+                password += all[Math.floor(Math.random() * all.length)];
+            }
+
+            password = password.split('').sort(() => Math.random() - 0.5).join('');
+            return password;
+        }
+
+        if (regenerateResetBtn) {
+            regenerateResetBtn.addEventListener('click', function() {
+                currentResetPassword = generateResetPassword();
+                newPasswordField.value = '********';
+                newPasswordField.setAttribute('data-password', currentResetPassword);
+
+                if (doctorResetPasswordMessage) {
+                    doctorResetPasswordMessage.style.display = 'block';
+                    setTimeout(function() {
+                        doctorResetPasswordMessage.style.display = 'none';
+                    }, 5000);
+                }
+            });
+        }
+
+        var resetModal = document.getElementById('resetPasswordModal');
+        if (resetModal) {
+            resetModal.addEventListener('hidden.bs.modal', function() {
+                newPasswordField.value = '********';
+                newPasswordField.removeAttribute('data-password');
+                if (doctorResetPasswordMessage) {
+                    doctorResetPasswordMessage.style.display = 'none';
+                }
+                var submitBtn = document.getElementById('resetPasswordSubmitBtn');
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-key me-1"></i> Reset Password &amp; Email Doctor';
+                }
+            });
+        }
+
+        // ============================================
+        // RESET PASSWORD — AJAX SUBMIT
+        // ============================================
+        var resetForm = document.getElementById('resetPasswordForm');
+        if (resetForm) {
+            resetForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                var submitBtn = document.getElementById('resetPasswordSubmitBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Sending...';
+
+                var formData = new FormData(resetForm);
+                var password = document.getElementById('newPassword').getAttribute('data-password') || '';
+                formData.append('newPassword', password);
+
+                // 👇 FIXED URL ACTION 👇
+                fetch('@Url.Action("ResetDoctorPassword", "Manager")', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(function(response) { return response.json(); })
+                .then(function(data) {
+                    $('#resetPasswordModal').modal('hide');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-key me-1"></i> Reset Password &amp; Email Doctor';
+
+                    if (data.success) {
+                        showToast('Password reset successfully. Email sent to doctor.');
+
+                        var doctorName = document.getElementById('resetDoctorName').textContent;
+                        var doctorEmail = document.getElementById('resetDoctorEmail').value || '';
+
+                        document.getElementById('emailPreviewRecipient').textContent = doctorEmail;
+                        document.getElementById('emailPreviewName').textContent = doctorName;
+                        document.getElementById('emailPreviewEmail').textContent = doctorEmail;
+                        document.getElementById('emailPreviewPassword').textContent = '********';
+
+                        $('#emailPreviewModal').modal('show');
+                    } else {
+                        showToast(data.message || 'Error resetting password.', true);
+                    }
+                })
+                .catch(function(error) {
+                    showToast('An error occurred. Please try again.', true);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-key me-1"></i> Reset Password &amp; Email Doctor';
+                });
+            });
+        }
+
+        // ============================================
+        // DEACTIVATE DOCTOR — simple form submit
+        // ============================================
+        var deactivateForm = document.getElementById('deactivateDoctorForm');
+        if (deactivateForm) {
+            deactivateForm.addEventListener('submit', function() {
+                var submitBtn = document.getElementById('deactivateDoctorSubmitBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Processing...';
+            });
+        }
+
+        // ============================================
+        // ACTIVATE DOCTOR — simple form submit
+        // ============================================
+        var activateForm = document.getElementById('activateDoctorForm');
+        if (activateForm) {
+            activateForm.addEventListener('submit', function() {
+                var submitBtn = document.getElementById('activateDoctorSubmitBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Processing...';
+            });
+        }
+
+        // reset modals on close
+        var deactivateModal = document.getElementById('deactivateDoctorModal');
+        if (deactivateModal) {
+            deactivateModal.addEventListener('hidden.bs.modal', function() {
+                var submitBtn = document.getElementById('deactivateDoctorSubmitBtn');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-trash me-1"></i> Deactivate';
+            });
+        }
+
+        var activateModal = document.getElementById('activateDoctorModal');
+        if (activateModal) {
+            activateModal.addEventListener('hidden.bs.modal', function() {
+                var submitBtn = document.getElementById('activateDoctorSubmitBtn');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-check me-1"></i> Activate';
+            });
+        }
+    });
+</script>

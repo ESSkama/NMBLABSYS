@@ -1,0 +1,23 @@
+﻿@model NMHL.Models.ViewModels.PatientInterpretationViewModel
+@{
+    ViewData["Title"] = "Result interpretation";
+}
+<link rel="stylesheet" href="~/css/patient-results.css" asp-append-version="true" />
+<div class="hlab-results">
+    <header class="hr-heading"><div><h1><span class="hr-title-icon"><i class="fas fa-book-medical" aria-hidden="true"></i></span>Result interpretation</h1><p class="hr-muted">@Model.TestName</p></div><a asp-controller="Patient" asp-action="ViewTestResult" asp-route-id="@Model.RequestId" class="hr-button"><i class="fas fa-arrow-left" aria-hidden="true"></i>Back to released results</a></header>
+    <dl class="patient-result-identity">
+        <div><dt>Name</dt><dd>@Model.PatientFirstName</dd></div>
+        <div><dt>Surname</dt><dd>@Model.PatientLastName</dd></div>
+        <div><dt>ID number</dt><dd>@Model.PatientIdNumber</dd></div>
+    </dl>
+    <p class="hr-result-value"><small>Result</small>@Model.Result @Model.Units</p>
+    <section class="hr-panel">
+        <div class="hr-panel-head"><h2>Result details</h2><span class="hr-badge hr-state-ReleasedbyDoctor">Released by Doctor</span></div>
+        <div class="hr-panel-body">
+            @if (Model.ResultContext != null)
+            {
+                <partial name="_ResultContext" model="Model.ResultContext" />
+            }
+        </div>
+    </section>
+</div>

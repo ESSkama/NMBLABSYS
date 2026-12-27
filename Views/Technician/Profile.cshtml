@@ -1,0 +1,20 @@
+﻿@model NMHL.Models.ViewModels.TechnicianProfileViewModel
+@{
+    ViewData["Title"] = "My Profile";
+    var fullName = (Model.FullName ?? "").Trim(); var split = fullName.IndexOf(' ');
+    var editable = new NMHL.Models.ViewModels.EditableStaffProfileViewModel
+    {
+        FirstName = split > 0 ? fullName.Substring(0, split) : fullName,
+        LastName = split > 0 ? fullName.Substring(split + 1) : "",
+        Email = Model.Email,
+        PhoneNumber = Model.ContactNumber,
+        EmployeeNumber = Model.EmployeeNumber,
+        ShowName = true,
+        ShowEmployee = true,
+        DashboardController = "Technician"
+    };
+}
+<partial name="_EditableStaffProfile" model="editable" />
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

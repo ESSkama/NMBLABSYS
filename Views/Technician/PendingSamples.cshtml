@@ -1,0 +1,442 @@
+﻿@using NMHL.Models
+@using NMHL.Models.ViewModels
+@model PendingSamplesViewModel
+
+@{
+    ViewData["Title"] = "Samples Awaiting Receipt";
+}
+
+<style>
+    /* Styling is scoped to this view. */
+    .pending-samples-page {
+        color: #1f2937;
+    }
+
+        /* Content panels */
+        .pending-samples-page .tech-panel {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
+        }
+
+        .pending-samples-page .tech-panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            background: linear-gradient( 90deg, rgba(160, 30, 45, .06), transparent );
+        }
+
+            .pending-samples-page .tech-panel-header h2 {
+                margin: 0;
+                font-size: .85rem;
+                font-weight: 700;
+            }
+
+            .pending-samples-page .tech-panel-header i {
+                color: #a01e2d;
+                margin-right: 6px;
+            }
+
+        .pending-samples-page .tech-panel-body {
+            padding: 20px;
+            font-size: .85rem;
+        }
+
+        /* Filter controls */
+        .pending-samples-page .form-label {
+            font-size: .78rem;
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .pending-samples-page .form-control,
+        .pending-samples-page .form-select {
+            border-color: #e5e7eb;
+            border-radius: 8px;
+            min-height: 40px;
+            font-size: .85rem;
+        }
+
+            .pending-samples-page .form-control:focus,
+            .pending-samples-page .form-select:focus {
+                border-color: #a01e2d;
+                box-shadow: 0 0 0 3px rgba(160, 30, 45, .12);
+            }
+
+        /* Buttons */
+        .pending-samples-page .tech-primary,
+        .pending-samples-page .tech-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 8px;
+            border: 1px solid #a01e2d;
+            font-size: .78rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .pending-samples-page .tech-primary {
+            background: #a01e2d;
+            color: white;
+        }
+
+            .pending-samples-page .tech-primary:hover {
+                background: #7a1522;
+                border-color: #7a1522;
+                color: white;
+            }
+
+        .pending-samples-page .tech-action {
+            padding: 5px 10px;
+            background: white;
+            border-color: #e5e7eb;
+            color: #a01e2d;
+            font-size: .72rem;
+            white-space: nowrap;
+        }
+
+            .pending-samples-page .tech-action:hover {
+                background: #a01e2d;
+                border-color: #a01e2d;
+                color: white;
+            }
+
+        .pending-samples-page .tech-link {
+            color: #a01e2d;
+            font-size: .78rem;
+        }
+
+        /* Requests table */
+        .pending-samples-page .tech-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+            .pending-samples-page .tech-table th {
+                padding: 10px 12px;
+                background: #f8f9fa;
+                color: #6b7280;
+                border-bottom: 1px solid #e5e7eb;
+                font-size: .68rem;
+                text-transform: uppercase;
+                letter-spacing: .5px;
+                white-space: nowrap;
+            }
+
+            .pending-samples-page .tech-table td {
+                padding: 12px;
+                border-bottom: 1px solid #e5e7eb;
+                font-size: .82rem;
+                vertical-align: middle;
+            }
+
+            .pending-samples-page .tech-table tr:last-child td {
+                border-bottom: 0;
+            }
+
+            .pending-samples-page .tech-table tbody tr:hover {
+                background: #f8f9fa;
+            }
+
+            /* Keep STAT and urgent requests visually distinct. */
+            .pending-samples-page .tech-table tbody tr.tech-stat-row {
+                background: rgba(220, 38, 38, .06);
+            }
+
+            .pending-samples-page .tech-table tbody tr.tech-urgent-row {
+                background: rgba(245, 158, 11, .07);
+            }
+
+        /* Urgency badges */
+        .pending-samples-page .tech-badge {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: .68rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .pending-samples-page .tech-danger {
+            background: rgba(220, 38, 38, .12);
+            color: #b91c1c;
+        }
+
+        .pending-samples-page .tech-warning {
+            background: rgba(245, 158, 11, .14);
+            color: #b45309;
+        }
+
+        .pending-samples-page .tech-neutral {
+            background: rgba(107, 114, 128, .12);
+            color: #6b7280;
+        }
+
+        /* Empty state */
+        .pending-samples-page .tech-empty {
+            padding: 32px 20px;
+            text-align: center;
+            color: #6b7280;
+            font-size: .85rem;
+        }
+
+            .pending-samples-page .tech-empty i {
+                display: block;
+                color: #a01e2d;
+                opacity: .4;
+                font-size: 1.8rem;
+                margin-bottom: 12px;
+            }
+
+        /* Validation messages returned by the controller */
+        .pending-samples-page .validation-summary-errors {
+            color: #b91c1c;
+            font-size: .82rem;
+        }
+
+        .pending-samples-page .validation-summary-valid {
+            display: none;
+        }
+
+        /* Keyboard accessibility */
+        .pending-samples-page a:focus-visible,
+        .pending-samples-page button:focus-visible {
+            outline: 3px solid #a01e2d;
+            outline-offset: 3px;
+        }
+</style>
+
+<div class="container-fluid py-4 pending-samples-page">
+
+    <!-- Page header pill -->
+    <h2 class="mb-0">
+        <i class="fas fa-vials" aria-hidden="true"></i>
+        Samples Awaiting Receipt
+    </h2>
+
+    <p>
+        Received samples' eligible tests are listed in the
+        <a asp-controller="Technician"
+           asp-action="WaitingTests">
+            Waiting to Be Selected list
+        </a>.
+        Requests with outstanding samples remain here while
+        other tests are in progress.
+    </p>
+
+    <!-- Filter form -->
+    <div class="tech-panel">
+        <div class="tech-panel-header">
+            <h2>
+                <i class="fas fa-filter" aria-hidden="true"></i>
+                Filter Requests
+            </h2>
+        </div>
+
+        <div class="tech-panel-body">
+            <form method="get"
+                  asp-controller="Technician"
+                  asp-action="PendingSamples"
+                  class="row g-3 align-items-end">
+
+                <div asp-validation-summary="All"
+                     class="col-12"
+                     role="alert"></div>
+
+                <!-- Search -->
+                <div class="col-md-6 col-lg-4">
+                    <label for="searchTerm" class="form-label">
+                        Search
+                    </label>
+
+                    <input id="searchTerm"
+                           type="text"
+                           name="searchTerm"
+                           value="@Model.SearchTerm"
+                           class="form-control"
+                           placeholder="Request # or patient name" />
+                </div>
+
+                <!-- Urgency -->
+                <div class="col-md-6 col-lg-2">
+                    <label for="urgency" class="form-label">
+                        Urgency
+                    </label>
+
+                    <select id="urgency"
+                            name="urgency"
+                            class="form-select">
+                        <option value="">-- All --</option>
+
+                        @foreach (var opt in Model.UrgencyOptions)
+                        {
+                            <option value="@opt.Value"
+                                    selected="@(Model.Urgency?.ToString() == opt.Value)">
+                                @opt.Text
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Date range -->
+                <div class="col-md-6 col-lg-2">
+                    <label for="fromDate" class="form-label">
+                        From
+                    </label>
+
+                    <input id="fromDate"
+                           type="date"
+                           name="fromDate"
+                           value="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-6 col-lg-2">
+                    <label for="toDate" class="form-label">
+                        To
+                    </label>
+
+                    <input id="toDate"
+                           type="date"
+                           name="toDate"
+                           value="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                           class="form-control" />
+                </div>
+
+                <div class="col-lg-2 d-grid">
+                    <button type="submit" class="tech-primary">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        Search
+                    </button>
+                </div>
+
+                <!-- Clear filters and result count -->
+                <div class="col-12 d-flex flex-wrap align-items-center gap-3">
+                    @if (Model.HasActiveFilters)
+                    {
+                        <a asp-controller="Technician"
+                           asp-action="PendingSamples"
+                           class="tech-link">
+                            <i class="fas fa-times-circle" aria-hidden="true"></i>
+                            Clear filters
+                        </a>
+                    }
+
+                    <span class="text-muted small">
+                        Showing @Model.Requests.Count result(s)
+                    </span>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="tech-panel">
+        <div class="tech-panel-header">
+            <h2>
+                <i class="fas fa-vials" aria-hidden="true"></i>
+                Pending Samples
+            </h2>
+        </div>
+
+        @if (!Model.Requests.Any())
+        {
+            <div class="tech-empty">
+                <i class="fas fa-vials" aria-hidden="true"></i>
+
+                @if (Model.HasActiveFilters)
+                {
+                    <span>No requests match your filters.</span>
+                }
+                else
+                {
+                    <span>
+                        No test requests are currently awaiting sample receipt.
+                    </span>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="tech-table"
+                       aria-label="Requests awaiting sample receipt">
+                    <thead>
+                        <tr>
+                            <th scope="col">Request #</th>
+                            <th scope="col">Request Date</th>
+                            <th scope="col">Patient</th>
+                            <th scope="col">Doctor</th>
+                            <th scope="col">Urgency</th>
+                            <th scope="col">Samples Received</th>
+                            <th scope="col" class="text-end">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var r in Model.Requests)
+                        {
+                            var rowClass =
+                                r.Urgency == TestRequestUrgency.Stat
+                                    ? "tech-stat-row"
+                                    : r.Urgency == TestRequestUrgency.Urgent
+                                        ? "tech-urgent-row"
+                                        : "";
+
+                            var urgencyClass =
+                                r.Urgency == TestRequestUrgency.Stat
+                                    ? "tech-danger"
+                                    : r.Urgency == TestRequestUrgency.Urgent
+                                        ? "tech-warning"
+                                        : "tech-neutral";
+
+                            <tr class="@rowClass">
+
+                                <td class="fw-semibold">
+                                    #@r.TestRequestId
+                                </td>
+
+                                <td>
+                                    @r.RequestDate.ToString("yyyy-MM-dd HH:mm")
+                                </td>
+
+                                <td>@r.PatientName</td>
+
+                                <td>@r.DoctorName</td>
+
+                                <td>
+                                    <span class="tech-badge @urgencyClass">
+                                        @r.Urgency
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @r.ReceivedSamples / @r.TotalSamples
+                                </td>
+
+                                <td class="text-end">
+                                    <a asp-controller="Technician"
+                                       asp-action="Receive"
+                                       asp-route-id="@r.TestRequestId"
+                                       class="tech-action">
+                                        <i class="fas fa-vials" aria-hidden="true"></i>
+                                        Receive Samples
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+</div>

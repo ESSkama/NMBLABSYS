@@ -1,0 +1,42 @@
+﻿@model IEnumerable<NMHL.Models.City>
+<partial name="_AdminConsistencyStyles" />
+@{
+    ViewData["Title"] = "Inactive Cities";
+}
+<div class="subsystem-page">
+    <partial name="_AdminBackLink" />
+    <partial name="_SubsystemPageHeader" />
+    <div class="workspace-card">
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+        }
+        <div class="d-flex flex-wrap gap-2 my-3">
+            <a asp-action="Cities" class="btn btn-outline-secondary admin-action admin-action--neutral">Back to Cities</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead><tr><th scope="col">City / Town</th><th scope="col">Province</th><th scope="col">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var city in Model)
+                    {
+                        <tr>
+                            <td>@city.CityName</td>
+                            <td>@city.Province.ProvinceName</td>
+                            <td>
+                                <form asp-action="RestoreCity" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@city.CityId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-success admin-action admin-action--success admin-action--compact">Reactivate</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (!Model.Any())
+        {
+            <p>No cities or towns to display.</p>
+        }
+    </div>
+</div>

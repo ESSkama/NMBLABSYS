@@ -1,0 +1,1120 @@
+/* Final Patient presentation rules. Shared _Layout only; no role-specific layout.
+   Scope prevents changes to Admin, Doctor, Manager and Technician sessions. */
+body.patient-theme {
+    --pt-brand: #b52b49;
+    --pt-brand-hover: #94223b;
+    --pt-rose: #fbf0f3;
+    --pt-ink: #302a2e;
+    --pt-muted: #655c62;
+    --pt-line: #e3dce0;
+    --pt-paper: #ffffff;
+    --pt-canvas: #f8f6f7;
+    --pt-green: #166534;
+    --pt-green-bg: #edf7ef;
+    --pt-amber: #854d0e;
+    --pt-amber-bg: #fff8e6;
+    --pt-red: #b42332;
+    --pt-red-bg: #fff0f2;
+}
+
+    body.patient-theme .app-content {
+        background: var(--pt-canvas);
+        color: var(--pt-ink);
+    }
+
+        body.patient-theme .app-content :is(.patient-review-page,.hlab-results,.consent-restored) {
+            width: 100%;
+            max-width: none;
+            color: var(--pt-ink);
+            font-family: 'Inter','Segoe UI',Arial,sans-serif;
+        }
+
+        body.patient-theme .app-content :is(.patient-review-page,.hlab-results) {
+            padding: 0 !important;
+            margin-inline: 0;
+        }
+
+        body.patient-theme .app-content :is(.pt-page-heading,.page-header,.hr-heading,.workspace-page-header) {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin: 0 0 24px;
+        }
+
+        body.patient-theme .app-content :is(.pt-page-heading h1,.page-badge,.hr-heading h1,.workspace-page-header h1,.hl-report-hero h1,.welcome-title) {
+            display: flex !important;
+            align-items: center;
+            gap: 12px;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: 0 !important;
+            border-radius: 0;
+            background: transparent !important;
+            box-shadow: none !important;
+            color: var(--pt-ink) !important;
+            font-family: inherit;
+            font-size: clamp(1.35rem,2vw,1.75rem) !important;
+            font-weight: 700 !important;
+            letter-spacing: -.025em;
+            line-height: 1.35;
+        }
+
+        body.patient-theme .app-content :is(.pt-page-heading p,.page-subtitle,.hr-heading > div > p,.hl-report-hero > p) {
+            color: var(--pt-muted) !important;
+            font-size: .9rem;
+            line-height: 1.6;
+            margin: 8px 0 0;
+        }
+
+        body.patient-theme .app-content :is(.pt-heading-icon,.hr-title-icon,.page-badge > i,.welcome-avatar) {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #efd3dc;
+            border-radius: 12px;
+            background: var(--pt-rose) !important;
+            color: var(--pt-brand) !important;
+            font-size: 1.05rem !important;
+            opacity: 1 !important;
+            box-shadow: none;
+        }
+
+        body.patient-theme .app-content :is(.form-card,.profile-card,.consent-card,.workspace-card,.master-panel,.recent-panel,.hr-panel,.hl-filter,.filter-panel,.chart-container,.test-card) {
+            background: #fff !important;
+            border: 1px solid var(--pt-line) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 3px 12px rgb(48 42 46 / 3%) !important;
+            max-width: none !important;
+        }
+
+        body.patient-theme .app-content :is(.card-header-custom,.master-panel-header,.recent-panel-header,.test-card-header,.hr-panel-head) {
+            padding: 18px 24px !important;
+            background: #fcfafb !important;
+            border-bottom: 1px solid var(--pt-line) !important;
+            color: var(--pt-ink) !important;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+            body.patient-theme .app-content :is(.card-header-custom,.master-panel-header,.recent-panel-header,.test-card-header,.hr-panel-head) :is(h1,h2,h3,h4,h5,h6,.header-hint,.header-badge,.master-panel-title,.recent-panel-title) {
+                color: var(--pt-ink) !important;
+                margin: 0;
+                font-family: inherit;
+                font-size: 1rem !important;
+                font-weight: 650;
+            }
+
+        body.patient-theme .app-content :is(.header-icon,.title-icon) {
+            background: var(--pt-rose) !important;
+            color: var(--pt-brand) !important;
+            border: none;
+            border-radius: 9px;
+        }
+
+        body.patient-theme .app-content :is(.card-body-custom,.consent-card > .card-body,.hr-panel-body) {
+            padding: 24px !important;
+        }
+
+        body.patient-theme .app-content .workspace-card {
+            padding: 24px;
+        }
+
+        body.patient-theme .app-content :is(.welcome-banner,.hl-report-hero) {
+            background: #fff !important;
+            border: 1px solid var(--pt-line) !important;
+            border-left: 4px solid var(--pt-brand) !important;
+            border-radius: 12px;
+            padding: 24px !important;
+            color: var(--pt-ink) !important;
+            box-shadow: none !important;
+            margin-bottom: 24px;
+        }
+
+        body.patient-theme .app-content :is(.welcome-meta,.welcome-account-link,.welcome-account-link a,.hl-eyebrow) {
+            color: var(--pt-muted) !important;
+        }
+
+        body.patient-theme .app-content .hl-hero-mark {
+            color: var(--pt-brand);
+            opacity: .08;
+        }
+
+        body.patient-theme .app-content .stat-card {
+            background: #fff !important;
+            border: 1px solid var(--pt-line) !important;
+            border-radius: 12px !important;
+            color: var(--pt-ink) !important;
+            padding: 20px !important;
+            box-shadow: none !important;
+            transform: none !important;
+        }
+
+        body.patient-theme .app-content :is(.stat-value,.stat-value-text) {
+            color: var(--pt-ink) !important;
+            font-size: 1.65rem;
+        }
+
+        body.patient-theme .app-content :is(.stat-label,.stat-sub,.stat-unit) {
+            color: var(--pt-muted) !important;
+        }
+
+        body.patient-theme .app-content .stat-icon {
+            background: var(--pt-rose) !important;
+            color: var(--pt-brand) !important;
+            opacity: 1 !important;
+        }
+
+        body.patient-theme .app-content .pt-stat-success .stat-icon {
+            background: var(--pt-green-bg) !important;
+            color: var(--pt-green) !important;
+        }
+
+        body.patient-theme .app-content .pt-stat-warning .stat-icon {
+            background: var(--pt-amber-bg) !important;
+            color: var(--pt-amber) !important;
+        }
+        /* One button geometry; semantic variants below. No full-width empty-state actions. */
+        body.patient-theme .app-content :is(.pt-button,.hr-button,.btn-add,.btn-crimson-custom,.btn-primary-custom,.btn-secondary-custom,.btn-filter,.btn-reset,.btn-reset-chart,.btn-quick,.btn-view-all,.btn-table-action,.btn-trend,.btn-manage,.btn-regrant,.btn-revoke,.btn-outline-crimson,.btn-danger-custom,.hl-primary,.hl-secondary,.btn-primary,.btn-outline-danger,.btn-outline-secondary,.btn-outline-success,.pt-button-success,.pt-button-warning) {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: 100%;
+            min-height: 38px;
+            padding: 8px 14px !important;
+            border: 1px solid #c9bec4 !important;
+            border-radius: 8px !important;
+            background: #fff !important;
+            color: #493f45 !important;
+            font-family: inherit;
+            font-size: .85rem !important;
+            font-weight: 600;
+            line-height: 1.35 !important;
+            text-decoration: none;
+            box-shadow: none !important;
+            transform: none !important;
+            transition: background .15s,border-color .15s;
+        }
+
+        body.patient-theme .app-content :is(.pt-button,.hr-button,.btn-secondary-custom,.btn-view-all,.btn-table-action,.btn-quick,.btn-trend,.btn-manage,.btn-reset,.btn-reset-chart,.hl-secondary,.btn-outline-crimson):hover {
+            background: #f3eef0 !important;
+            border-color: #aa98a1 !important;
+            color: var(--pt-ink) !important;
+        }
+
+        body.patient-theme .app-content :is(.btn-add,.btn-crimson-custom,.btn-primary-custom,.btn-primary,.btn-filter,.hr-button-primary,.hl-primary) {
+            background: var(--pt-brand) !important;
+            border-color: var(--pt-brand) !important;
+            color: #fff !important;
+        }
+
+            body.patient-theme .app-content :is(.btn-add,.btn-crimson-custom,.btn-primary-custom,.btn-primary,.btn-filter,.hr-button-primary,.hl-primary):hover {
+                background: var(--pt-brand-hover) !important;
+                border-color: var(--pt-brand-hover) !important;
+                color: #fff !important;
+                box-shadow: 0 3px 10px rgb(181 43 73 / 14%) !important;
+            }
+
+        body.patient-theme .app-content :is(.btn-regrant,.btn-outline-success,.pt-button-success) {
+            background: var(--pt-green-bg) !important;
+            color: var(--pt-green) !important;
+            border-color: #98c6a4 !important;
+        }
+
+            body.patient-theme .app-content :is(.btn-regrant,.btn-outline-success,.pt-button-success):hover {
+                background: #dcefe1 !important;
+            }
+
+        body.patient-theme .app-content .pt-button-warning {
+            background: var(--pt-amber-bg) !important;
+            color: var(--pt-amber) !important;
+            border-color: #d9bb80 !important;
+        }
+
+            body.patient-theme .app-content .pt-button-warning:hover {
+                background: #f9ebc7 !important;
+            }
+
+        body.patient-theme .app-content :is(.btn-revoke,.btn-outline-danger,.btn-icon-delete) {
+            background: var(--pt-red-bg) !important;
+            color: var(--pt-red) !important;
+            border-color: #e2a7af !important;
+        }
+
+            body.patient-theme .app-content :is(.btn-revoke,.btn-outline-danger,.btn-icon-delete):hover {
+                background: #f9dce1 !important;
+                color: #8e1b28 !important;
+            }
+
+        body.patient-theme .app-content .btn-danger-custom {
+            background: var(--pt-red) !important;
+            color: #fff !important;
+            border-color: var(--pt-red) !important;
+        }
+
+            body.patient-theme .app-content .btn-danger-custom:hover {
+                background: #8e1b28 !important;
+            }
+
+        body.patient-theme .app-content :is(.btn-icon,.btn-icon-edit,.btn-icon-delete) {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--pt-line);
+            border-radius: 8px;
+        }
+
+        body.patient-theme .app-content .btn-icon-edit {
+            color: #493f45 !important;
+            background: #f6f3f4 !important;
+        }
+
+        body.patient-theme .app-content :is(button,a)[class*="btn"] > i,
+        body.patient-theme .app-content :is(.pt-button,.hr-button) > i {
+            color: inherit !important;
+            font-size: 1em !important;
+            opacity: 1 !important;
+            margin: 0 !important;
+            line-height: 1 !important;
+        }
+
+        body.patient-theme .app-content :is(button,a):disabled,
+        body.patient-theme .app-content a.disabled {
+            opacity: .55 !important;
+            cursor: not-allowed;
+            box-shadow: none !important;
+        }
+
+        body.patient-theme .app-content :is(.empty-state,.empty-state-small,.empty-row) > i {
+            color: #8d6675 !important;
+            opacity: 1 !important;
+        }
+
+        body.patient-theme .app-content :is(.empty-state,.empty-state-small,.hr-empty) {
+            padding: 32px 20px;
+            color: var(--pt-muted);
+        }
+
+        body.patient-theme .app-content :is(.form-label-custom,.filter-label,.hr-filters label) {
+            color: #493f45 !important;
+            font-size: .85rem !important;
+            font-weight: 600;
+            text-transform: none !important;
+            letter-spacing: normal !important;
+        }
+
+        body.patient-theme .app-content :is(.form-control-custom,.filter-select,.filter-input,.hr-filters input,.hr-filters select,.hl-filter input,.hl-filter select) {
+            min-height: 42px;
+            border: 1px solid #bcb0b7 !important;
+            border-radius: 8px !important;
+            background: #fff !important;
+            color: var(--pt-ink) !important;
+            font-size: .9rem;
+        }
+
+        body.patient-theme .app-content :is(input,select,textarea):focus {
+            border-color: var(--pt-brand) !important;
+            box-shadow: 0 0 0 3px rgb(181 43 73 / 12%) !important;
+        }
+
+        body.patient-theme .app-content :is(a,button,input,select,textarea):focus-visible {
+            outline: 2px solid var(--pt-brand-hover);
+            outline-offset: 3px;
+        }
+
+        body.patient-theme .app-content :is(.form-section-title,.hl-filter-title h2) {
+            color: var(--pt-ink) !important;
+            font-size: 1rem !important;
+            text-transform: none !important;
+            letter-spacing: normal !important;
+        }
+
+        body.patient-theme .app-content :is(.field-hint,.hr-muted,.text-muted,.consent-muted) {
+            color: var(--pt-muted) !important;
+        }
+
+        body.patient-theme .app-content :is(.validation-message,.field-validation-error,.validation-summary-errors,.hl-validation,.text-danger) {
+            color: #a01d2b !important;
+        }
+
+        body.patient-theme .app-content :is(.info-panel,.alert-info-custom) {
+            background: #f7f4f5 !important;
+            color: #51464c !important;
+            border: 1px solid var(--pt-line) !important;
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+
+        body.patient-theme .app-content :is(.warn-banner,.alert-warning) {
+            background: var(--pt-amber-bg) !important;
+            color: var(--pt-amber) !important;
+            border-color: #e6cf9e !important;
+        }
+
+        body.patient-theme .app-content :is(.actions-bar,.hr-actions,.modal-footer-custom,.hl-filter-actions) {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        body.patient-theme .app-content :is(.table-custom,.hr-table) {
+            font-size: .875rem;
+            color: var(--pt-ink);
+        }
+
+            body.patient-theme .app-content :is(.table-custom,.hr-table) thead th {
+                background: #f7f4f5 !important;
+                color: #55494f !important;
+                font-weight: 650;
+                text-transform: none;
+                font-size: .8rem;
+                padding: 13px 16px;
+                border-bottom: 1px solid var(--pt-line);
+            }
+
+            body.patient-theme .app-content :is(.table-custom,.hr-table) td {
+                padding: 14px 16px;
+                border-color: #eee7eb;
+                vertical-align: middle;
+            }
+
+        body.patient-theme .app-content :is(.table-responsive,.table-responsive-custom) {
+            overflow-x: auto;
+        }
+
+        body.patient-theme .app-content :is(.badge-status-completed,.badge-status-releasedbydoctor,.badge-active,.badge-available,.hr-state-Completed,.hr-state-ReleasedbyDoctor,.hr-state-Confirmed,.permission-full) {
+            color: var(--pt-green) !important;
+            background: var(--pt-green-bg) !important;
+            border-color: #b9d9c1 !important;
+        }
+
+        body.patient-theme .app-content :is(.badge-status-submitted,.badge-status-samplesreceived,.badge-status-inprogress,.hr-state-Submitted,.hr-state-SamplesReceived,.hr-state-InProgress,.hr-state-Pending,.permission-partial) {
+            color: var(--pt-amber) !important;
+            background: var(--pt-amber-bg) !important;
+            border-color: #e4cda1 !important;
+        }
+
+        body.patient-theme .app-content :is(.badge-status-cancelled,.hr-state-Cancelled,.badge-revoked) {
+            color: var(--pt-red) !important;
+            background: var(--pt-red-bg) !important;
+        }
+
+        body.patient-theme .app-content :is(.badge-inactive,.badge-discontinued) {
+            color: var(--pt-muted) !important;
+            background: #efedef !important;
+        }
+
+        body.patient-theme .app-content .modal-content {
+            border: 1px solid var(--pt-line);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        body.patient-theme .app-content .modal-header {
+            background: #fcfafb !important;
+            color: var(--pt-ink) !important;
+            border-bottom: 1px solid var(--pt-line);
+            padding: 18px 24px;
+        }
+
+            body.patient-theme .app-content .modal-header :is(h2,h4,i) {
+                color: var(--pt-ink) !important;
+            }
+
+            body.patient-theme .app-content .modal-header .btn-close {
+                filter: none !important;
+                opacity: .75;
+            }
+
+        body.patient-theme .app-content .modal-body {
+            padding: 24px;
+        }
+
+        body.patient-theme .app-content .hr-summary {
+            background: #fff;
+            border-color: var(--pt-line);
+        }
+
+        body.patient-theme .app-content .hr-result-value {
+            background: var(--pt-rose);
+            color: var(--pt-brand-hover);
+            border-color: #efd3dc;
+        }
+
+@media (max-width: 640px) {
+    body.patient-theme .app-content :is(.pt-page-heading,.page-header,.hr-heading) {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    body.patient-theme .app-content :is(.card-body-custom,.consent-card > .card-body,.hr-panel-body,.workspace-card,.welcome-banner,.hl-report-hero,.modal-body) {
+        padding: 16px !important;
+    }
+
+    body.patient-theme .app-content :is(.card-header-custom,.master-panel-header,.recent-panel-header,.hr-panel-head,.modal-header) {
+        padding: 16px !important;
+    }
+
+    body.patient-theme .app-content :is(.actions-bar,.page-header-actions) {
+        gap: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.patient-theme .app-content * {
+        transition: none !important;
+    }
+}
+
+@media print {
+    body.patient-theme .app-content * {
+        box-shadow: none !important;
+    }
+}
+/* Public patient registration uses the same palette without changing the shared login page. */
+body.patient-registration {
+    --text: #302a2e;
+    --text-soft: #655c62;
+    --muted: #655c62;
+    --navy: #302a2e;
+    --border: #e3dce0;
+    --bone-cream: #f8f6f7;
+    --state-success: #166534;
+}
+
+    body.patient-registration .auth-left {
+        background: #b52b49;
+    }
+
+    body.patient-registration :is(.bubble,.auth-hero-icon-ring) {
+        display: none;
+    }
+
+    body.patient-registration :is(.auth-brand,.auth-brand span,.auth-tagline,.auth-laboratory,.auth-eyebrow,.auth-quality) {
+        color: #fff;
+        opacity: 1;
+    }
+
+    body.patient-registration .auth-right {
+        background: #f8f6f7;
+    }
+
+    body.patient-registration .auth-form-wrap {
+        background: #fff;
+        border: 1px solid #e3dce0;
+        border-radius: 12px;
+        padding: 28px;
+    }
+
+    body.patient-registration .auth-form-logo {
+        background: #fbf0f3;
+        color: #b52b49;
+        box-shadow: none;
+    }
+
+    body.patient-registration .auth-form-title {
+        color: #302a2e;
+        font-family: inherit;
+        font-weight: 700;
+    }
+
+    body.patient-registration .form-section-header {
+        background: #fcfafb;
+        color: #302a2e;
+        border-bottom: 1px solid #e3dce0;
+    }
+
+    body.patient-registration .auth-submit {
+        background: #b52b49;
+        border-radius: 8px;
+        box-shadow: none;
+    }
+
+        body.patient-registration .auth-submit:hover {
+            background: #94223b;
+            transform: none;
+            box-shadow: 0 3px 10px rgb(181 43 73 / 14%);
+        }
+/* Final Patient presentation rules. Shared _Layout only; no role-specific layout.
+   Scope prevents changes to Admin, Doctor, Manager and Technician sessions. */
+body.patient-theme {
+    --pt-brand: #b52b49;
+    --pt-brand-hover: #94223b;
+    --pt-rose: #fbf0f3;
+    --pt-ink: #302a2e;
+    --pt-muted: #655c62;
+    --pt-line: #e3dce0;
+    --pt-paper: #ffffff;
+    --pt-canvas: #f8f6f7;
+    --pt-green: #166534;
+    --pt-green-bg: #edf7ef;
+    --pt-amber: #854d0e;
+    --pt-amber-bg: #fff8e6;
+    --pt-red: #b42332;
+    --pt-red-bg: #fff0f2;
+}
+
+    body.patient-theme .app-content {
+        background: var(--pt-canvas);
+        color: var(--pt-ink);
+    }
+
+        body.patient-theme .app-content :is(.patient-review-page,.hlab-results,.consent-restored) {
+            width: 100%;
+            max-width: none;
+            color: var(--pt-ink);
+            font-family: 'Inter','Segoe UI',Arial,sans-serif;
+        }
+
+        body.patient-theme .app-content :is(.patient-review-page,.hlab-results) {
+            padding: 0 !important;
+            margin-inline: 0;
+        }
+
+        body.patient-theme .app-content :is(.pt-page-heading,.page-header,.hr-heading,.workspace-page-header) {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin: 0 0 24px;
+        }
+
+        body.patient-theme .app-content :is(.pt-page-heading h1,.page-badge,.hr-heading h1,.workspace-page-header h1,.hl-report-hero h1,.welcome-title) {
+            display: flex !important;
+            align-items: center;
+            gap: 12px;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: 0 !important;
+            border-radius: 0;
+            background: transparent !important;
+            box-shadow: none !important;
+            color: var(--pt-ink) !important;
+            font-family: inherit;
+            font-size: clamp(1.35rem,2vw,1.75rem) !important;
+            font-weight: 700 !important;
+            letter-spacing: -.025em;
+            line-height: 1.35;
+        }
+
+        body.patient-theme .app-content :is(.pt-page-heading p,.page-subtitle,.hr-heading > div > p,.hl-report-hero > p) {
+            color: var(--pt-muted) !important;
+            font-size: .9rem;
+            line-height: 1.6;
+            margin: 8px 0 0;
+        }
+
+        body.patient-theme .app-content :is(.pt-heading-icon,.hr-title-icon,.page-badge > i,.welcome-avatar) {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #efd3dc;
+            border-radius: 12px;
+            background: var(--pt-rose) !important;
+            color: var(--pt-brand) !important;
+            font-size: 1.05rem !important;
+            opacity: 1 !important;
+            box-shadow: none;
+        }
+
+        body.patient-theme .app-content :is(.form-card,.profile-card,.consent-card,.workspace-card,.master-panel,.recent-panel,.hr-panel,.hl-filter,.filter-panel,.chart-container,.test-card) {
+            background: #fff !important;
+            border: 1px solid var(--pt-line) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 3px 12px rgb(48 42 46 / 3%) !important;
+            max-width: none !important;
+        }
+
+        body.patient-theme .app-content :is(.card-header-custom,.master-panel-header,.recent-panel-header,.test-card-header,.hr-panel-head) {
+            padding: 18px 24px !important;
+            background: #fcfafb !important;
+            border-bottom: 1px solid var(--pt-line) !important;
+            color: var(--pt-ink) !important;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+            body.patient-theme .app-content :is(.card-header-custom,.master-panel-header,.recent-panel-header,.test-card-header,.hr-panel-head) :is(h1,h2,h3,h4,h5,h6,.header-hint,.header-badge,.master-panel-title,.recent-panel-title) {
+                color: var(--pt-ink) !important;
+                margin: 0;
+                font-family: inherit;
+                font-size: 1rem !important;
+                font-weight: 650;
+            }
+
+        body.patient-theme .app-content :is(.header-icon,.title-icon) {
+            background: var(--pt-rose) !important;
+            color: var(--pt-brand) !important;
+            border: none;
+            border-radius: 9px;
+        }
+
+        body.patient-theme .app-content :is(.card-body-custom,.consent-card > .card-body,.hr-panel-body) {
+            padding: 24px !important;
+        }
+
+        body.patient-theme .app-content .workspace-card {
+            padding: 24px;
+        }
+
+        body.patient-theme .app-content :is(.welcome-banner,.hl-report-hero) {
+            background: #fff !important;
+            border: 1px solid var(--pt-line) !important;
+            border-left: 4px solid var(--pt-brand) !important;
+            border-radius: 12px;
+            padding: 24px !important;
+            color: var(--pt-ink) !important;
+            box-shadow: none !important;
+            margin-bottom: 24px;
+        }
+
+        body.patient-theme .app-content :is(.welcome-meta,.welcome-account-link,.welcome-account-link a,.hl-eyebrow) {
+            color: var(--pt-muted) !important;
+        }
+
+        body.patient-theme .app-content .hl-hero-mark {
+            color: var(--pt-brand);
+            opacity: .08;
+        }
+
+        body.patient-theme .app-content .stat-card {
+            background: #fff !important;
+            border: 1px solid var(--pt-line) !important;
+            border-radius: 12px !important;
+            color: var(--pt-ink) !important;
+            padding: 20px !important;
+            box-shadow: none !important;
+            transform: none !important;
+        }
+
+        body.patient-theme .app-content :is(.stat-value,.stat-value-text) {
+            color: var(--pt-ink) !important;
+            font-size: 1.65rem;
+        }
+
+        body.patient-theme .app-content :is(.stat-label,.stat-sub,.stat-unit) {
+            color: var(--pt-muted) !important;
+        }
+
+        body.patient-theme .app-content .stat-icon {
+            background: var(--pt-rose) !important;
+            color: var(--pt-brand) !important;
+            opacity: 1 !important;
+        }
+
+        body.patient-theme .app-content .pt-stat-success .stat-icon {
+            background: var(--pt-green-bg) !important;
+            color: var(--pt-green) !important;
+        }
+
+        body.patient-theme .app-content .pt-stat-warning .stat-icon {
+            background: var(--pt-amber-bg) !important;
+            color: var(--pt-amber) !important;
+        }
+        /* One button geometry; semantic variants below. No full-width empty-state actions. */
+        body.patient-theme .app-content :is(.pt-button,.hr-button,.btn-add,.btn-crimson-custom,.btn-primary-custom,.btn-secondary-custom,.btn-filter,.btn-reset,.btn-reset-chart,.btn-quick,.btn-view-all,.btn-table-action,.btn-trend,.btn-manage,.btn-regrant,.btn-revoke,.btn-outline-crimson,.btn-danger-custom,.hl-primary,.hl-secondary,.btn-primary,.btn-outline-danger,.btn-outline-secondary,.btn-outline-success,.pt-button-success,.pt-button-warning) {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: 100%;
+            min-height: 38px;
+            padding: 8px 14px !important;
+            border: 1px solid #c9bec4 !important;
+            border-radius: 8px !important;
+            background: #fff !important;
+            color: #493f45 !important;
+            font-family: inherit;
+            font-size: .85rem !important;
+            font-weight: 600;
+            line-height: 1.35 !important;
+            text-decoration: none;
+            box-shadow: none !important;
+            transform: none !important;
+            transition: background .15s,border-color .15s;
+        }
+
+        body.patient-theme .app-content :is(.pt-button,.hr-button,.btn-secondary-custom,.btn-view-all,.btn-table-action,.btn-quick,.btn-trend,.btn-manage,.btn-reset,.btn-reset-chart,.hl-secondary,.btn-outline-crimson):hover {
+            background: #f3eef0 !important;
+            border-color: #aa98a1 !important;
+            color: var(--pt-ink) !important;
+        }
+
+        body.patient-theme .app-content :is(.btn-add,.btn-crimson-custom,.btn-primary-custom,.btn-primary,.btn-filter,.hr-button-primary,.hl-primary) {
+            background: var(--pt-brand) !important;
+            border-color: var(--pt-brand) !important;
+            color: #fff !important;
+        }
+
+            body.patient-theme .app-content :is(.btn-add,.btn-crimson-custom,.btn-primary-custom,.btn-primary,.btn-filter,.hr-button-primary,.hl-primary):hover {
+                background: var(--pt-brand-hover) !important;
+                border-color: var(--pt-brand-hover) !important;
+                color: #fff !important;
+                box-shadow: 0 3px 10px rgb(181 43 73 / 14%) !important;
+            }
+
+        body.patient-theme .app-content :is(.btn-regrant,.btn-outline-success,.pt-button-success) {
+            background: var(--pt-green-bg) !important;
+            color: var(--pt-green) !important;
+            border-color: #98c6a4 !important;
+        }
+
+            body.patient-theme .app-content :is(.btn-regrant,.btn-outline-success,.pt-button-success):hover {
+                background: #dcefe1 !important;
+            }
+
+        body.patient-theme .app-content .pt-button-warning {
+            background: var(--pt-amber-bg) !important;
+            color: var(--pt-amber) !important;
+            border-color: #d9bb80 !important;
+        }
+
+            body.patient-theme .app-content .pt-button-warning:hover {
+                background: #f9ebc7 !important;
+            }
+
+        body.patient-theme .app-content :is(.btn-revoke,.btn-outline-danger,.btn-icon-delete) {
+            background: var(--pt-red-bg) !important;
+            color: var(--pt-red) !important;
+            border-color: #e2a7af !important;
+        }
+
+            body.patient-theme .app-content :is(.btn-revoke,.btn-outline-danger,.btn-icon-delete):hover {
+                background: #f9dce1 !important;
+                color: #8e1b28 !important;
+            }
+
+        body.patient-theme .app-content .btn-danger-custom {
+            background: var(--pt-red) !important;
+            color: #fff !important;
+            border-color: var(--pt-red) !important;
+        }
+
+            body.patient-theme .app-content .btn-danger-custom:hover {
+                background: #8e1b28 !important;
+            }
+
+        body.patient-theme .app-content :is(.btn-icon,.btn-icon-edit,.btn-icon-delete) {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--pt-line);
+            border-radius: 8px;
+        }
+
+        body.patient-theme .app-content .btn-icon-edit {
+            color: #493f45 !important;
+            background: #f6f3f4 !important;
+        }
+
+        body.patient-theme .app-content :is(button,a)[class*="btn"] > i,
+        body.patient-theme .app-content :is(.pt-button,.hr-button) > i {
+            color: inherit !important;
+            font-size: 1em !important;
+            opacity: 1 !important;
+            margin: 0 !important;
+            line-height: 1 !important;
+        }
+
+        body.patient-theme .app-content :is(button,a):disabled,
+        body.patient-theme .app-content a.disabled {
+            opacity: .55 !important;
+            cursor: not-allowed;
+            box-shadow: none !important;
+        }
+
+        body.patient-theme .app-content :is(.empty-state,.empty-state-small,.empty-row) > i {
+            color: #8d6675 !important;
+            opacity: 1 !important;
+        }
+
+        body.patient-theme .app-content :is(.empty-state,.empty-state-small,.hr-empty) {
+            padding: 32px 20px;
+            color: var(--pt-muted);
+        }
+
+        body.patient-theme .app-content :is(.form-label-custom,.filter-label,.hr-filters label) {
+            color: #493f45 !important;
+            font-size: .85rem !important;
+            font-weight: 600;
+            text-transform: none !important;
+            letter-spacing: normal !important;
+        }
+
+        body.patient-theme .app-content :is(.form-control-custom,.filter-select,.filter-input,.hr-filters input,.hr-filters select,.hl-filter input,.hl-filter select) {
+            min-height: 42px;
+            border: 1px solid #bcb0b7 !important;
+            border-radius: 8px !important;
+            background: #fff !important;
+            color: var(--pt-ink) !important;
+            font-size: .9rem;
+        }
+
+        body.patient-theme .app-content :is(input,select,textarea):focus {
+            border-color: var(--pt-brand) !important;
+            box-shadow: 0 0 0 3px rgb(181 43 73 / 12%) !important;
+        }
+
+        body.patient-theme .app-content :is(a,button,input,select,textarea):focus-visible {
+            outline: 2px solid var(--pt-brand-hover);
+            outline-offset: 3px;
+        }
+
+        body.patient-theme .app-content :is(.form-section-title,.hl-filter-title h2) {
+            color: var(--pt-ink) !important;
+            font-size: 1rem !important;
+            text-transform: none !important;
+            letter-spacing: normal !important;
+        }
+
+        body.patient-theme .app-content :is(.field-hint,.hr-muted,.text-muted,.consent-muted) {
+            color: var(--pt-muted) !important;
+        }
+
+        body.patient-theme .app-content :is(.validation-message,.field-validation-error,.validation-summary-errors,.hl-validation,.text-danger) {
+            color: #a01d2b !important;
+        }
+
+        body.patient-theme .app-content :is(.info-panel,.alert-info-custom) {
+            background: #f7f4f5 !important;
+            color: #51464c !important;
+            border: 1px solid var(--pt-line) !important;
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+
+        body.patient-theme .app-content :is(.warn-banner,.alert-warning) {
+            background: var(--pt-amber-bg) !important;
+            color: var(--pt-amber) !important;
+            border-color: #e6cf9e !important;
+        }
+
+        body.patient-theme .app-content :is(.actions-bar,.hr-actions,.modal-footer-custom,.hl-filter-actions) {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        body.patient-theme .app-content :is(.table-custom,.hr-table) {
+            font-size: .875rem;
+            color: var(--pt-ink);
+        }
+
+            body.patient-theme .app-content :is(.table-custom,.hr-table) thead th {
+                background: #f7f4f5 !important;
+                color: #55494f !important;
+                font-weight: 650;
+                text-transform: none;
+                font-size: .8rem;
+                padding: 13px 16px;
+                border-bottom: 1px solid var(--pt-line);
+            }
+
+            body.patient-theme .app-content :is(.table-custom,.hr-table) td {
+                padding: 14px 16px;
+                border-color: #eee7eb;
+                vertical-align: middle;
+            }
+
+        body.patient-theme .app-content :is(.table-responsive,.table-responsive-custom) {
+            overflow-x: auto;
+        }
+
+        body.patient-theme .app-content :is(.badge-status-completed,.badge-status-releasedbydoctor,.badge-active,.badge-available,.hr-state-Completed,.hr-state-ReleasedbyDoctor,.hr-state-Confirmed,.permission-full) {
+            color: var(--pt-green) !important;
+            background: var(--pt-green-bg) !important;
+            border-color: #b9d9c1 !important;
+        }
+
+        body.patient-theme .app-content :is(.badge-status-submitted,.badge-status-samplesreceived,.badge-status-inprogress,.hr-state-Submitted,.hr-state-SamplesReceived,.hr-state-InProgress,.hr-state-Pending,.permission-partial) {
+            color: var(--pt-amber) !important;
+            background: var(--pt-amber-bg) !important;
+            border-color: #e4cda1 !important;
+        }
+
+        body.patient-theme .app-content :is(.badge-status-cancelled,.hr-state-Cancelled,.badge-revoked) {
+            color: var(--pt-red) !important;
+            background: var(--pt-red-bg) !important;
+        }
+
+        body.patient-theme .app-content :is(.badge-inactive,.badge-discontinued) {
+            color: var(--pt-muted) !important;
+            background: #efedef !important;
+        }
+
+        body.patient-theme .app-content .modal-content {
+            border: 1px solid var(--pt-line);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        body.patient-theme .app-content .modal-header {
+            background: #fcfafb !important;
+            color: var(--pt-ink) !important;
+            border-bottom: 1px solid var(--pt-line);
+            padding: 18px 24px;
+        }
+
+            body.patient-theme .app-content .modal-header :is(h2,h4,i) {
+                color: var(--pt-ink) !important;
+            }
+
+            body.patient-theme .app-content .modal-header .btn-close {
+                filter: none !important;
+                opacity: .75;
+            }
+
+        body.patient-theme .app-content .modal-body {
+            padding: 24px;
+        }
+
+        body.patient-theme .app-content .hr-summary {
+            background: #fff;
+            border-color: var(--pt-line);
+        }
+
+        body.patient-theme .app-content .hr-result-value {
+            background: var(--pt-rose);
+            color: var(--pt-brand-hover);
+            border-color: #efd3dc;
+        }
+
+@media (max-width: 640px) {
+    body.patient-theme .app-content :is(.pt-page-heading,.page-header,.hr-heading) {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    body.patient-theme .app-content :is(.card-body-custom,.consent-card > .card-body,.hr-panel-body,.workspace-card,.welcome-banner,.hl-report-hero,.modal-body) {
+        padding: 16px !important;
+    }
+
+    body.patient-theme .app-content :is(.card-header-custom,.master-panel-header,.recent-panel-header,.hr-panel-head,.modal-header) {
+        padding: 16px !important;
+    }
+
+    body.patient-theme .app-content :is(.actions-bar,.page-header-actions) {
+        gap: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.patient-theme .app-content * {
+        transition: none !important;
+    }
+}
+
+@media print {
+    body.patient-theme .app-content * {
+        box-shadow: none !important;
+    }
+}
+/* Public patient registration uses the same palette without changing the shared login page. */
+body.patient-registration {
+    --text: #302a2e;
+    --text-soft: #655c62;
+    --muted: #655c62;
+    --navy: #302a2e;
+    --border: #e3dce0;
+    --bone-cream: #f8f6f7;
+    --state-success: #166534;
+}
+
+    body.patient-registration .auth-left {
+        background: #b52b49;
+    }
+
+    body.patient-registration :is(.bubble,.auth-hero-icon-ring) {
+        display: none;
+    }
+
+    body.patient-registration :is(.auth-brand,.auth-brand span,.auth-tagline,.auth-laboratory,.auth-eyebrow,.auth-quality) {
+        color: #fff;
+        opacity: 1;
+    }
+
+    body.patient-registration .auth-right {
+        background: #f8f6f7;
+    }
+
+    body.patient-registration .auth-form-wrap {
+        background: #fff;
+        border: 1px solid #e3dce0;
+        border-radius: 12px;
+        padding: 28px;
+    }
+
+    body.patient-registration .auth-form-logo {
+        background: #fbf0f3;
+        color: #b52b49;
+        box-shadow: none;
+    }
+
+    body.patient-registration .auth-form-title {
+        color: #302a2e;
+        font-family: inherit;
+        font-weight: 700;
+    }
+
+    body.patient-registration .form-section-header {
+        background: #fcfafb;
+        color: #302a2e;
+        border-bottom: 1px solid #e3dce0;
+    }
+
+    body.patient-registration .auth-submit {
+        background: #b52b49;
+        border-radius: 8px;
+        box-shadow: none;
+    }
+
+        body.patient-registration .auth-submit:hover {
+            background: #94223b;
+            transform: none;
+            box-shadow: 0 3px 10px rgb(181 43 73 / 14%);
+        }
+
+    body.patient-registration :is(input,select) {
+        border-radius: 8px;
+    }
+
+@media (max-width:640px) {
+    body.patient-registration .auth-form-wrap {
+        padding: 18px;
+    }
+}
+
+    body.patient-registration :is(input,select) {
+        border-radius: 8px;
+    }
+
+@media (max-width:640px) {
+    body.patient-registration .auth-form-wrap {
+        padding: 18px;
+    }
+}

@@ -1,0 +1,382 @@
+﻿@model NMHL.Models.ViewModels.DoctorReportViewModel
+@using NMHL.Models
+
+@{
+    ViewData["Title"] = "Doctor Reports";
+}
+
+<style>
+    .doctor-report-page {
+        --report-red: #b02a37;
+        --report-red-hover: #8b1e2a;
+        --report-ink: #243044;
+        --report-muted: #65758e;
+        --report-rule: #dce3ea;
+        padding: 22px 0 44px;
+        color: var(--report-ink);
+    }
+
+        .doctor-report-page .report-page-heading {
+            font-size: 1.28rem;
+            font-weight: 750;
+            margin: 0 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .doctor-report-page .report-page-heading i {
+                color: var(--report-red);
+            }
+
+        .doctor-report-page .report-panel,
+        .doctor-report-page .report-preview {
+            background: #fff;
+            border: 1px solid var(--report-rule);
+            border-radius: 9px;
+            overflow: hidden;
+            margin-bottom: 22px;
+            box-shadow: 0 1px 4px rgba(25, 39, 59, .035);
+        }
+
+        .doctor-report-page .report-panel-body {
+            padding: 20px 22px;
+        }
+
+        .doctor-report-page .report-panel-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .doctor-report-page .report-help {
+            color: var(--report-muted);
+            font-size: .83rem;
+            line-height: 1.65;
+            margin-bottom: 18px;
+        }
+
+        .doctor-report-page .report-label {
+            display: block;
+            font-size: .78rem;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .doctor-report-page .report-date {
+            border: 1px solid #cfd8e3;
+            border-radius: 6px;
+            padding: 9px 12px;
+            color: var(--report-ink);
+            width: 100%;
+            min-height: 42px;
+            background: #fff;
+        }
+
+            .doctor-report-page .report-date:focus {
+                border-color: var(--report-red);
+                box-shadow: 0 0 0 3px rgba(176, 42, 55, .12);
+                outline: 0;
+            }
+
+        .doctor-report-page .report-btn {
+            border-radius: 6px;
+            padding: 10px 15px;
+            min-height: 42px;
+            font-size: .84rem;
+            font-weight: 650;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            text-decoration: none;
+            transition: background-color .17s, border-color .17s, color .17s;
+        }
+
+        .doctor-report-page .report-btn-primary {
+            background: var(--report-red);
+            color: white;
+            border: 1px solid var(--report-red);
+        }
+
+            .doctor-report-page .report-btn-primary:hover,
+            .doctor-report-page .report-btn-primary:focus-visible {
+                background: var(--report-red-hover);
+                border-color: var(--report-red-hover);
+                color: white;
+            }
+
+        .doctor-report-page .report-btn-secondary {
+            background: white;
+            color: var(--report-red);
+            border: 1px solid rgba(176, 42, 55, .45);
+        }
+
+            .doctor-report-page .report-btn-secondary:hover,
+            .doctor-report-page .report-btn-secondary:focus-visible {
+                background: #fff3f4;
+                border-color: var(--report-red);
+                color: var(--report-red-hover);
+            }
+
+        .doctor-report-page .report-summary {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin: 20px 0 24px;
+        }
+
+        .doctor-report-page .report-stat {
+            border: 1px solid var(--report-rule);
+            background: #fff;
+            padding: 15px 18px;
+            min-height: 98px;
+        }
+
+        .doctor-report-page .report-stat-label {
+            color: var(--report-red);
+            text-transform: uppercase;
+            font-weight: 700;
+            font-size: .69rem;
+            letter-spacing: .2px;
+        }
+
+        .doctor-report-page .report-stat-number {
+            font-size: 1.65rem;
+            font-weight: 700;
+            line-height: 1.5;
+            color: var(--report-ink);
+        }
+
+        .doctor-report-page .report-preview-head {
+            border-bottom: 1px solid var(--report-rule);
+            padding: 15px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+            .doctor-report-page .report-preview-head h5 {
+                margin: 0;
+                font-weight: 750;
+                font-size: 1rem;
+                color: #851826;
+            }
+
+        .doctor-report-page .report-preview-period {
+            font-size: .78rem;
+            color: var(--report-muted);
+        }
+
+        .doctor-report-page .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+            font-size: .78rem;
+        }
+
+            .doctor-report-page .report-table th {
+                background: #eeeeef;
+                text-transform: uppercase;
+                color: #851826;
+                font-size: .68rem;
+                font-weight: 700;
+                text-align: left;
+                padding: 12px;
+                white-space: nowrap;
+                border-bottom: 1px solid var(--report-red);
+            }
+
+            .doctor-report-page .report-table td {
+                padding: 12px;
+                border-bottom: 1px solid var(--report-rule);
+                vertical-align: top;
+                overflow-wrap: anywhere;
+            }
+
+            .doctor-report-page .report-table tbody tr:nth-child(even) {
+                background: #fafbfc;
+            }
+
+        .doctor-report-page .report-number {
+            color: #971e2d;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .doctor-report-page .report-count {
+            text-align: right !important;
+        }
+
+        .doctor-report-page .report-empty {
+            padding: 45px 15px;
+            text-align: center;
+            color: var(--report-muted);
+        }
+
+        .doctor-report-page .report-totals {
+            background: #f2f3f5;
+            padding: 13px 20px;
+            border-top: 2px solid var(--report-red);
+            text-align: right;
+            font-weight: 700;
+            font-size: .85rem;
+        }
+
+        .doctor-report-page .report-note {
+            color: var(--report-muted);
+            margin-top: 10px;
+            font-size: .75rem;
+        }
+
+    @@media (max-width: 850px) {
+        .doctor-report-page .report-summary {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .doctor-report-page .report-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .doctor-report-page .report-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container-fluid doctor-report-page">
+    <h4 class="report-page-heading">
+        <i class="fas fa-file-alt" aria-hidden="true"></i>
+        Doctor Reports
+    </h4>
+
+    @if (TempData["WarningMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2" aria-hidden="true"></i>
+            @TempData["WarningMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <section class="report-panel" aria-labelledby="doctor-report-filter-heading">
+        <div class="report-panel-body">
+            <h5 class="report-panel-title" id="doctor-report-filter-heading">Doctor Test Requests Report</h5>
+            <p class="report-help">
+                Choose a date range to preview or download a professionally formatted PDF of your test requests,
+                including each patient's request number, submission date, urgency, current status and ordered tests.
+                The report contains a summary and excludes test result values.
+            </p>
+
+            @* Both buttons submit the CURRENT date inputs. The PDF no longer exports stale preview dates. *@
+            <form method="get" asp-controller="Doctor" asp-action="Reports" id="doctorReportsFilter">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label for="doctorReportFrom" class="report-label">From Date</label>
+                        <input id="doctorReportFrom" class="report-date" type="date" name="fromDate"
+                               value="@Model.FromDate.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="doctorReportTo" class="report-label">To Date</label>
+                        <input id="doctorReportTo" class="report-date" type="date" name="toDate"
+                               value="@Model.ToDate.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button type="submit" class="report-btn report-btn-secondary flex-fill"
+                                    formaction="@Url.Action("Reports", "Doctor")">
+                                <i class="fas fa-search" aria-hidden="true"></i> Preview
+                            </button>
+                            <button type="submit" class="report-btn report-btn-primary flex-fill"
+                                    formaction="@Url.Action("GenerateDoctorRequestsReport", "Doctor")">
+                                <i class="fas fa-file-pdf" aria-hidden="true"></i> Generate PDF Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <div class="report-summary" aria-label="Report summary for the previewed period">
+        <div class="report-stat"><div class="report-stat-label">Total Requests</div><div class="report-stat-number">@Model.TotalRequests</div></div>
+        <div class="report-stat"><div class="report-stat-label">Requested Tests</div><div class="report-stat-number">@Model.TotalTests</div></div>
+        <div class="report-stat"><div class="report-stat-label">Released Requests</div><div class="report-stat-number">@Model.ReleasedRequests</div></div>
+        <div class="report-stat"><div class="report-stat-label">Cancelled Requests</div><div class="report-stat-number">@Model.CancelledRequests</div></div>
+    </div>
+
+    <section class="report-preview" aria-labelledby="doctor-report-preview-heading">
+        <div class="report-preview-head">
+            <h5 id="doctor-report-preview-heading">Submitted Test Requests</h5>
+            <div class="report-preview-period">
+                @Model.FromDate.ToString("dd MMM yyyy") – @Model.ToDate.ToString("dd MMM yyyy")
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Request Number</th>
+                        <th>Submitted</th>
+                        <th>Patient</th>
+                        <th>Urgency</th>
+                        <th>Status</th>
+                        <th class="report-count">Tests</th>
+                        <th>Requested Tests</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Requests != null && Model.Requests.Any())
+                    {
+                        foreach (var request in Model.Requests.OrderBy(r => r.RequestDate).ThenBy(r => r.RequestNumber))
+                        {
+                            <tr>
+                                <td><span class="report-number">@request.RequestNumber</span></td>
+                                <td>@request.RequestDate.ToString("dd MMM yyyy HH:mm")</td>
+                                <td>@request.PatientName</td>
+                                <td>@(request.Urgency == TestRequestUrgency.Stat ? "STAT" : request.Urgency.ToString())</td>
+                                <td>
+                                    @switch (request.Status)
+                                    {
+                                        case TestRequestStatus.SamplesReceived:
+                                            @:Samples Received
+                                            break;
+                                        case TestRequestStatus.InProgress:
+                                            @:In Progress
+                                            break;
+                                        case TestRequestStatus.ReleasedbyDoctor:
+                                            @:Released by Doctor
+                                            break;
+                                        default:
+                                            @request.Status
+                                            break;
+                                    }
+                                </td>
+                                <td class="report-count">@request.TestCount</td>
+                                <td>@request.RequestedTests</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7">
+                                <div class="report-empty">
+                                    <i class="fas fa-folder-open fa-2x mb-2" aria-hidden="true"></i>
+                                    <div class="fw-bold mb-1">No records found</div>
+                                    <div>No test requests were submitted in the selected period.</div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="report-totals">TOTAL TEST REQUESTS: @Model.TotalRequests</div>
+    </section>
+    <p class="report-note">The report shows requests made by the signed-in doctor. Requested tests are tests ordered, not necessarily completed or performed.</p>
+</div>

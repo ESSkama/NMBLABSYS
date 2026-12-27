@@ -1,0 +1,819 @@
+﻿@model NMHL.Models.ViewModels.DoctorCancelTestRequestViewModel
+
+@{
+    ViewData["Title"] = "Cancel Test Request";
+}
+
+<style>
+    :root {
+        --crimson: #a01e2d;
+        --crimson-dark: #7a1522;
+        --crimson-light: #c93044;
+        --crimson-soft: rgba(160, 30, 45, 0.07);
+        --crimson-border: rgba(160, 30, 45, 0.18);
+        --border: #e5e7eb;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+    }
+
+    /* Centre the entire view within the doctor portal content area. */
+    .cancel-page {
+        width: 100%;
+        max-width: 760px;
+        margin-inline: auto;
+        padding: 1.5rem 16px 2.5rem;
+    }
+
+    /* ============================================ */
+    /* HEADER                                       */
+    /* ============================================ */
+
+    .page-header {
+        margin-bottom: 1.4rem;
+    }
+
+    .page-title {
+        margin: 0;
+        color: var(--text-dark);
+        font-size: 1.3rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+        .page-title i {
+            color: var(--crimson);
+        }
+
+    .page-subtitle {
+        margin: 5px 0 0;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+    }
+
+    /* ============================================ */
+    /* CARD                                         */
+    /* ============================================ */
+
+    .cancel-card {
+        width: 100%;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .cancel-card-header {
+        background: linear-gradient( 90deg, var(--crimson-soft), white );
+        padding: 1rem 1.2rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .cancel-card-title {
+        margin: 0;
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+        .cancel-card-title i {
+            color: var(--crimson);
+        }
+
+    .cancel-card-body {
+        padding: 1.2rem;
+    }
+
+    /* ============================================ */
+    /* WARNING                                      */
+    /* ============================================ */
+
+    .warning-box {
+        background: #fff3cd;
+        color: #664d03;
+        border: 1px solid #ffecb5;
+        border-radius: 9px;
+        padding: 11px 13px;
+        margin-bottom: 1.2rem;
+        font-size: 0.78rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+        .warning-box i {
+            margin-top: 2px;
+        }
+
+    /* ============================================ */
+    /* REQUEST INFORMATION                          */
+    /* ============================================ */
+
+    .request-info {
+        background: #f8f9fa;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 12px;
+        margin-bottom: 1.2rem;
+    }
+
+    .info-row {
+        margin-bottom: 10px;
+    }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+    .info-label {
+        color: var(--text-muted);
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 2px;
+    }
+
+    .info-value {
+        color: var(--text-dark);
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    /* ============================================ */
+    /* FORM                                         */
+    /* ============================================ */
+
+    .form-label {
+        color: var(--text-dark);
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    textarea.form-control {
+        min-height: 135px;
+        resize: vertical;
+        border-radius: 8px;
+        border: 1px solid #d9dde3;
+        font-size: 0.82rem;
+    }
+
+        textarea.form-control:focus {
+            border-color: rgba(160, 30, 45, 0.5);
+            box-shadow: 0 0 0 0.18rem rgba(160, 30, 45, 0.09);
+        }
+
+        textarea.form-control.is-invalid {
+            border-color: #dc3545;
+        }
+
+    .text-danger {
+        font-size: 0.72rem;
+    }
+
+    .field-hint {
+        display: block;
+        margin-top: 5px;
+        text-align: right;
+        color: var(--text-muted);
+        font-size: 0.72rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .field-hint.is-at-limit {
+        color: var(--crimson);
+        font-weight: 700;
+    }
+
+    /* ============================================ */
+    /* ACTIONS                                      */
+    /* ============================================ */
+
+    .form-actions {
+        margin-top: 1.2rem;
+        display: flex;
+        justify-content: flex-end;
+        gap: 9px;
+    }
+
+    .btn-back {
+        background: white;
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 15px;
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .btn-back:hover {
+            color: var(--crimson);
+            border-color: var(--crimson-border);
+            background: var(--crimson-soft);
+        }
+
+    .btn-cancel-request {
+        background: linear-gradient( 135deg, var(--crimson-dark), var(--crimson-light) );
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+            .btn-cancel-request:hover,
+    .btn-cancel-request:focus-visible {
+        background: linear-gradient( 135deg, #1f5c3b, #28734b );
+        color: white;
+    }
+
+    /* ============================================ */
+    /* CUSTOM CONFIRMATION MODAL                    */
+    /* ============================================ */
+
+    .modal-content {
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.18);
+    }
+
+    .cancel-modal-body {
+        padding: 1.8rem 1.5rem 1.4rem;
+        text-align: center;
+    }
+
+    .cancel-modal-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 13px;
+        background: var(--crimson-soft);
+        color: var(--crimson);
+        font-size: 1.35rem;
+    }
+
+    .cancel-modal-title {
+        color: var(--text-dark);
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .cancel-modal-text {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        line-height: 1.55;
+        margin-bottom: 0;
+    }
+
+    .cancel-modal-request {
+        margin-top: 12px;
+        padding: 10px;
+        background: #f8f9fa;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text-dark);
+        font-size: 0.78rem;
+    }
+
+    .modal-footer {
+        border-top: 1px solid var(--border);
+        padding: 0.9rem 1rem;
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-modal-back {
+        background: white;
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 14px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .btn-modal-confirm {
+        background: linear-gradient( 135deg, var(--crimson-dark), var(--crimson-light) );
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 7px 15px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+          .btn-modal-confirm:hover,
+    .btn-modal-confirm:focus-visible {
+        background: linear-gradient( 135deg, #1f5c3b, #28734b );
+        color: white;
+    }
+
+    /* ============================================ */
+    /* RESPONSIVE                                   */
+    /* ============================================ */
+
+    @@media (max-width: 600px) {
+
+        .form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .btn-back,
+        .btn-cancel-request {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .modal-footer {
+            flex-direction: column-reverse;
+        }
+
+        .btn-modal-back,
+        .btn-modal-confirm {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+
+<div class="container-fluid cancel-page">
+
+    <!-- ============================================ -->
+    <!-- HEADER                                       -->
+    <!-- ============================================ -->
+
+    <div class="page-header">
+
+        <h4 class="page-title">
+
+            <i class="fas fa-ban"></i>
+
+            Cancel Test Request
+
+        </h4>
+
+
+        <p class="page-subtitle">
+            Provide a reason before cancelling this laboratory request.
+        </p>
+
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- CANCEL CARD                                  -->
+    <!-- ============================================ -->
+
+    <div class="cancel-card">
+
+        <div class="cancel-card-header">
+
+            <h6 class="cancel-card-title">
+
+                <i class="fas fa-file-medical"></i>
+
+                @Model.RequestNumber
+
+            </h6>
+
+        </div>
+
+
+        <div class="cancel-card-body">
+
+            <!-- ==================================== -->
+            <!-- WARNING                              -->
+            <!-- ==================================== -->
+
+            <div class="warning-box">
+
+                <i class="fas fa-exclamation-triangle"></i>
+
+                <div>
+                    Cancelling this request will stop further
+                    laboratory processing. The cancellation reason
+                    will be stored against the test request.
+                </div>
+
+            </div>
+
+
+            <!-- ==================================== -->
+            <!-- REQUEST DETAILS                      -->
+            <!-- ==================================== -->
+
+            <div class="request-info">
+
+                <div class="info-row">
+
+                    <div class="info-label">
+                        Request Number
+                    </div>
+
+                    <div class="info-value">
+                        @Model.RequestNumber
+                    </div>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <div class="info-label">
+                        Patient
+                    </div>
+
+                    <div class="info-value">
+                        @Model.PatientName
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================== -->
+            <!-- VALIDATION                           -->
+            <!-- ==================================== -->
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3">
+            </div>
+
+
+            <!-- ==================================== -->
+            <!-- FORM                                 -->
+            <!-- ==================================== -->
+
+            <form asp-controller="Doctor"
+                  asp-action="CancelTestRequest"
+                  method="post"
+                  id="cancelRequestForm">
+
+                @Html.AntiForgeryToken()
+
+
+                <!-- Request ID is required by the POST action -->
+                <input asp-for="TestRequestId"
+                       type="hidden" />
+
+
+                <div>
+
+                    <label asp-for="CancelReason"
+                           class="form-label">
+
+                        Cancellation Reason
+
+                        <span class="text-danger">
+                            *
+                        </span>
+
+                    </label>
+
+
+                    <textarea asp-for="CancelReason"
+                              class="form-control"
+                              maxlength="500"
+                              aria-describedby="cancelReasonCounter"
+                              placeholder="Enter the reason for cancelling this test request..."></textarea>
+
+
+                    <span asp-validation-for="CancelReason"
+                          class="text-danger">
+                    </span>
+
+
+                    <small class="field-hint" id="cancelReasonCounter" aria-label="Cancellation reason character count">
+                        <span id="cancelReasonCharacterCount">0</span>/500
+                    </small>
+
+                </div>
+
+
+                <!-- ================================= -->
+                <!-- ACTIONS                           -->
+                <!-- ================================= -->
+
+                <div class="form-actions">
+
+                    <a asp-controller="Doctor"
+                       asp-action="TestRequestDetails"
+                       asp-route-id="@Model.TestRequestId"
+                       class="btn-back">
+
+                        <i class="fas fa-arrow-left"></i>
+
+                        Back
+
+                    </a>
+
+
+                    <!--
+                        This does NOT submit immediately.
+                        It first opens the branded confirmation modal.
+                    -->
+                    <button type="button"
+                            class="btn-cancel-request"
+                            id="openCancelModalButton">
+
+                        <i class="fas fa-ban"></i>
+
+                        Cancel Test Request
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ============================================ -->
+<!-- CUSTOM NMHL CONFIRMATION MODAL               -->
+<!-- ============================================ -->
+
+<div class="modal fade"
+     id="cancelConfirmationModal"
+     tabindex="-1"
+     aria-labelledby="cancelConfirmationModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="cancel-modal-body">
+
+                <div class="cancel-modal-icon">
+
+                    <i class="fas fa-exclamation-triangle"></i>
+
+                </div>
+
+
+                <div class="cancel-modal-title"
+                     id="cancelConfirmationModalLabel">
+
+                    Cancel Test Request?
+
+                </div>
+
+
+                <p class="cancel-modal-text">
+
+                    This action will mark the request as
+                    <strong>Cancelled</strong>
+                    and laboratory processing should stop.
+
+                </p>
+
+
+                <div class="cancel-modal-request">
+
+                    <div>
+
+                        <strong>
+                            @Model.RequestNumber
+                        </strong>
+
+                    </div>
+
+                    <div class="text-muted mt-1">
+
+                        Patient:
+                        @Model.PatientName
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn-modal-back"
+                        data-bs-dismiss="modal">
+
+                    Keep Request
+
+                </button>
+
+
+                <!--
+                    IMPORTANT:
+                    This button is outside the form,
+                    so form="cancelRequestForm" explicitly
+                    links it to the POST form.
+                -->
+                <button type="submit"
+                        form="cancelRequestForm"
+                        class="btn-modal-confirm"
+                        id="confirmCancelButton">
+
+                    <i class="fas fa-ban"></i>
+
+                    Yes, Cancel Request
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function() {
+
+                // ============================================
+                // GET PAGE ELEMENTS
+                // ============================================
+
+                const openModalButton =
+                    document.getElementById(
+                        "openCancelModalButton");
+
+                const confirmCancelButton =
+                    document.getElementById(
+                        "confirmCancelButton");
+
+                const reason =
+                    document.getElementById(
+                        "CancelReason");
+
+                const reasonCounter =
+                    document.getElementById(
+                        "cancelReasonCounter");
+
+                const reasonCharacterCount =
+                    document.getElementById(
+                        "cancelReasonCharacterCount");
+
+                const modalElement =
+                    document.getElementById(
+                        "cancelConfirmationModal");
+
+
+                // ============================================
+                // SAFETY CHECK
+                // ============================================
+
+                if (!openModalButton ||
+                    !confirmCancelButton ||
+                    !reason ||
+                    !reasonCounter ||
+                    !reasonCharacterCount ||
+                    !modalElement) {
+
+                    return;
+                }
+
+
+                // Live character counter, including spaces and punctuation.
+                // The same 500-character limit is enforced by maxlength.
+                const updateReasonCharacterCount = function () {
+                    const count = reason.value.length;
+                    reasonCharacterCount.textContent = String(count);
+                    reasonCounter.classList.toggle("is-at-limit", count >= 500);
+                };
+
+                // Also handles saved form values returned after server validation.
+                updateReasonCharacterCount();
+
+                // ============================================
+                // CREATE BOOTSTRAP MODAL
+                // ============================================
+
+                const cancelModal =
+                    new bootstrap.Modal(
+                        modalElement);
+
+
+                // ============================================
+                // OPEN CONFIRMATION
+                // ============================================
+
+                openModalButton.addEventListener(
+                    "click",
+                    function() {
+
+                        const reasonValue =
+                            reason.value.trim();
+
+
+                        // ------------------------------------
+                        // Reason is required before modal opens
+                        // ------------------------------------
+
+                        if (reasonValue.length === 0) {
+
+                            reason.classList.add(
+                                "is-invalid");
+
+                            reason.focus();
+
+                            return;
+                        }
+
+
+                        reason.classList.remove(
+                            "is-invalid");
+
+
+                        cancelModal.show();
+                    });
+
+
+                // ============================================
+                // REMOVE INVALID STATE WHILE USER TYPES
+                // ============================================
+
+                reason.addEventListener(
+                    "input",
+                    function() {
+
+                        updateReasonCharacterCount();
+
+                        if (reason.value.trim().length > 0) {
+
+                            reason.classList.remove(
+                                "is-invalid");
+                        }
+                    });
+
+
+                // ============================================
+                // CONFIRMATION BUTTON
+                // ============================================
+
+                confirmCancelButton.addEventListener(
+                    "click",
+                    function() {
+
+                        // The actual submission is handled by:
+                        //
+                        // type="submit"
+                        // form="cancelRequestForm"
+                        //
+                        // So JavaScript does NOT manually submit
+                        // the form anymore.
+
+                        confirmCancelButton.innerHTML =
+                            `
+                                    <span class="spinner-border
+                                                 spinner-border-sm"
+                                          role="status"
+                                          aria-hidden="true">
+                                    </span>
+
+                                    Cancelling...
+                                    `;
+
+                    });
+
+            });
+
+    </script>
+
+}

@@ -1,0 +1,604 @@
+﻿@model AdminDashboardViewModel
+<partial name="_AdminConsistencyStyles" />
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<style>
+    :root {
+        /* Brand */
+        --crimson: #b52b49;
+        --crimson-dark: #94223b;
+        --crimson-light: #c93044;
+        --crimson-tint: rgba(181, 43, 73, 0.12);
+        --crimson-tint-soft: rgba(181, 43, 73, 0.06);
+        --crimson-tint-border: rgba(181, 43, 73, 0.15);
+        /* Neutrals */
+        --card-white: #ffffff;
+        --border-light: #e5e7eb;
+        --background-gray: #f8f9fa;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        /* Semantic — for activity badges only */
+        --state-info: #2874a6;
+        --state-info-tint: rgba(40, 116, 166, 0.12);
+        --state-success: #059669;
+        --state-success-tint: rgba(5, 150, 105, 0.12);
+        --state-danger: #b91c1c;
+        --state-danger-tint: rgba(185, 28, 28, 0.12);
+        --state-violet: #6d28d9;
+        --state-violet-tint: rgba(109, 40, 217, 0.12);
+        --state-neutral: #6b7280;
+        --state-neutral-tint: rgba(107, 114, 128, 0.12);
+    }
+
+    /* ============================================ */
+    /* PAGE HEADER                                  */
+    /* ============================================ */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+        .page-header h4 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .page-header h4 i {
+                color: var(--crimson);
+            }
+
+    .header-time-badge {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* ============================================ */
+    /* STAT CARDS — unified crimson                 */
+    /* ============================================ */
+    .stat-card {
+        cursor: pointer;
+        transition: all 0.25s ease;
+        text-decoration: none;
+        display: block;
+        color: inherit;
+        background: var(--card-white);
+        border-radius: 16px;
+        border: 1px solid var(--border-light);
+        padding: 20px;
+        height: 100%;
+        overflow: hidden;
+        position: relative;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(181, 43, 73, 0.12);
+            border-color: var(--crimson);
+            color: inherit;
+        }
+
+    /* One stripe for all four */
+    .stat-card-accent {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: var(--crimson);
+    }
+
+    .stat-card-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .stat-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--crimson);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .stat-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        line-height: 1;
+        margin-bottom: 6px;
+    }
+
+    .stat-meta {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+        .stat-meta .up {
+            color: var(--state-success);
+            font-weight: 500;
+        }
+
+    .stat-icon {
+        font-size: 2.2rem;
+        opacity: 0.15;
+        transition: opacity 0.25s ease;
+        color: var(--crimson);
+    }
+
+    .stat-card:hover .stat-icon {
+        opacity: 0.35;
+    }
+
+    .click-hint {
+        color: var(--crimson);
+        font-size: 0.72rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 10px;
+        opacity: 0;
+        transform: translateX(-4px);
+        transition: all 0.25s ease;
+    }
+
+    .stat-card:hover .click-hint {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    /* ============================================ */
+    /* PANEL CARDS                                  */
+    /* ============================================ */
+    .panel-card {
+        background: var(--card-white);
+        border-radius: 16px;
+        border: 1px solid var(--border-light);
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .panel-header {
+        padding: 16px 20px;
+        border-bottom: 2px solid var(--crimson);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+        .panel-header h6 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .panel-header h6 i {
+                color: var(--crimson);
+            }
+
+        .panel-header p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin: 4px 0 0 0;
+        }
+
+    .panel-body {
+        padding: 20px;
+    }
+
+    /* ============================================ */
+    /* RECENT ACTIVITY TABLE                        */
+    /* ============================================ */
+    .activity-table {
+        width: 100%;
+        margin: 0;
+    }
+
+        .activity-table thead th {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            padding: 8px 10px;
+            border-bottom: 2px solid var(--border-light);
+        }
+
+        .activity-table tbody td {
+            padding: 12px 10px;
+            font-size: 0.82rem;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+        }
+
+        .activity-table tbody tr:hover {
+            background: var(--background-gray);
+        }
+
+        .activity-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+    /* ============================================ */
+    /* ACTIVITY BADGES — semantic per entity type   */
+    /* These ARE different types of activity,       */
+    /* so the colours carry meaning.                */
+    /* ============================================ */
+    .activity-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    /* Condition = info blue (clinical, informational) */
+    .badge-condition {
+        background: var(--state-info-tint);
+        color: var(--state-info);
+    }
+
+    /* Allergy = danger red (semantically appropriate) */
+    .badge-allergy {
+        background: var(--state-danger-tint);
+        color: var(--state-danger);
+    }
+
+    /* Medication = success green (treatment, positive) */
+    .badge-medication {
+        background: var(--state-success-tint);
+        color: var(--state-success);
+    }
+
+    /* Patient = violet (identity, unique) */
+    .badge-patient {
+        background: var(--state-violet-tint);
+        color: var(--state-violet);
+    }
+
+    /* Default / unknown */
+    .badge-default {
+        background: var(--state-neutral-tint);
+        color: var(--state-neutral);
+    }
+
+    .entity-name {
+        font-weight: 500;
+        color: var(--text-dark);
+    }
+
+    .time-col {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+
+    /* ============================================ */
+    /* EMPTY STATE                                  */
+    /* ============================================ */
+    .empty-activity {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-muted);
+    }
+
+        .empty-activity i {
+            font-size: 2.5rem;
+            color: var(--crimson);
+            opacity: 0.3;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+    /* ============================================ */
+    /* RESPONSIVE                                   */
+    /* ============================================ */
+    @@media (max-width: 768px) {
+        .stat-value {
+            font-size: 1.4rem;
+        }
+
+        .stat-icon {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>
+            <i class="fas fa-shield-alt"></i> Admin Dashboard
+        </h1>
+        <span class="header-time-badge">
+            <i class="fas fa-clock"></i> @DateTime.Now.ToString("dd MMM yyyy HH:mm")
+        </span>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- STAT CARDS — unified crimson                 -->
+    <!-- ============================================ -->
+    <div class="row g-4 mb-4">
+        <!-- Conditions Card -->
+        <div class="col-xl-3 col-md-6">
+            <a asp-action="ManageConditions" class="stat-card">
+                <div class="stat-card-accent"></div>
+                <div class="stat-card-content">
+                    <div class="flex-grow-1">
+                        <div class="stat-label">
+                            <i class="fas fa-notes-medical"></i> Conditions
+                        </div>
+                        <div class="stat-value">@Model.TotalConditions</div>
+                        <div class="stat-meta">
+                            <span class="up">
+                                <i class="fas fa-arrow-up"></i> +@Model.NewConditionsThisMonth
+                            </span>
+                            this month
+                        </div>
+                        <div class="click-hint">
+                            <i class="fas fa-arrow-right"></i> Click to manage
+                        </div>
+                    </div>
+                    <i class="fas fa-notes-medical stat-icon"></i>
+                </div>
+            </a>
+        </div>
+
+        <!-- Allergies Card -->
+        <div class="col-xl-3 col-md-6">
+            <a asp-action="ManageAllergies" class="stat-card">
+                <div class="stat-card-accent"></div>
+                <div class="stat-card-content">
+                    <div class="flex-grow-1">
+                        <div class="stat-label">
+                            <i class="fas fa-allergies"></i> Allergies
+                        </div>
+                        <div class="stat-value">@Model.TotalAllergies</div>
+                        <div class="stat-meta">
+                            <span class="up">
+                                <i class="fas fa-arrow-up"></i> +@Model.NewAllergiesThisMonth
+                            </span>
+                            this month
+                        </div>
+                        <div class="click-hint">
+                            <i class="fas fa-arrow-right"></i> Click to manage
+                        </div>
+                    </div>
+                    <i class="fas fa-allergies stat-icon"></i>
+                </div>
+            </a>
+        </div>
+
+        <!-- Medications Card -->
+        <div class="col-xl-3 col-md-6">
+            <a asp-action="ManageMedications" class="stat-card">
+                <div class="stat-card-accent"></div>
+                <div class="stat-card-content">
+                    <div class="flex-grow-1">
+                        <div class="stat-label">
+                            <i class="fas fa-pills"></i> Medications
+                        </div>
+                        <div class="stat-value">@Model.TotalMedications</div>
+                        <div class="stat-meta">
+                            <span class="up">
+                                <i class="fas fa-arrow-up"></i> +@Model.NewMedicationsThisMonth
+                            </span>
+                            this month
+                        </div>
+                        <div class="click-hint">
+                            <i class="fas fa-arrow-right"></i> Click to manage
+                        </div>
+                    </div>
+                    <i class="fas fa-pills stat-icon"></i>
+                </div>
+            </a>
+        </div>
+
+        <!-- Suburbs Card -->
+        <div class="col-xl-3 col-md-6">
+            <a asp-controller="Location" asp-action="Index" class="stat-card">
+                <div class="stat-card-accent"></div>
+                <div class="stat-card-content">
+                    <div class="flex-grow-1">
+                        <div class="stat-label">
+                            <i class="fas fa-map-pin"></i> Suburbs
+                        </div>
+                        <div class="stat-value">@Model.TotalSuburbs</div>
+                        <div class="stat-meta">
+                            <i class="fas fa-map-marked-alt"></i>
+                            Gqeberha region
+                        </div>
+                        <div class="click-hint">
+                            <i class="fas fa-arrow-right"></i> Click to manage
+                        </div>
+                    </div>
+                    <i class="fas fa-map-pin stat-icon"></i>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- CHART + ACTIVITY                              -->
+    <!-- ============================================ -->
+    <div class="row g-4">
+        <!-- Chart Panel -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <h6>
+                            <i class="fas fa-chart-bar"></i> Patients by Medical Category
+                        </h6>
+                        <p>Unique patients with active records in each category. Patients can appear in more than one category; do not add these counts together.</p>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    @if (Model.CategoryCounts != null && Model.CategoryCounts.Any())
+                    {
+                        <div style="position:relative;height:@(Math.Max(280, Model.CategoryCounts.Count * 38))px">
+                            <canvas id="categoryChart" role="img" aria-label="Unique patient counts by medical category"></canvas>
+                        </div>
+                        <details class="mt-3">
+                            <summary>View counts as a table</summary>
+                            <table class="table">
+                                <thead><tr><th scope="col">Catalogue</th><th scope="col">Category</th><th scope="col">Patients</th></tr></thead>
+                                <tbody>
+                                    @foreach (var item in Model.CategoryCounts)
+                                    {
+                                        <tr><td>@item.CategoryType</td><td>@item.CategoryName</td><td>@item.Count</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </details>
+                    }
+                    else
+                    {
+                        <div class="empty-activity">
+                            <i class="fas fa-chart-bar"></i>
+                            <h6 class="mb-2">No data yet</h6>
+                            <p class="mb-0">Patient medical data will appear here once patients register.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity Panel -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <h6>
+                            <i class="fas fa-clock"></i> Recent Activity
+                        </h6>
+                        <p>Latest updates across your system</p>
+                    </div>
+                </div>
+                <div class="panel-body" style="padding: 12px 20px;">
+                    @if (Model.RecentActivities != null && Model.RecentActivities.Any())
+                    {
+                        <table class="activity-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Activity</th>
+                                    <th scope="col">User</th>
+                                    <th class="text-end" scope="col">When</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var activity in Model.RecentActivities.Take(6))
+                                {
+                                    var badgeClass = activity.Activity.Contains("Condition") ? "badge-condition"
+                                    : activity.Activity.Contains("Allergy") ? "badge-allergy"
+                                    : activity.Activity.Contains("Medication") ? "badge-medication"
+                                    : activity.Activity.Contains("Patient") ? "badge-patient"
+                                    : "badge-default";
+                                    var iconClass = activity.Activity.Contains("Condition") ? "fa-notes-medical"
+                                    : activity.Activity.Contains("Allergy") ? "fa-allergies"
+                                    : activity.Activity.Contains("Medication") ? "fa-pills"
+                                    : activity.Activity.Contains("Patient") ? "fa-user-injured"
+                                    : "fa-circle";
+
+                                    <tr>
+                                        <td>
+                                            <span class="activity-badge @badgeClass">
+                                                <i class="fas @iconClass"></i> @activity.Activity
+                                            </span>
+                                            <div class="entity-name">@activity.EntityName</div>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">@activity.User</small>
+                                        </td>
+                                        <td class="time-col text-end">
+                                            @activity.Timestamp.ToString("dd MMM HH:mm")
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="empty-activity">
+                            <i class="fas fa-clock"></i>
+                            <h6 class="mb-2">No recent activity</h6>
+                            <p class="mb-0">Activities will show here as users interact with the system.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        @if (Model.CategoryCounts != null && Model.CategoryCounts.Any())
+        {
+                <text>
+                if (window.Chart) {
+                    new Chart(document.getElementById('categoryChart'), {
+                        type: 'bar',
+                        data: {
+                            labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryCounts.Select(c => c.CategoryType + " — " + c.CategoryName))),
+                            datasets: [{
+                                label: 'Unique patients',
+                                data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryCounts.Select(c => c.Count))),
+                                backgroundColor: '#b52b49', hoverBackgroundColor: '#94223b',
+                                borderRadius: 4, maxBarThickness: 24
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                            scales: {
+                                x: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Unique patients (counts overlap)' } },
+                                y: { grid: { display: false } }
+                            },
+                            plugins: { legend: { display: false }, tooltip: { backgroundColor: '#383237' } }
+                        }
+                    });
+                }
+                </text>
+        }
+    </script>
+}

@@ -1,0 +1,491 @@
+﻿@model NMHL.Models.ViewModels.DoctorAddPatientConditionViewModel
+
+@{
+    ViewData["Title"] = "Add Medical Condition";
+}
+
+<style>
+    /* Scoped to this page to avoid changing other Doctor views. */
+    .doctor-condition-page {
+        --condition-crimson: #a01e2d;
+        --condition-crimson-dark: #7a1522;
+        --condition-crimson-light: #c93044;
+        --condition-crimson-soft: rgba(160, 30, 45, 0.07);
+        --condition-border: #e5e7eb;
+        --condition-text: #1f2937;
+        --condition-muted: #6b7280;
+        padding: 1.5rem 0 2.5rem;
+    }
+
+    .doctor-condition-page .condition-content {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .doctor-condition-page .condition-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.3rem;
+    }
+
+    .doctor-condition-page .condition-page-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        color: var(--condition-text);
+        font-size: 1.3rem;
+        font-weight: 700;
+    }
+
+    .doctor-condition-page .condition-page-title i,
+    .doctor-condition-page .condition-section-title i {
+        color: var(--condition-crimson);
+    }
+
+    .doctor-condition-page .condition-page-subtitle {
+        margin: 5px 0 0;
+        color: var(--condition-muted);
+        font-size: 0.81rem;
+    }
+
+    .doctor-condition-page .condition-back,
+    .doctor-condition-page .condition-cancel {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 14px;
+        border: 1px solid var(--condition-border);
+        border-radius: 9px;
+        background: #fff;
+        color: var(--condition-muted);
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .doctor-condition-page .condition-back:hover,
+    .doctor-condition-page .condition-cancel:hover {
+        color: var(--condition-crimson);
+        background: var(--condition-crimson-soft);
+    }
+
+    .doctor-condition-page .condition-card {
+        background: #fff;
+        border: 1px solid var(--condition-border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .doctor-condition-page .condition-card-header {
+        padding: 1rem 1.4rem;
+        border-bottom: 1px solid var(--condition-border);
+        background: linear-gradient(90deg, var(--condition-crimson-soft), #fff);
+    }
+
+    .doctor-condition-page .condition-card-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0;
+        color: var(--condition-text);
+        font-size: 0.96rem;
+        font-weight: 700;
+    }
+
+    .doctor-condition-page .condition-card-title i {
+        color: var(--condition-crimson);
+    }
+
+    .doctor-condition-page .condition-card-description {
+        margin: 5px 0 0;
+        color: var(--condition-muted);
+        font-size: 0.76rem;
+    }
+
+    .doctor-condition-page .condition-card-body {
+        padding: 1.5rem 1.4rem 0;
+    }
+
+    .doctor-condition-page .condition-section {
+        padding-bottom: 1.4rem;
+        margin-bottom: 1.4rem;
+        border-bottom: 1px solid var(--condition-border);
+    }
+
+    .doctor-condition-page .condition-section:last-child {
+        margin-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .doctor-condition-page .condition-section-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 1rem;
+        color: var(--condition-text);
+        font-size: 0.87rem;
+        font-weight: 700;
+    }
+
+    .doctor-condition-page .form-label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--condition-text);
+        font-size: 0.79rem;
+        font-weight: 600;
+    }
+
+    .doctor-condition-page .required-indicator {
+        color: var(--condition-crimson);
+    }
+
+    .doctor-condition-page .form-select,
+    .doctor-condition-page .form-control {
+        width: 100%;
+        min-height: 40px;
+        padding: 9px 11px;
+        border: 1px solid #d9dde3;
+        border-radius: 9px;
+        background-color: #fff;
+        color: var(--condition-text);
+        font-size: 0.83rem;
+    }
+
+    .doctor-condition-page .form-select:focus,
+    .doctor-condition-page .form-control:focus {
+        border-color: rgba(160, 30, 45, 0.55);
+        box-shadow: 0 0 0 0.18rem rgba(160, 30, 45, 0.10);
+    }
+
+    .doctor-condition-page .form-select:disabled {
+        background-color: #f3f4f6;
+        color: var(--condition-muted);
+    }
+
+    .doctor-condition-page textarea.form-control {
+        min-height: 80px;
+        resize: vertical;
+    }
+
+    .doctor-condition-page .field-hint {
+        display: block;
+        margin-top: 5px;
+        color: var(--condition-muted);
+        font-size: 0.72rem;
+    }
+
+    .doctor-condition-page .text-danger {
+        font-size: 0.74rem;
+    }
+
+    .doctor-condition-page .condition-card-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        padding: 1.1rem 1.4rem;
+        border-top: 1px solid var(--condition-border);
+        background: #fff;
+    }
+
+    .doctor-condition-page .condition-submit {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 19px;
+        border: 0;
+        border-radius: 9px;
+        background: linear-gradient(135deg, var(--condition-crimson-dark), var(--condition-crimson-light));
+        color: #fff;
+        font-size: 0.82rem;
+        font-weight: 600;
+        box-shadow: 0 2px 6px rgba(160, 30, 45, 0.20);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .doctor-condition-page .condition-submit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(160, 30, 45, 0.28);
+    }
+
+    @@media (max-width: 767.98px) {
+        .doctor-condition-page .condition-card-body {
+            padding: 1.2rem 1rem 0;
+        }
+
+        .doctor-condition-page .condition-card-header,
+        .doctor-condition-page .condition-card-footer {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .doctor-condition-page .condition-back {
+            width: 100%;
+        }
+
+        .doctor-condition-page .condition-card-footer {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .doctor-condition-page .condition-cancel,
+        .doctor-condition-page .condition-submit {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container-fluid doctor-condition-page">
+    <div class="condition-content">
+        <!-- Header -->
+        <div class="condition-page-header">
+            <div>
+                <h4 class="condition-page-title">
+                    <i class="fas fa-notes-medical" aria-hidden="true"></i>
+                    Add Medical Condition
+                </h4>
+                <p class="condition-page-subtitle">
+                    Record a known medical condition in the patient's medical history.
+                </p>
+            </div>
+
+            <a asp-controller="Doctor"
+               asp-action="PatientDetails"
+               asp-route-id="@Model.PatientId"
+               class="condition-back">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                Patient Record
+            </a>
+        </div>
+
+        <form asp-controller="Doctor" asp-action="AddCondition" method="post">
+            @Html.AntiForgeryToken()
+            <input asp-for="PatientId" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="condition-card">
+                <div class="condition-card-header">
+                    <h5 class="condition-card-title">
+                        <i class="fas fa-stethoscope" aria-hidden="true"></i>
+                        Condition Details
+                    </h5>
+                    <p class="condition-card-description">
+                        Select a condition from the catalogue and enter the diagnosis date.
+                    </p>
+                </div>
+
+                <div class="condition-card-body">
+                    <!-- Condition category and selected medical condition -->
+                    <section class="condition-section" aria-labelledby="condition-information-heading">
+                        <h6 id="condition-information-heading" class="condition-section-title">
+                            <i class="fas fa-list-alt" aria-hidden="true"></i>
+                            Condition Information
+                        </h6>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label asp-for="CategoryConditionId" class="form-label">
+                                    Condition Category <span class="required-indicator">*</span>
+                                </label>
+                                <select asp-for="CategoryConditionId"
+                                        id="conditionCategory"
+                                        class="form-select">
+                                    <option value="">-- Select Category --</option>
+                                    @if (ViewBag.ConditionCategories != null)
+                                    {
+                                        foreach (var category in ViewBag.ConditionCategories)
+                                        {
+                                            <option value="@category.CategoryConditionId">@category.CategoryName</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="CategoryConditionId" class="text-danger"></span>
+                                <small class="field-hint">Choose a category to see its medical conditions.</small>
+                            </div>
+
+                            <div class="col-md-8">
+                                <label asp-for="ConditionId" class="form-label">
+                                    Medical Condition <span class="required-indicator">*</span>
+                                </label>
+                                <select asp-for="ConditionId"
+                                        id="conditionSelect"
+                                        class="form-select">
+                                    <option value="">
+                                        @(Model.CategoryConditionId.HasValue
+                                            ? "-- Select Medical Condition --"
+                                            : "-- Select a category first --")
+                                    </option>
+                                    @if (ViewBag.Conditions != null)
+                                    {
+                                        foreach (var condition in ViewBag.Conditions)
+                                        {
+                                            <option value="@condition.ConditionId">@condition.ConditionName</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="ConditionId" class="text-danger"></span>
+                                <small class="field-hint" id="conditionLoadMessage" aria-live="polite">
+                                    Conditions are displayed alphabetically for the selected category.
+                                </small>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Diagnosis date -->
+                    <section class="condition-section" aria-labelledby="condition-diagnosis-heading">
+                        <h6 id="condition-diagnosis-heading" class="condition-section-title">
+                            <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                            Diagnosis Information
+                        </h6>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="DiagnosisDate" class="form-label">
+                                    Diagnosis Date <span class="required-indicator">*</span>
+                                </label>
+                                <input asp-for="DiagnosisDate"
+                                       type="date"
+                                       class="form-control"
+                                       max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="DiagnosisDate" class="text-danger"></span>
+                                <small class="field-hint">Enter the date the condition was diagnosed. Future dates are not allowed.</small>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="condition-card-footer">
+                    <a asp-controller="Doctor"
+                       asp-action="PatientDetails"
+                       asp-route-id="@Model.PatientId"
+                       class="condition-cancel">Cancel</a>
+                    <button type="submit" class="condition-submit">
+                        <i class="fas fa-save" aria-hidden="true"></i>
+                        Add Condition
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const categorySelect = document.getElementById("conditionCategory");
+            const conditionSelect = document.getElementById("conditionSelect");
+            const conditionMessage = document.getElementById("conditionLoadMessage");
+            let currentRequest = null;
+
+            if (!categorySelect || !conditionSelect) return;
+
+            // Require the category to be selected before selecting a condition.
+            conditionSelect.disabled = !categorySelect.value;
+
+            categorySelect.addEventListener("change", async function () {
+                const categoryId = this.value;
+                if (currentRequest) currentRequest.abort();
+
+                conditionSelect.innerHTML = "";
+                conditionSelect.add(new Option(
+                    categoryId ? "-- Loading conditions --" : "-- Select a category first --", ""));
+                conditionSelect.disabled = true;
+
+                if (conditionMessage) {
+                    conditionMessage.textContent = categoryId
+                        ? "Loading medical conditions..."
+                        : "Choose a category to see its medical conditions.";
+                }
+
+                if (!categoryId) return;
+
+                currentRequest = new AbortController();
+                try {
+                    const response = await fetch(
+                        '@Url.Action("GetConditionsByCategory", "Doctor")'
+                            + '?categoryId=' + encodeURIComponent(categoryId),
+                        { signal: currentRequest.signal });
+
+                    if (!response.ok) throw new Error("Could not load medical conditions.");
+
+                    const conditions = await response.json();
+                    if (categorySelect.value !== categoryId) return;
+
+                    conditionSelect.innerHTML = "";
+                    conditionSelect.add(new Option("-- Select Medical Condition --", ""));
+                    conditions.forEach(function (condition) {
+                        conditionSelect.add(new Option(condition.name, condition.id));
+                    });
+                    conditionSelect.disabled = false;
+
+                    if (conditionMessage) {
+                        conditionMessage.textContent = conditions.length
+                            ? "Conditions are displayed alphabetically for the selected category."
+                            : "No medical conditions are available in this category.";
+                    }
+                } catch (error) {
+                    if (error.name === "AbortError") return;
+                    conditionSelect.innerHTML = "";
+                    conditionSelect.add(new Option("-- Unable to load conditions --", ""));
+                    if (conditionMessage) {
+                        conditionMessage.textContent = "Unable to load conditions. Try selecting the category again.";
+                    }
+                    console.error(error);
+                }
+            });
+        })();
+    </script>
+    <script>
+      // Convenience warning only. The controller still checks all duplicates on POST.
+      document.addEventListener("DOMContentLoaded", function () {
+        const dropdown = document.getElementById("conditionSelect");
+        const form = dropdown?.closest("form");
+        if (!dropdown || !form) return;
+        const save = form.querySelector('button[type="submit"]');
+        const warning = document.createElement("div");
+        warning.className = "alert alert-warning d-none mt-2";
+        warning.setAttribute("role", "status");
+        dropdown.insertAdjacentElement("afterend", warning);
+        let seq = 0;
+        async function checkExisting() {
+          const requestId = ++seq;
+          save.disabled = false;
+          warning.classList.add("d-none");
+          if (!dropdown.value) return;
+          try {
+            const qs = new URLSearchParams({
+              patientId: "@Model.PatientId", type: "Condition", catalogueItemId: dropdown.value
+            });
+            const response = await fetch('@Url.Action("CheckExistingClinicalRecord", "Doctor")' + '?' + qs);
+            if (!response.ok) return;
+            const data = await response.json();
+            if (requestId !== seq) return;
+            if (data.exists) {
+              save.disabled = true;
+              warning.classList.remove("d-none");
+              warning.textContent = "Already recorded for this patient (active or inactive). Use Patient Details to reactivate, restart, or add a clinical update.";
+              const link = document.createElement("a");
+              link.href = data.detailsUrl;
+              link.className = "d-block mt-2 fw-semibold";
+              link.textContent = "Open Patient Details";
+              warning.appendChild(link);
+            }
+          } catch (error) { console.warn("Duplicate lookup unavailable; server validation remains active.", error); }
+        }
+        dropdown.addEventListener("change", checkExisting);
+        if (dropdown.value) checkExisting();
+      });
+    </script>
+
+}

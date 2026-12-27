@@ -1,0 +1,131 @@
+﻿@model NMHL.Models.ViewModels.LaboratoryReportViewModel
+
+<article class="admin-report-document">
+    <header>
+        <p class="report-organisation">
+            HemaLab — Nelson Mandela Bay Haematology Diagnostic Laboratories
+        </p>
+        <h1>Medical Catalogue Report</h1>
+        <p>
+            <strong>Generated:</strong>
+            @Model.GeneratedAt.ToString("dd MMM yyyy HH:mm") (server local time)
+        </p>
+        <p><strong>Catalogue creation period:</strong> @Model.Period</p>
+        <p>
+            <strong>Catalogue:</strong> @Model.Filter.Catalogue |
+            <strong>Entry status:</strong> @Model.Filter.Status
+        </p>
+        <p><strong>Category:</strong> @Model.CategoryLabel | <strong>Included:</strong> @Model.DownloadScope</p>
+    </header>
+
+    <section>
+        <h2>Report Summary</h2>
+        <p>
+            <strong>@Model.Rows.Count</strong> catalogue entries |
+            <strong>@Model.CategoryCount</strong> categories |
+            <strong>@Model.ActiveCount</strong> active entries |
+            <strong>@(Model.Rows.Count - Model.ActiveCount)</strong> inactive entries
+        </p>
+        <p class="report-note">@Model.Description</p>
+        <p class="report-note">
+            Order: catalogue section, category, then entry name.
+            Patient counts must not be added together because a patient
+            can appear under several items.
+        </p>
+    </section>
+
+    @if (!Model.Rows.Any())
+    {
+        <section>
+            <h2>Report Results</h2>
+            <p>
+                No records found for the selected catalogue, status and date range.
+            </p>
+        </section>
+    }
+
+    @foreach (var catalogueGroup in Model.Rows.GroupBy(r => r.Section))
+    {
+        <section class="report-section">
+            <h2>@catalogueGroup.Key</h2>
+            <p class="report-note">
+                @catalogueGroup.Count() entries;
+                @catalogueGroup.Count(r => r.IsActive == true) active;
+                @catalogueGroup.Count(r => r.IsActive != true) inactive.
+            </p>
+
+            @foreach (var category in catalogueGroup.GroupBy(r => new { r.CategoryId, r.Category }))
+            {
+                <div class="report-category">
+                    <h3>
+                        @category.Key.Category (@category.Count() entries)
+                    </h3>
+
+                    <table>
+                        <colgroup>
+                            <col style="width:30%" />
+                            <col style="width:30%" />
+                            <col style="width:12%" />
+                            <col style="width:12%" />
+                            <col style="width:16%" />
+                        </colgroup>
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Entry</th>
+                                <th scope="col">Details</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Patients</th>
+                                <th scope="col">Created</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var row in category)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (ViewData["AllowReportSelection"] is true)
+                                        {
+                                            <label style="display:flex;align-items:center;gap:8px">
+                                                <input type="checkbox" name="selectedKeys" value="@row.EntryKey" class="report-entry-choice" style="width:18px;height:18px;accent-color:#B52B49" />
+                                                <strong>@row.Name</strong>
+                                            </label>
+                                        }
+                                        else
+                                        {
+                                            <strong>@row.Name</strong>
+                                        }
+                                        @if (!row.CategoryActive)
+                                        {
+                                            <small>Category inactive</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        @row.Value
+                                        @if (!string.IsNullOrWhiteSpace(row.Notes))
+                                        {
+                                            <small>@row.Notes</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        @(row.IsActive == true ? "Active" : "Inactive")
+                                    </td>
+                                    <td class="report-number">@row.PatientCount</td>
+                                    <td>@row.Date.ToString("dd MMM yyyy")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+
+    <footer>
+        <p>
+            End of report. Catalogue and patient counts reflect
+            the system at the time of generation.
+        </p>
+    </footer>
+</article>

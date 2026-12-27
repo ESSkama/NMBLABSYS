@@ -1,0 +1,71 @@
+@model NMHL.Models.ViewModels.DoctorClinicalEntryEditViewModel
+@{
+    ViewData["Title"] = "Edit " + Model.RecordType;
+}
+<style>
+    .clinical-edit-page{--crimson:#a01e2d;max-width:1000px;margin:0 auto;padding:1.5rem 0 3rem}
+    .clinical-edit-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden}
+    .clinical-edit-head{padding:1rem 1.2rem;border-bottom:1px solid #e5e7eb;background:linear-gradient(90deg,rgba(160,30,45,.07),#fff)}
+    .clinical-edit-content{padding:1.2rem}
+    .clinical-edit-page .form-label{font-weight:600;font-size:.8rem}
+    .clinical-edit-page .form-control,.clinical-edit-page .form-select{font-size:.85rem;border-radius:8px}
+    .clinical-edit-page .btn-clinical-save{background:var(--crimson);color:white;font-weight:600;border:0;border-radius:8px;padding:9px 18px}
+    .clinical-edit-page .btn-clinical-save:hover{background:#7a1522;color:#fff}
+</style>
+<div class="container-fluid clinical-edit-page">
+    <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
+        <h4 class="mb-0" style="font-size:1.25rem"><i class="fas fa-pen me-2" style="color:#a01e2d"></i>Edit @Model.RecordType</h4>
+        <a asp-controller="Doctor" asp-action="PatientDetails" asp-route-id="@Model.PatientId" class="btn btn-outline-secondary btn-sm">Back to Patient</a>
+    </div>
+    <div class="clinical-edit-card">
+        <div class="clinical-edit-head">
+            <strong>@Model.ItemName</strong>
+            <div class="small text-muted mt-1">Correct your previously recorded details. The original item cannot be changed; earlier values remain in the audit history.</div>
+        </div>
+        <div class="clinical-edit-content">
+            <form asp-controller="Doctor" asp-action="EditDoctorClinicalEntry" method="post"
+                  onsubmit="return confirm('Save these changes to the clinical record? Previous values will be retained in the audit history.');">
+                @Html.AntiForgeryToken()
+                <input asp-for="EntryId" type="hidden" />
+                <div asp-validation-summary="All" class="text-danger small"></div>
+                <div class="row g-3">
+                    @if (Model.RecordType == "Condition")
+                    {
+                        <div class="col-md-6"><label asp-for="EffectiveDate" class="form-label">Diagnosis Date</label>
+                            <input asp-for="EffectiveDate" type="date" class="form-control" required />
+                            <span asp-validation-for="EffectiveDate" class="text-danger small"></span></div>
+                        <div class="col-12"><label asp-for="Notes" class="form-label">Clinical Notes</label>
+                            <textarea asp-for="Notes" rows="4" class="form-control"></textarea>
+                            <span asp-validation-for="Notes" class="text-danger small"></span></div>
+                    }
+                    else if (Model.RecordType == "Allergy")
+                    {
+                        <div class="col-md-6"><label asp-for="Severity" class="form-label">Severity</label>
+                            <select asp-for="Severity" asp-items="Html.GetEnumSelectList<NMHL.Models.AllergySeverity>()" class="form-select" required></select>
+                            <span asp-validation-for="Severity" class="text-danger small"></span></div>
+                        <div class="col-md-6"><label asp-for="FirstReactionDate" class="form-label">First Reaction Date</label>
+                            <input asp-for="FirstReactionDate" type="date" class="form-control" />
+                            <span asp-validation-for="FirstReactionDate" class="text-danger small"></span></div>
+                        <div class="col-12"><label asp-for="ReactionDescription" class="form-label">Reaction Description</label>
+                            <textarea asp-for="ReactionDescription" rows="4" class="form-control"></textarea>
+                            <span asp-validation-for="ReactionDescription" class="text-danger small"></span></div>
+                    }
+                    else if (Model.RecordType == "Medication")
+                    {
+                        <div class="col-md-6"><label asp-for="Dosage" class="form-label">Dosage</label><input asp-for="Dosage" class="form-control" required /></div>
+                        <div class="col-md-6"><label asp-for="Frequency" class="form-label">Frequency</label><input asp-for="Frequency" class="form-control" required /></div>
+                        <div class="col-md-6"><label asp-for="Timing" class="form-label">Timing</label><input asp-for="Timing" class="form-control" required /></div>
+                        <div class="col-md-6"><label asp-for="StartDate" class="form-label">Start Date</label><input asp-for="StartDate" type="date" class="form-control" required /></div>
+                        <div class="col-md-6"><label asp-for="EndDate" class="form-label">End Date (optional)</label><input asp-for="EndDate" type="date" class="form-control" /></div>
+                        <div class="col-12"><label asp-for="Notes" class="form-label">Doctor's Notes</label><textarea asp-for="Notes" rows="4" class="form-control"></textarea></div>
+                    }
+                </div>
+                <div class="d-flex justify-content-end gap-2 pt-3 mt-3 border-top">
+                    <a asp-controller="Doctor" asp-action="PatientDetails" asp-route-id="@Model.PatientId" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn-clinical-save"><i class="fas fa-check me-1"></i> Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

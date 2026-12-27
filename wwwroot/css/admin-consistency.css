@@ -1,0 +1,941 @@
+﻿/* HemaLab Admin: one visual system, explicit action semantics.
+   Scoped to Admin so shared Patient/Doctor/Technician views retain their styling. */
+body.admin-theme .app-content {
+    --admin-brand: #b93655;
+    --admin-brand-dark: #a02e49;
+    --admin-brand-tint: #fff3f6;
+    --admin-ink: #393438;
+    --admin-muted: #696168;
+    --admin-border: #e9e2e5;
+    --admin-surface: #fff;
+    --admin-primary: #b93655;
+    --admin-primary-hover: #a02e49;
+    --admin-success: #267345;
+    --admin-success-hover: #166534;
+    --admin-warning: #854d0e;
+    --admin-danger: #b42332;
+    color: var(--admin-ink);
+    background: #f8f6f7;
+    font-size: .9375rem;
+    line-height: 1.55;
+}
+
+    body.admin-theme .app-content :is(.container,.container-fluid,.subsystem-page,.hl-reports) {
+        width: 100%;
+        max-width: none
+    }
+
+    body.admin-theme .app-content :is(.page-header,.workspace-page-header,.hl-report-hero) {
+        background: #fcfafb !important;
+        background-image: none !important;
+        color: var(--admin-ink) !important;
+        border: 1px solid var(--admin-border) !important;
+        border-left: 4px solid var(--admin-brand) !important;
+        border-radius: 14px !important;
+        padding: 20px 24px !important;
+        margin: 0 0 24px !important;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        box-shadow: none !important;
+    }
+
+    body.admin-theme .app-content .hl-report-hero {
+        display: block
+    }
+
+    body.admin-theme .app-content :is(.page-header,.workspace-page-header,.hl-report-hero) :is(h1,h2,h3,h4,h5,h6,.page-title) {
+        color: var(--admin-ink) !important;
+        background: none !important;
+        font-size: 1.65rem !important;
+        font-weight: 700 !important;
+        line-height: 1.25 !important;
+        letter-spacing: -.025em !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+
+    body.admin-theme .app-content :is(.page-header,.workspace-page-header,.hl-report-hero) :is(p,.page-subtitle,.breadcrumb-custom,.breadcrumb-custom i) {
+        color: var(--admin-muted) !important;
+        font-size: .875rem !important;
+        margin-top: 6px;
+    }
+
+    body.admin-theme .app-content :is(.page-header,.workspace-page-header) a:not(.admin-action) {
+        color: var(--admin-primary) !important
+    }
+
+    body.admin-theme .app-content :is(.hl-eyebrow,.form-section-title) {
+        color: var(--admin-muted) !important
+    }
+
+    body.admin-theme .app-content .hl-eyebrow {
+        display: block;
+        font-size: .7rem;
+        letter-spacing: .1em;
+        margin-bottom: 8px
+    }
+
+    body.admin-theme .app-content :is(.hl-hero-mark,.header-icon,.title-icon) {
+        color: var(--admin-brand) !important;
+        background: var(--admin-brand-tint) !important;
+        box-shadow: none !important
+    }
+
+    body.admin-theme .app-content .hl-hero-mark {
+        opacity: .12 !important
+    }
+
+    body.admin-theme .app-content :is(.card-header-custom,.master-panel-header,.panel-header,.recycle-header,.recent-panel-header,.modal-header,.modal-header-custom) {
+        background: #fcfafb !important;
+        background-image: none !important;
+        color: var(--admin-ink) !important;
+        border-bottom: 1px solid var(--admin-border) !important;
+        padding: 18px 24px !important;
+    }
+
+        body.admin-theme .app-content :is(.card-header-custom,.master-panel-header,.panel-header,.recycle-header,.recent-panel-header,.modal-header,.modal-header-custom)
+        :is(h1,h2,h3,h4,h5,h6,p,.header-subtitle,.master-panel-title,.panel-title,.section-title) {
+            color: var(--admin-ink) !important;
+            background: none !important;
+        }
+
+    body.admin-theme .app-content :is(.section-title,.form-section-title,.master-panel-title,.panel-title,.modal-title,.modal-header h5,.modal-header-custom h5,.panel-header h6) {
+        font-size: 1.05rem !important;
+        font-weight: 700 !important;
+        line-height: 1.35 !important;
+        letter-spacing: 0 !important;
+        margin: 0;
+    }
+
+    body.admin-theme .app-content .form-section-title {
+        padding-bottom: 10px;
+        margin: 0 0 18px;
+        border-bottom: 1px solid #f0eaed
+    }
+
+        body.admin-theme .app-content .form-section-title i {
+            color: var(--admin-brand) !important
+        }
+
+    body.admin-theme .app-content :is(.form-card,.profile-card,.master-panel,.panel-card,.list-card,.summary-panel,.recycle-panel,.workspace-card,.stat-card) {
+        border: 1px solid var(--admin-border) !important;
+        border-radius: 14px !important;
+        background: #fff !important;
+        box-shadow: 0 3px 12px rgb(48 42 46 / 3%) !important;
+    }
+
+    body.admin-theme .app-content :is(.form-card,.profile-card,.workspace-form) {
+        max-width: none;
+        width: 100%
+    }
+
+    body.admin-theme .app-content :is(.card-body-custom,.panel-body,.workspace-card) {
+        padding: 24px
+    }
+
+    body.admin-theme .app-content :is(.header-count,.header-time-badge,.master-panel-count,.profile-avatar,.stat-icon) {
+        background: #faf8f9 !important;
+        color: var(--admin-muted) !important;
+        border-color: var(--admin-border) !important;
+        box-shadow: none !important;
+    }
+
+    body.admin-theme .app-content .profile-avatar {
+        background: var(--admin-brand-tint) !important;
+        color: var(--admin-brand) !important
+    }
+
+    body.admin-theme .app-content .card-header-text h1 {
+        font-size: 1.65rem !important;
+        font-weight: 700 !important
+    }
+
+    body.admin-theme .app-content :is(.stat-label,.stat-sub,.stat-meta,.text-muted,.field-hint,.category-desc) {
+        color: var(--admin-muted) !important
+    }
+
+    body.admin-theme .app-content :is(.stat-card,.category-item,.master-item):hover {
+        transform: none !important;
+        box-shadow: none !important
+    }
+
+    body.admin-theme .app-content :is(.category-item.active,.master-item.active,.category-card.active) {
+        background: #fff3f6 !important;
+        border-color: #dfb4bf !important;
+        color: #a02e49 !important;
+    }
+
+    body.admin-theme .app-content :is(.badge-category,.badge-condition,.badge-allergy,.badge-medication,.badge-form,.category-badge,.count-badge,.count-pill,.form-badge,.badge-crimson) {
+        background: #f3f0f2 !important;
+        color: #655c62 !important;
+        border: 1px solid #e3dce0;
+        font-weight: 600;
+    }
+
+    body.admin-theme .app-content :is(.badge.bg-success,.badge-success,.status-active) {
+        background: #e9f5ee !important;
+        color: #166534 !important
+    }
+
+    body.admin-theme .app-content :is(.badge.bg-secondary,.badge-secondary,.status-inactive) {
+        background: #f3f0f2 !important;
+        color: #655c62 !important
+    }
+    /* Shared sizing and predictable alignment. Existing IDs/classes remain for scripts. */
+    body.admin-theme .app-content :is(a,button).admin-action,
+    body.admin-theme .app-content :is(.btn-add,.btn-crimson,.btn-crimson-custom,.btn-primary,.btn-restore,.btn-secondary-custom,.btn-outline-crimson) {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px !important;
+        min-width: 42px;
+        border-radius: 9px !important;
+        padding: 9px 15px !important;
+        font-size: .875rem !important;
+        font-weight: 600 !important;
+        line-height: 1.3 !important;
+        letter-spacing: 0 !important;
+        text-decoration: none !important;
+        box-shadow: none !important;
+        transform: none !important;
+        white-space: normal;
+        border: 1px solid transparent !important;
+        transition: background-color .15s,border-color .15s;
+    }
+    /* Fallback for shared account screens which are not copied into this patch. */
+    body.admin-theme .app-content :is(.btn-add,.btn-crimson,.btn-crimson-custom,.btn-primary) {
+        background: var(--admin-primary) !important;
+        color: #fff !important;
+        border-color: var(--admin-primary) !important
+    }
+
+    body.admin-theme .app-content :is(.btn-restore,.btn-success,.btn-outline-success) {
+        background: var(--admin-success) !important;
+        color: #fff !important;
+        border-color: var(--admin-success) !important
+    }
+
+    body.admin-theme .app-content :is(.btn-secondary-custom,.btn-outline-crimson) {
+        background: #fff !important;
+        color: var(--admin-primary) !important;
+        border-color: #d4a4b0 !important
+    }
+
+    body.admin-theme .app-content :is(a,button).admin-action.admin-action--primary {
+        background: var(--admin-primary) !important;
+        color: #fff !important;
+        border-color: var(--admin-primary) !important
+    }
+
+        body.admin-theme .app-content :is(a,button).admin-action.admin-action--primary:hover {
+            background: var(--admin-primary-hover) !important;
+            border-color: var(--admin-primary-hover) !important
+        }
+
+    body.admin-theme .app-content :is(a,button).admin-action.admin-action--edit {
+        background: #fff3f6 !important;
+        color: #a02e49 !important;
+        border-color: #dfb4bf !important
+    }
+
+        body.admin-theme .app-content :is(a,button).admin-action.admin-action--edit:hover {
+            background: #f4dfe5 !important;
+            border-color: #c7788c !important
+        }
+
+    body.admin-theme .app-content :is(a,button).admin-action.admin-action--success {
+        background: var(--admin-success) !important;
+        color: #fff !important;
+        border-color: var(--admin-success) !important
+    }
+
+        body.admin-theme .app-content :is(a,button).admin-action.admin-action--success:hover {
+            background: var(--admin-success-hover) !important;
+            border-color: var(--admin-success-hover) !important
+        }
+
+    body.admin-theme .app-content :is(a,button).admin-action.admin-action--warning {
+        background: #fff5df !important;
+        color: var(--admin-warning) !important;
+        border-color: #d5ad64 !important
+    }
+
+        body.admin-theme .app-content :is(a,button).admin-action.admin-action--warning:hover {
+            background: #ffebbe !important;
+            border-color: #a77725 !important
+        }
+
+    body.admin-theme .app-content :is(a,button).admin-action.admin-action--neutral {
+        background: #fff !important;
+        color: #554a51 !important;
+        border-color: #a69aa1 !important
+    }
+
+        body.admin-theme .app-content :is(a,button).admin-action.admin-action--neutral:hover {
+            background: #f3f0f2 !important;
+            border-color: #a69aa1 !important
+        }
+
+    body.admin-theme .app-content :is(a,button).admin-action.admin-action--compact {
+        min-height: 36px !important;
+        min-width: 36px;
+        padding: 7px 11px !important;
+        font-size: .8125rem !important
+    }
+
+    body.admin-theme .app-content :is(.btn-icon,.btn-action).admin-action:has(>i:only-child) {
+        padding: 8px !important;
+        width: 36px !important;
+        height: 36px !important
+    }
+
+    body.admin-theme .app-content .admin-action i {
+        color: inherit !important;
+        opacity: 1 !important;
+        font-size: 1em !important;
+        margin: 0 !important
+    }
+
+    body.admin-theme .app-content :is(button,a).admin-action:disabled,
+    body.admin-theme .app-content .admin-action[aria-disabled="true"] {
+        opacity: .55 !important;
+        cursor: not-allowed
+    }
+
+    body.admin-theme .app-content :is(button,a,input,select,textarea,summary):focus-visible {
+        outline: 3px solid #b93655 !important;
+        outline-offset: 3px;
+        box-shadow: none !important
+    }
+
+    body.admin-theme .app-content :is(.actions-bar,.hl-filter-actions,.modal-footer) {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap
+    }
+
+    body.admin-theme .app-content :is(.modal-header,.modal-header-custom) .btn-close {
+        filter: none !important;
+        opacity: .8 !important;
+        box-shadow: none !important;
+        background-color: transparent !important
+    }
+
+    body.admin-theme .app-content :is(.modal-header-danger,.modal-header-custom.modal-header-danger) {
+        background: #fff5df !important;
+        color: #854d0e !important
+    }
+
+    body.admin-theme .app-content .modal-header-danger :is(h1,h2,h3,h4,h5,h6,.modal-title,i) {
+        color: #854d0e !important
+    }
+
+    body.admin-theme .app-content .modal-content {
+        border: 1px solid var(--admin-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 16px 48px #18212b29 !important
+    }
+
+    body.admin-theme .app-content .modal-body {
+        padding: 24px !important
+    }
+
+    body.admin-theme .app-content .modal-footer {
+        background: #f8f6f7 !important;
+        border-top: 1px solid var(--admin-border) !important;
+        padding: 16px 24px !important
+    }
+
+    body.admin-theme .app-content :is(.form-control,.form-control-custom,.form-select,.search-input) {
+        min-height: 42px;
+        border: 1px solid #a69aa1 !important;
+        border-radius: 9px !important;
+        color: var(--admin-ink) !important;
+        background-color: #fff !important;
+        font-size: .9375rem;
+    }
+
+    body.admin-theme .app-content textarea {
+        min-height: 96px
+    }
+
+    body.admin-theme .app-content :is(.form-control,.form-control-custom,.form-select):focus {
+        border-color: var(--admin-primary) !important;
+        box-shadow: 0 0 0 3px #b936551a !important
+    }
+
+    body.admin-theme .app-content :is(.form-label,.form-label-custom) {
+        color: var(--admin-ink) !important;
+        font-size: .875rem;
+        font-weight: 600
+    }
+
+    body.admin-theme .app-content :is(.validation-message,.field-validation-error,.validation-summary-errors,.hl-validation,.text-danger) {
+        color: var(--admin-danger) !important
+    }
+
+    body.admin-theme .app-content :is(.input-validation-error,.is-invalid) {
+        border-color: var(--admin-danger) !important
+    }
+
+    body.admin-theme .app-content .alert-success {
+        background: #edf7f0 !important;
+        color: #166534 !important;
+        border-color: #b7d9c4 !important
+    }
+
+    body.admin-theme .app-content .alert-danger {
+        background: #fff1f0 !important;
+        color: #912018 !important;
+        border-color: #edb6b0 !important
+    }
+
+    body.admin-theme .app-content .alert-warning {
+        background: #fff7e6 !important;
+        color: #854d0e !important;
+        border-color: #e3c58e !important
+    }
+
+    body.admin-theme .app-content .alert-info {
+        background: #fff3f6 !important;
+        color: #a02e49 !important;
+        border-color: #e5c4cd !important
+    }
+
+    body.admin-theme .app-content table {
+        width: 100%;
+        font-size: .875rem
+    }
+
+        body.admin-theme .app-content table th {
+            background: #faf8f9 !important;
+            color: #554a51 !important;
+            font-size: .75rem !important;
+            letter-spacing: 0 !important;
+            text-transform: none !important;
+            font-weight: 700 !important;
+            padding: 12px 16px !important;
+            border-bottom: 1px solid var(--admin-border) !important
+        }
+
+        body.admin-theme .app-content table td {
+            padding: 13px 16px !important;
+            vertical-align: middle !important;
+            border-bottom: 1px solid #f0eaed !important
+        }
+
+        body.admin-theme .app-content table tbody tr:hover {
+            background: #fdfafb !important
+        }
+
+    body.admin-theme .app-content .table-responsive {
+        overflow-x: auto
+    }
+
+    body.admin-theme .app-content :is(.empty-state,.no-results,.empty-panel) {
+        padding: 36px 24px !important;
+        background: #fcfafb !important;
+        color: var(--admin-muted) !important;
+        text-align: center
+    }
+
+        body.admin-theme .app-content :is(.empty-state,.no-results,.empty-panel) i {
+            color: #696168 !important;
+            opacity: 1 !important
+        }
+
+    body.admin-theme .app-content :is(.pagination .page-item.active .page-link,.dataTables_wrapper .paginate_button.current) {
+        background: var(--admin-primary) !important;
+        border-color: var(--admin-primary) !important;
+        color: #fff !important
+    }
+
+    body.admin-theme .app-content .page-link {
+        color: var(--admin-primary)
+    }
+
+    body.admin-theme .app-content .summary-panel > h3 {
+        background: #faf8f9 !important;
+        color: var(--admin-ink) !important;
+        border-bottom: 1px solid var(--admin-border);
+        padding: 16px;
+        font-size: 1.05rem;
+        border-radius: 8px 8px 0 0
+    }
+
+    body.admin-theme .app-content .admin-report-document :is(h1,h2,h3) {
+        color: var(--admin-ink) !important
+    }
+    /* Preserve the previously requested wide, scrollable medication form. */
+    body.admin-theme .app-content #addMedicationModal .modal-dialog {
+        width: calc(100% - 32px) !important;
+        max-width: 1080px !important;
+        margin: 24px auto !important
+    }
+
+    body.admin-theme .app-content #addMedicationModal .modal-content {
+        max-height: calc(100dvh - 48px)
+    }
+
+    body.admin-theme .app-content #addMedicationModal .modal-body {
+        overflow-y: auto;
+        min-height: 0
+    }
+
+@media(max-width:700px) {
+    body.admin-theme .app-content :is(.page-header,.workspace-page-header,.hl-report-hero,.card-header-custom,.master-panel-header,.panel-header,.modal-header,.card-body-custom,.panel-body,.workspace-card) {
+        padding: 16px !important
+    }
+
+    body.admin-theme .app-content :is(.page-header,.workspace-page-header,.hl-report-hero) :is(h1,h2,h3,h4) {
+        font-size: 1.4rem !important
+    }
+
+    body.admin-theme .app-content .actions-bar {
+        justify-content: flex-start
+    }
+
+    body.admin-theme .app-content table :is(td,th) {
+        padding: 10px 12px !important
+    }
+
+    body.admin-theme .app-content #addMedicationModal .modal-dialog {
+        width: calc(100% - 20px) !important;
+        margin: 10px auto !important
+    }
+
+    body.admin-theme .app-content #addMedicationModal .modal-content {
+        max-height: calc(100dvh - 20px)
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    body.admin-theme .app-content * {
+        transition: none !important;
+        animation: none !important
+    }
+}
+
+body.admin-theme .app-content {
+    --state-success: #267345;
+    --state-success-dark: #166534;
+    --state-success-light: #267345;
+    --state-success-tint: #e9f5ee;
+    --state-warning: #854d0e;
+    --state-warning-tint: #fff5df;
+    --state-danger: #b42332;
+    --state-danger-dark: #912018;
+    --state-danger-light: #b42332;
+    --state-danger-tint: #fff1f0;
+    --state-info: #b93655;
+    --state-info-tint: #fff3f6;
+    --state-neutral: #696168;
+    --state-neutral-tint: #f3f0f2;
+}
+
+    body.admin-theme .app-content :is(.recycle-header,.card-header-custom,.master-panel-header,.recent-panel-header) :is(h2,h3,h4,h5,h6) {
+        font-size: 1.05rem !important;
+        line-height: 1.35 !important;
+        font-weight: 700 !important;
+    }
+
+    body.admin-theme .app-content :is(.admin-confirm--success,.admin-confirm--warning) .modal-header {
+        background: #edf7f0 !important;
+        border-color: #bdd8c8 !important;
+    }
+
+    body.admin-theme .app-content .admin-confirm--success .modal-header :is(h5,.modal-title,i) {
+        color: #166534 !important
+    }
+
+    body.admin-theme .app-content .admin-confirm--warning .modal-header {
+        background: #fff5df !important;
+        border-color: #e1c898 !important
+    }
+
+        body.admin-theme .app-content .admin-confirm--warning .modal-header :is(h5,.modal-title,i) {
+            color: #854d0e !important
+        }
+
+    body.admin-theme .app-content .btn-eye {
+        color: #554a51 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        min-width: 36px;
+        min-height: 36px
+    }
+
+    body.admin-theme .app-content .search-clear.admin-action {
+        min-height: 30px !important;
+        min-width: 30px !important;
+        padding: 4px !important
+    }
+
+    body.admin-theme .app-content .stat-card-accent {
+        background: #e9e2e5 !important
+    }
+
+    body.admin-theme .app-content .stat-value {
+        color: var(--admin-ink) !important
+    }
+
+    body.admin-theme .app-content :is(.info-panel,.info-box) {
+        background: #fff3f6 !important;
+        border-color: #e5c4cd !important;
+        color: #a02e49 !important
+    }
+
+    body.admin-theme .app-content .info-panel i {
+        color: #b93655 !important
+    }
+
+    body.admin-theme .app-content .card-header-custom h1 {
+        font-size: 1.65rem !important;
+        font-weight: 700 !important;
+        line-height: 1.25 !important;
+        letter-spacing: -.025em !important
+    }
+
+    body.admin-theme .app-content .page-header:has(.breadcrumb-custom):not(:has(h1)) {
+        background: transparent !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin-bottom: 16px !important;
+    }
+
+    body.admin-theme .app-content .form-check-input:checked {
+        background-color: var(--admin-primary) !important;
+        border-color: var(--admin-primary) !important
+    }
+
+    body.admin-theme .app-content .admin-report-document input[type="checkbox"] {
+        accent-color: var(--admin-primary) !important
+    }
+
+    body.admin-theme .app-content .btn-crimson-custom:hover {
+        background: var(--admin-primary-hover) !important;
+        color: white !important
+    }
+
+    body.admin-theme .app-content :is(.badge-active,.status-active) {
+        background: #e9f5ee !important;
+        color: #166534 !important;
+        border-color: #b7d9c4 !important
+    }
+
+    body.admin-theme .app-content :is(.badge-inactive,.status-inactive) {
+        background: #f3f0f2 !important;
+        color: #655c62 !important;
+        border-color: #e3dce0 !important
+    }
+
+    body.admin-theme .app-content :is(.patient-badge,.patient-badge-empty,.badge-patient-count,.reaction-badge,.side-effect-badge,.strength-badge,.frequency-badge,.timing-badge,.detail-badge,.badge-chronic,.badge-acute) {
+        background: #f3f0f2 !important;
+        color: #655c62 !important;
+        border-color: #e3dce0 !important;
+        font-weight: 600;
+    }
+
+    body.admin-theme .app-content :is(.header-icon,.title-icon) i {
+        color: var(--admin-brand) !important;
+        opacity: 1 !important
+    }
+
+    body.admin-theme .app-content .form-card > .card-header-custom :is(h1,h4) {
+        font-size: 1.65rem !important;
+        font-weight: 700 !important;
+        line-height: 1.25 !important
+    }
+
+/* Patient-aligned presentation. All rules remain scoped to the Admin session. */
+body.admin-theme .app-content {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+}
+
+    body.admin-theme .app-content :is(.page-header,.workspace-page-header,.hl-report-hero) {
+        background: linear-gradient(105deg,#fff0f5 0%,#fff7f9 65%,#fff 100%) !important;
+        border-left: 5px solid var(--admin-brand) !important;
+        border-radius: 18px !important;
+        box-shadow: 0 5px 18px rgb(185 54 85 / 7%) !important;
+    }
+
+        body.admin-theme .app-content :is(.page-header,.workspace-page-header,.hl-report-hero) :is(h1,h2,h3,h4,.page-title) {
+            color: #8c2945 !important;
+            font-size: clamp(1.35rem,2vw,1.75rem) !important;
+            line-height: 1.35 !important;
+        }
+
+    body.admin-theme .app-content :is(.page-header h1,.page-header h4,.card-header-custom h1,.card-header-custom h4) {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    body.admin-theme .app-content :is(.page-header,.card-header-custom) :is(h1,h4) > i,
+    body.admin-theme .app-content :is(.header-icon,.title-icon,.stat-icon) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #fff1f5 !important;
+        color: var(--admin-brand) !important;
+        font-size: 1.1rem !important;
+        opacity: 1 !important;
+    }
+
+    body.admin-theme .app-content :is(.panel-header,.master-panel-header,.recent-panel-header,.recycle-header) {
+        background: #fff5f8 !important;
+    }
+
+    body.admin-theme .app-content :is(.panel-header,.master-panel-header,.recent-panel-header) :is(h2,h3,h4,h5,h6) {
+        color: #853149 !important;
+    }
+
+    body.admin-theme .app-content :is(.stat-card,.form-card,.profile-card,.master-panel,.panel-card,.list-card,.recycle-panel,.workspace-card,.hl-filter,.search-panel) {
+        border: 1px solid var(--admin-border) !important;
+        border-radius: 14px !important;
+        background: white !important;
+        box-shadow: 0 3px 12px rgb(48 42 46 / 3%) !important;
+    }
+
+    body.admin-theme .app-content :is(.hl-filter,.search-panel) {
+        padding: 20px;
+    }
+
+    body.admin-theme .app-content .stat-card {
+        border-top: 3px solid #ce6480 !important;
+        border-radius: 16px !important;
+        padding: 22px !important;
+        min-height: 126px;
+    }
+
+    body.admin-theme .app-content .stat-card-accent {
+        display: none;
+    }
+
+    body.admin-theme .app-content .stat-value {
+        color: #a32e4c !important;
+        font-size: 1.8rem;
+        line-height: 1.25;
+    }
+
+    body.admin-theme .app-content .stat-label {
+        font-size: .82rem;
+        text-transform: none;
+        letter-spacing: 0;
+    }
+
+        body.admin-theme .app-content .stat-label > i {
+            display: none;
+        }
+
+    body.admin-theme .app-content .click-hint {
+        opacity: 1;
+        transform: none;
+        color: #a02e49;
+    }
+
+    body.admin-theme .app-content :is(.header-count,.header-time-badge,.master-panel-count) {
+        background: #fff3f6 !important;
+        color: #853149 !important;
+        border: 1px solid #efd3dc;
+    }
+
+    body.admin-theme .app-content :is(.actions-bar,.master-panel-actions,.modal-footer-custom,.hl-filter-actions) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    body.admin-theme .app-content :is(.hl-filter-grid input,.hl-filter-grid select) {
+        min-height: 42px;
+        border: 1px solid #a69aa1;
+        border-radius: 9px;
+        background: #fff;
+        color: var(--admin-ink);
+        padding: 9px 12px;
+    }
+
+    body.admin-theme .app-content :is(.form-control,.form-control-custom,.form-select,.search-input,.hl-filter-grid input,.hl-filter-grid select):focus {
+        border-color: var(--admin-brand) !important;
+        box-shadow: 0 0 0 3px rgb(185 54 85 / 12%) !important;
+    }
+
+    body.admin-theme .app-content :is(input,select,textarea):disabled,
+    body.admin-theme .app-content :is(input,textarea)[readonly] {
+        background: #f3f0f2 !important;
+        color: #696168 !important;
+    }
+
+    body.admin-theme .app-content .table {
+        --bs-table-color: #393438;
+        --bs-table-bg: #fff;
+        --bs-table-striped-bg: #fcfafb;
+        --bs-table-striped-color: #393438;
+        --bs-table-hover-bg: #fff5f8;
+        --bs-table-hover-color: #393438;
+    }
+
+    body.admin-theme .app-content :is(.badge-status-active,.badge-active,.status-active) {
+        background: #edf7ef !important;
+        color: #166534 !important;
+    }
+
+    body.admin-theme .app-content :is(.badge-status-inactive,.badge-inactive,.status-inactive) {
+        background: #f3f0f2 !important;
+        color: #655c62 !important;
+    }
+
+    body.admin-theme .app-content .empty-state :is(h1,h5,h6) {
+        color: var(--admin-ink) !important;
+        font-size: 1.05rem !important;
+        font-weight: 600;
+    }
+
+    body.admin-theme .app-content .empty-state i {
+        color: var(--admin-brand) !important;
+        opacity: 1 !important;
+    }
+
+    body.admin-theme .app-content :is(.form-card,.list-card) > .card-header-custom :is(h1,h4) {
+        color: #8c2945 !important;
+        font-size: clamp(1.35rem,2vw,1.75rem) !important;
+    }
+    /* Header-only breadcrumb rows keep their compact navigation layout. */
+    body.admin-theme .app-content .page-header:has(.breadcrumb-custom):not(:has(h1)) {
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+
+    body.admin-theme .app-content :is(a,button,input,select,textarea):focus-visible {
+        outline: 3px solid #b93655;
+        outline-offset: 3px;
+    }
+
+@media (max-width: 700px) {
+    body.admin-theme .app-content :is(.page-header,.workspace-page-header,.hl-report-hero,.hl-filter,.search-panel) {
+        padding: 16px !important;
+    }
+
+    body.admin-theme .app-content .stat-card {
+        padding: 18px !important;
+    }
+
+    body.admin-theme .app-content .modal-footer-custom {
+        justify-content: flex-start;
+    }
+}
+
+/* Admin profile and report preview use the patient page structure. */
+body.admin-theme .app-content .hema-profile {
+    font-family: 'Inter','Segoe UI',Arial,sans-serif;
+    padding: 0 !important;
+}
+
+body.admin-theme .app-content .admin-profile-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+    body.admin-theme .app-content .admin-profile-heading h1 {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+        font-size: clamp(1.35rem,2vw,1.75rem);
+        font-weight: 700;
+        color: #302a2e;
+    }
+
+    body.admin-theme .app-content .admin-profile-heading p {
+        color: #655c62;
+        margin: 8px 0 0;
+    }
+
+body.admin-theme .app-content .hema-profile .profile-card {
+    max-width: none !important;
+    border-radius: 12px !important;
+}
+
+body.admin-theme .app-content .hema-profile .card-header-custom {
+    background: #fcfafb !important;
+    padding: 18px 24px !important;
+}
+
+    body.admin-theme .app-content .hema-profile .card-header-custom h2 {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin: 0;
+        color: #302a2e !important;
+    }
+
+body.admin-theme .app-content .admin-pdf-preview {
+    width: 100%;
+    height: 78vh;
+    min-height: 440px;
+    border: 1px solid #e3dce0;
+    border-radius: 12px;
+    background: #faf8f9;
+}
+
+body.admin-theme .app-content .admin-pdf-help {
+    color: #63575e;
+    font-size: .85rem;
+    margin: 12px 0;
+}
+
+body.admin-theme .app-content .admin-report-selection {
+    background: white;
+    border: 1px solid #e3dce0;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+    body.admin-theme .app-content .admin-report-selection summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: #393438;
+    }
+
+/* Shared notifications sit outside .app-content. Keep semantic success green. */
+body.admin-theme .app-toast.toast-success {
+    border: 1px solid #a7d7b8 !important;
+    border-left: 4px solid #166534 !important;
+    background: #f0fdf4 !important;
+}
+
+    body.admin-theme .app-toast.toast-success .toast-header {
+        background: #166534 !important;
+        color: #ffffff !important;
+        border-bottom: 0 !important;
+    }
+
+        body.admin-theme .app-toast.toast-success .toast-header :is(i, strong) {
+            color: #ffffff !important;
+        }
+
+    body.admin-theme .app-toast.toast-success .toast-body {
+        background: #f0fdf4 !important;
+        color: #14532d !important;
+    }
+
+body.admin-theme .app-content .alert-success :is(i, strong) {
+    color: #166534 !important;
+}

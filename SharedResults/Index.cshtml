@@ -1,0 +1,21 @@
+﻿@model IEnumerable<NMHL.Models.TestRequestAccess>
+@{
+    ViewData["Title"] = "Shared Test Results";
+}
+<div class="container py-4">
+    <h2>Shared Test Results</h2><p>Only results currently shared with you by the patient appear here.</p>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Patient</th><th>Test</th><th>Date</th><th>Result</th><th>Reference Range</th><th>Release Note</th></tr></thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    var d = a.TestRequestDetail!;
+                    <tr><td>@a.Patient.FirstName @a.Patient.LastName</td><td>@d.TestType.TestName</td><td>@(d.TestCompletionDate?.ToString("dd MMM yyyy"))</td><td>@d.ResultValue @d.TestType.UnitsOfMeasurement</td><td>@d.ReferenceRange</td><td>@d.PatientReleaseNote</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>@if(!Model.Any()){
+    <p>No results are currently shared with you.</p>
+        }
+</div>

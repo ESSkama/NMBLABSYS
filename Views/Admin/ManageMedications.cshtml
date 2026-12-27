@@ -1,0 +1,744 @@
+﻿@model ManageMedicationsViewModel
+<partial name="_AdminConsistencyStyles" />
+
+@{
+    ViewData["Title"] = "Manage Medications";
+    var selectedCategory = Model.SelectedCategoryId.HasValue
+        ? Model.Categories.FirstOrDefault(c => c.CategoryMedicationId == Model.SelectedCategoryId.Value)
+        : Model.Categories.FirstOrDefault();
+}
+
+<style>
+    :root {
+        /* Brand */
+        --crimson: #b52b49;
+        --crimson-dark: #94223b;
+        --crimson-light: #c93044;
+        --crimson-tint: rgba(181, 43, 73, 0.12);
+        --crimson-tint-soft: rgba(181, 43, 73, 0.06);
+        --crimson-tint-border: rgba(181, 43, 73, 0.15);
+        /* Neutrals */
+        --card-white: #ffffff;
+        --border-light: #e5e7eb;
+        --background-gray: #f8f9fa;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        /* Semantic */
+        --state-info: #2874a6;
+        --state-info-tint: rgba(40, 116, 166, 0.12);
+        --state-warning: #b45309;
+        --state-warning-tint: rgba(245, 158, 11, 0.14);
+        --state-danger: #b91c1c;
+        --state-danger-dark: #7f1d1d;
+        --state-danger-light: #dc2626;
+        --state-neutral: #6b7280;
+        --state-neutral-tint: rgba(107, 114, 128, 0.12);
+    }
+
+    /* ============================================ */
+    /* MASTER PANELS                                */
+    /* ============================================ */
+    .master-panel {
+        background: var(--card-white);
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+        padding: 1.5rem;
+        height: 100%;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .section-title {
+        color: var(--crimson);
+        font-weight: 700;
+        font-size: 1.05rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .section-title i {
+            color: var(--crimson);
+        }
+
+    /* ============================================ */
+    /* PAGE BADGE                                   */
+    /* ============================================ */
+    .page-badge {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 8px 16px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* ============================================ */
+    /* CATEGORY LIST                                */
+    /* ============================================ */
+    .category-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.15s;
+        margin-bottom: 4px;
+        border-left: 3px solid transparent;
+    }
+
+        .category-item:hover {
+            background-color: var(--background-gray);
+        }
+
+        .category-item.active {
+            background: linear-gradient(90deg, var(--crimson-tint-soft) 0%, transparent 100%);
+            border-left-color: var(--crimson);
+            color: var(--crimson);
+            font-weight: 600;
+        }
+
+    .category-count {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 2px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .category-item.active .category-count {
+        background: var(--crimson);
+        color: white;
+    }
+
+    /* Inline folder icon in category items */
+    .category-item .fa-folder {
+        color: var(--crimson) !important;
+    }
+
+    /* ============================================ */
+    /* ICON BUTTONS                                 */
+    /* ============================================ */
+    .btn-icon {
+        background: none;
+        border: none;
+        padding: 4px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-icon-edit {
+        color: var(--crimson);
+    }
+
+        .btn-icon-edit:hover {
+            background: var(--crimson);
+            color: white;
+        }
+
+    /* Delete keeps semantic red */
+    .btn-icon-delete {
+        color: var(--state-danger-light);
+    }
+
+        .btn-icon-delete:hover {
+            background: var(--state-danger-light);
+            color: white;
+        }
+
+    /* ============================================ */
+    /* BUTTONS                                      */
+    /* ============================================ */
+    .btn-add {
+        background: none;
+        border: 1px solid var(--border-light);
+        color: var(--crimson);
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+        .btn-add:hover {
+            background: var(--crimson);
+            color: white;
+            border-color: var(--crimson);
+        }
+
+    .btn-crimson-custom {
+        background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson-light) 100%);
+        color: white;
+        padding: 8px 20px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 2px 6px rgba(181, 43, 73, 0.25);
+    }
+
+        .btn-crimson-custom:hover {
+            background: linear-gradient(135deg, #4a0c1f 0%, var(--crimson-dark) 100%);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(181, 43, 73, 0.35);
+        }
+
+    /* ============================================ */
+    /* MEDICATION ROWS                              */
+    /* ============================================ */
+    .medication-row {
+        border-bottom: 1px solid var(--border-light);
+        padding: 16px 0;
+        transition: background 0.15s;
+    }
+
+        .medication-row:last-child {
+            border-bottom: none;
+        }
+
+        .medication-row:hover {
+            background: var(--background-gray);
+            border-radius: 8px;
+            margin: 0 -8px;
+            padding: 16px 8px;
+        }
+
+    .patient-badge {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    /* ============================================ */
+    /* DETAIL BADGES — semantic hierarchy           */
+    /* ============================================ */
+    .detail-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        margin-right: 4px;
+        margin-bottom: 4px;
+    }
+
+    /* Form = info blue (informational) */
+    .badge-form {
+        background: var(--state-info-tint);
+        color: var(--state-info);
+    }
+
+    /* Strength = warning amber (quantitative) */
+    .badge-strength {
+        background: var(--state-warning-tint);
+        color: var(--state-warning);
+    }
+
+    /* Frequency = crimson (core attribute) */
+    .badge-frequency {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+    }
+
+    /* Timing = neutral grey (metadata) */
+    .badge-timing {
+        background: var(--state-neutral-tint);
+        color: var(--state-neutral);
+    }
+
+    /* ============================================ */
+    /* MODAL HEADERS                                */
+    /* ============================================ */
+
+    /* Add modals — crimson */
+    .modal-header-custom {
+        background: linear-gradient(135deg, var(--crimson-dark) 0%, var(--crimson-light) 100%);
+        padding: 16px 20px;
+    }
+
+        .modal-header-custom h5 {
+            color: white;
+            font-weight: 600;
+            margin: 0;
+        }
+
+    /* Delete modals — semantic red */
+    .modal-header-danger {
+        background: linear-gradient(135deg, var(--state-danger-dark) 0%, var(--state-danger-light) 100%);
+        padding: 16px 20px;
+    }
+
+        .modal-header-danger h5 {
+            color: white;
+            font-weight: 600;
+            margin: 0;
+        }
+
+    /* ============================================ */
+    /* FORM CONTROLS                                */
+    /* ============================================ */
+    .form-label-custom {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+        letter-spacing: 0.5px;
+    }
+
+    .form-control-custom {
+        background: var(--background-gray);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 0.85rem;
+        width: 100%;
+        transition: all 0.2s;
+    }
+
+        .form-control-custom:focus {
+            border-color: var(--crimson);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(181, 43, 73, 0.1);
+            background: white;
+        }
+
+    .btn-secondary-custom {
+        background: var(--background-gray);
+        color: var(--text-dark);
+        padding: 8px 20px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        border: 1px solid var(--border-light);
+        transition: all 0.2s;
+    }
+
+        .btn-secondary-custom:hover {
+            background: var(--border-light);
+        }
+
+    /* ============================================ */
+    /* EMPTY STATES                                 */
+    /* ============================================ */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+    }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+            color: var(--crimson);
+        }
+
+        .empty-state h5 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+    /* The form itself is the modal flex container, so its body can scroll. */
+    #addMedicationModal .modal-dialog {
+        width: calc(100% - 2rem);
+        max-width: 900px;
+        height: calc(100vh - 2rem);
+        height: calc(100dvh - 2rem);
+        margin: 1rem auto;
+    }
+
+    #addMedicationModal .modal-content {
+        display: flex;
+        flex-direction: column;
+        max-height: 100%;
+        overflow: hidden;
+    }
+
+    #addMedicationModal .modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    #addMedicationModal .modal-header-custom,
+    #addMedicationModal .modal-footer {
+        flex: 0 0 auto;
+    }
+
+</style>
+
+<div class="container-fluid py-4">
+    <partial name="_AdminBackLink" />
+    <!-- Header Badge -->
+    <header class="page-header"><h1><i class="fas fa-pills"></i> Manage Medications</h1></header>
+
+    <div class="row g-4">
+        <!-- ============================================ -->
+        <!-- LEFT PANEL: Categories                        -->
+        <!-- ============================================ -->
+        <div class="col-lg-4">
+            <div class="master-panel">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="section-title">
+                        <i class="fas fa-folder"></i> Medication Categories
+                    </h5>
+                    <div class="d-flex gap-2">
+                        <a asp-controller="CategoryMedication" asp-action="DeletedCategories"
+                           class="btn-add admin-action admin-action--neutral" title="Inactive Records" aria-label="Inactive Records">
+                            <i class="fas fa-trash-restore"></i>
+                        </a>
+                        <button class="btn btn-add admin-action admin-action--primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                            <i class="fas fa-plus"></i> Add
+                        </button>
+                    </div>
+                </div>
+
+                <div id="categoryList">
+                    @if (Model.Categories.Any())
+                    {
+                        @foreach (var category in Model.Categories)
+                        {
+                            var isSelected = (selectedCategory != null && category.CategoryMedicationId == selectedCategory.CategoryMedicationId);
+                            <div class="category-item @(isSelected ? "active" : "")"
+                                 data-category-id="@category.CategoryMedicationId"
+                                 data-category-name="@category.CategoryName"
+                                 onclick="selectCategory(this)">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="fas fa-folder"></i>
+                                    <span>@category.CategoryName</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="category-count">@category.MedicationCount</span>
+                                    <a asp-controller="CategoryMedication" asp-action="Edit" asp-route-id="@category.CategoryMedicationId"
+                                       class="btn-icon btn-icon-edit admin-action admin-action--edit admin-action--compact" onclick="event.stopPropagation();" title="Edit" aria-label="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button type="button" class="btn-icon btn-icon-delete admin-action admin-action--warning admin-action--compact" title="Deactivate"
+                                            onclick="event.stopPropagation(); openDeleteCategoryModal(@category.CategoryMedicationId, @System.Text.Json.JsonSerializer.Serialize(category.CategoryName));" aria-label="Deactivate">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="fas fa-folder-open"></i>
+                            <h5>No categories yet</h5>
+                            <p>Click "Add" to create your first one.</p>
+                            <button class="btn btn-add admin-action admin-action--primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                                <i class="fas fa-plus"></i> Add Category
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- RIGHT PANEL: Medications                      -->
+        <!-- ============================================ -->
+        <div class="col-lg-8">
+            <div class="master-panel">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="section-title">
+                        <i class="fas fa-pills"></i>
+                        Medications — <span id="currentCategoryName" style="color: var(--text-dark); font-weight: 500;">@(selectedCategory?.CategoryName ?? "All")</span>
+                    </h5>
+                    <div class="d-flex gap-2">
+                        <a asp-action="DeletedMedications" class="btn-add admin-action admin-action--neutral" title="Inactive Records">
+                            <i class="fas fa-trash-restore"></i> Inactive
+                        </a>
+                        <button class="btn btn-add admin-action admin-action--primary" data-bs-toggle="modal" data-bs-target="#addMedicationModal">
+                            <i class="fas fa-plus"></i> Add Medication
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search -->
+                <div class="mb-3">
+                    <input type="text" id="medicationSearch" class="form-control-custom"
+                           placeholder="Search medications..." onkeyup="filterMedications()" />
+                </div>
+
+                <!-- Column Headers -->
+                <div class="row text-uppercase text-muted small fw-bold border-bottom pb-2" style="font-size: 0.7rem; letter-spacing: 0.5px;">
+                    <div class="col-md-4">Medication</div>
+                    <div class="col-md-3">Details</div>
+                    <div class="col-md-2 text-center">Patients</div>
+                    <div class="col-md-3 text-center">Actions</div>
+                </div>
+
+                <!-- Medication Rows -->
+                <div id="medicationsList">
+                    @if (Model.AllMedications.Any())
+                    {
+                        @foreach (var medication in Model.AllMedications)
+                        {
+                            <div class="medication-row row align-items-center"
+                                 data-category-id="@medication.CategoryMedicationId"
+                                 data-medication-name="@medication.MedicationName.ToLower()"
+                                 style="display: @(selectedCategory == null || medication.CategoryMedicationId == selectedCategory.CategoryMedicationId ? "flex" : "none");">
+                                <div class="col-md-4">
+                                    <strong>@medication.MedicationName</strong>
+                                    <br />
+                                    <small class="text-muted">@medication.Description</small>
+                                </div>
+                                <div class="col-md-3">
+                                    @if (!string.IsNullOrEmpty(medication.DosageForm))
+                                    {
+                                        <span class="detail-badge badge-form">
+                                            <i class="fas fa-capsules"></i> @medication.DosageForm
+                                        </span>
+                                    }
+                                    @if (!string.IsNullOrEmpty(medication.Strength))
+                                    {
+                                        <span class="detail-badge badge-strength">
+                                            <i class="fas fa-weight"></i> @medication.Strength
+                                        </span>
+                                    }
+                                    @if (!string.IsNullOrEmpty(medication.Frequency))
+                                    {
+                                        <span class="detail-badge badge-frequency">
+                                            <i class="fas fa-clock"></i> @medication.Frequency
+                                        </span>
+                                    }
+                                    @if (!string.IsNullOrEmpty(medication.Timing))
+                                    {
+                                        <span class="detail-badge badge-timing">
+                                            <i class="fas fa-hourglass-half"></i> @medication.Timing
+                                        </span>
+                                    }
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <span class="patient-badge">@medication.PatientCount patients</span>
+                                </div>
+                                <div class="col-md-3 text-center">
+                                    <a asp-action="EditMedication" asp-route-id="@medication.MedicationId"
+                                       class="btn-icon btn-icon-edit admin-action admin-action--edit admin-action--compact" title="Edit" aria-label="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button type="button" class="btn-icon btn-icon-delete admin-action admin-action--warning admin-action--compact" title="Deactivate"
+                                            onclick="openDeleteMedicationModal(@medication.MedicationId, @System.Text.Json.JsonSerializer.Serialize(medication.MedicationName));" aria-label="Deactivate">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="fas fa-pills"></i>
+                            <h5>No medications yet</h5>
+                            <p>Click "Add Medication" to create your first one.</p>
+                            <button class="btn btn-add admin-action admin-action--primary" data-bs-toggle="modal" data-bs-target="#addMedicationModal">
+                                <i class="fas fa-plus"></i> Add Medication
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- MODAL: Add Category                          -->
+<!-- ============================================ -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-controller="CategoryMedication" asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header-custom">
+                    <h5><i class="fas fa-plus-circle me-2"></i>Add Medication Category</h5>
+                </div>
+                <div class="modal-body" style="padding: 20px;">
+                    <div class="mb-3">
+                        <label class="form-label-custom">Category Name <span class="text-danger">*</span></label>
+                        <input name="CategoryName" class="form-control-custom" required placeholder="e.g., Antibiotic, Analgesic" maxlength="50" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-custom">Description <span class="text-danger">*</span></label>
+                        <textarea name="Description" class="form-control-custom" rows="2" maxlength="200" required data-val="true" data-val-required="Description is required."></textarea>
+                    </div>
+                    <input type="hidden" name="IsActive" value="true" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary-custom admin-action admin-action--neutral" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-crimson-custom admin-action admin-action--primary">
+                        <i class="fas fa-save"></i> Save Category
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- MODAL: Add Medication                        -->
+<!-- ============================================ -->
+<div class="modal fade" id="addMedicationModal" tabindex="-1" aria-labelledby="addMedicationTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <form asp-action="CreateMedication" method="post" class="modal-content">
+            @Html.AntiForgeryToken()
+            <div class="modal-header-custom">
+                <h5 id="addMedicationTitle"><i class="fas fa-plus-circle me-2" aria-hidden="true"></i>Add Medication</h5>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <partial name="_MedicationCreateFields" model="new NMHL.Models.ViewModels.CreateMedicationViewModel
+                         {
+                             CategoryMedicationId = 0,
+                             AvailableCategories = Model.Categories.Select(c => new NMHL.Models.CategoryMedication
+                             {
+                                 CategoryMedicationId = c.CategoryMedicationId,
+                                 CategoryName = c.CategoryName
+                             }).ToList()
+                         }" />
+</div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary-custom admin-action admin-action--neutral" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn-crimson-custom admin-action admin-action--primary">
+                    <i class="fas fa-save"></i> Save Medication
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- MODAL: Deactivate Category Confirmation          -->
+<!-- ============================================ -->
+<div class="modal fade admin-confirm--warning" id="deleteCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header-danger">
+                <h5><i class="fas fa-trash me-2"></i>Deactivate Category</h5>
+                <button type="button" class="btn-close " data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <p class="mb-0">Deactivate category <strong id="deleteCategoryName">-</strong>? Its entries will be unavailable for new patient selections until this category is reactivated. Existing patient records and links will be retained. You can reactivate this entry from the inactive records.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary-custom admin-action admin-action--neutral" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteCategoryForm" asp-controller="CategoryMedication" asp-action="Delete" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="deleteCategoryId" />
+                    <button type="submit" class="btn text-white admin-action admin-action--warning">
+                        <i class="fas fa-trash me-1"></i> Deactivate
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- MODAL: Delete Medication Confirmation        -->
+<!-- ============================================ -->
+<div class="modal fade admin-confirm--warning" id="deleteMedicationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header-danger">
+                <h5><i class="fas fa-trash me-2"></i>Deactivate Medication</h5>
+                <button type="button" class="btn-close " data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <p class="mb-0">Deactivate <strong id="deleteMedicationName">-</strong>? Existing patient records and links will be retained. You can reactivate this entry from the inactive records.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary-custom admin-action admin-action--neutral" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteMedicationForm" asp-action="DeleteMedication" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="deleteMedicationId" />
+                    <button type="submit" class="btn text-white admin-action admin-action--warning">
+                        <i class="fas fa-trash me-1"></i> Deactivate
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function selectCategory(element) {
+            document.querySelectorAll('.category-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+
+            var categoryId = element.getAttribute('data-category-id');
+            var categoryName = element.getAttribute('data-category-name');
+
+            document.getElementById('currentCategoryName').textContent = categoryName;
+            document.querySelector('#addMedicationModal select[name="CategoryMedicationId"]').value = categoryId;
+
+            document.querySelectorAll('.medication-row').forEach(row => {
+                row.style.display = row.getAttribute('data-category-id') === categoryId ? 'flex' : 'none';
+            });
+
+            document.getElementById('medicationSearch').value = '';
+        }
+
+        function filterMedications() {
+            var searchTerm = document.getElementById('medicationSearch').value.toLowerCase();
+            var activeCategory = document.querySelector('.category-item.active');
+            var activeCategoryId = activeCategory ? activeCategory.getAttribute('data-category-id') : null;
+
+            document.querySelectorAll('.medication-row').forEach(row => {
+                var name = row.getAttribute('data-medication-name');
+                var categoryId = row.getAttribute('data-category-id');
+                var matchesSearch = name.includes(searchTerm);
+                var matchesCategory = !activeCategoryId || categoryId === activeCategoryId;
+
+                row.style.display = (matchesSearch && matchesCategory) ? 'flex' : 'none';
+            });
+        }
+
+        // ============================================
+        // OPEN DELETE CATEGORY MODAL
+        // ============================================
+        function openDeleteCategoryModal(categoryId, categoryName) {
+            document.getElementById('deleteCategoryId').value = categoryId;
+            document.getElementById('deleteCategoryName').textContent = categoryName;
+            var modal = new bootstrap.Modal(document.getElementById('deleteCategoryModal'));
+            modal.show();
+        }
+
+        // ============================================
+        // OPEN DELETE MEDICATION MODAL
+        // ============================================
+        function openDeleteMedicationModal(medicationId, medicationName) {
+            document.getElementById('deleteMedicationId').value = medicationId;
+            document.getElementById('deleteMedicationName').textContent = medicationName;
+            var modal = new bootstrap.Modal(document.getElementById('deleteMedicationModal'));
+            modal.show();
+        }
+    </script>
+}

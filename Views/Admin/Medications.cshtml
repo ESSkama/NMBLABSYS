@@ -1,0 +1,496 @@
+﻿@model List<MedicationListViewModel>
+<partial name="_AdminConsistencyStyles" />
+
+@{
+    ViewData["Title"] = "Manage Medications";
+}
+
+<style>
+    :root {
+        /* Brand */
+        --crimson: #b52b49;
+        --crimson-dark: #94223b;
+        --crimson-light: #c93044;
+        --crimson-tint: rgba(181, 43, 73, 0.12);
+        --crimson-tint-soft: rgba(181, 43, 73, 0.06);
+        --crimson-tint-border: rgba(181, 43, 73, 0.15);
+        /* Neutrals */
+        --card-white: #ffffff;
+        --border-light: #e5e7eb;
+        --background-gray: #f8f9fa;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        /* Semantic */
+        --state-info: #2874a6;
+        --state-info-tint: rgba(40, 116, 166, 0.12);
+        --state-warning: #b45309;
+        --state-warning-tint: rgba(245, 158, 11, 0.14);
+        --state-danger: #b91c1c;
+        --state-danger-dark: #7f1d1d;
+        --state-danger-light: #dc2626;
+        --state-neutral: #6b7280;
+        --state-neutral-tint: rgba(107, 114, 128, 0.12);
+    }
+
+    /* ============================================ */
+    /* LIST CARD                                    */
+    /* ============================================ */
+    .list-card {
+        background: var(--card-white);
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+        overflow: hidden;
+    }
+
+    .card-header-custom {
+        background: var(--card-white);
+        padding: 16px 20px;
+        border-bottom: 2px solid var(--crimson);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+        .card-header-custom h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-dark);
+        }
+
+            .card-header-custom h4 i {
+                color: var(--crimson);
+            }
+
+    /* ============================================ */
+    /* ADD BUTTON                                   */
+    /* ============================================ */
+    .btn-add {
+        background: none;
+        border: 1px solid var(--border-light);
+        color: var(--crimson);
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+        .btn-add:hover {
+            background: var(--crimson);
+            color: white;
+            border-color: var(--crimson);
+        }
+
+    /* ============================================ */
+    /* TABLE                                        */
+    /* ============================================ */
+    .table-custom {
+        width: 100%;
+    }
+
+        .table-custom thead th {
+            background: var(--background-gray);
+            padding: 12px 16px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            border-bottom: 2px solid var(--crimson);
+        }
+
+        .table-custom tbody td {
+            padding: 14px 16px;
+            font-size: 0.85rem;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+        }
+
+        .table-custom tbody tr:hover {
+            background: var(--background-gray);
+        }
+
+    /* ============================================ */
+    /* SEARCH INPUT                                 */
+    /* ============================================ */
+    .search-input {
+        background: var(--background-gray);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-size: 0.85rem;
+        width: 100%;
+        transition: all 0.2s;
+    }
+
+        .search-input:focus {
+            border-color: var(--crimson);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(181, 43, 73, 0.1);
+            background: white;
+        }
+
+    /* ============================================ */
+    /* ACTION BUTTONS                               */
+    /* ============================================ */
+    .btn-action {
+        background: none;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 6px;
+        transition: all 0.2s;
+        cursor: pointer;
+        font-size: 0.75rem;
+    }
+
+    .btn-edit {
+        color: var(--crimson);
+    }
+
+        .btn-edit:hover {
+            background: var(--crimson);
+            color: white;
+        }
+
+    /* Delete keeps semantic red */
+    .btn-delete {
+        color: var(--state-danger-light);
+    }
+
+        .btn-delete:hover {
+            background: var(--state-danger-light);
+            color: white;
+        }
+
+    /* ============================================ */
+    /* BADGES                                       */
+    /* ============================================ */
+    .badge-patient-count {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 4px 10px;
+        border-radius: 30px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    /* Form = info blue (informational) */
+    .form-badge {
+        background: var(--state-info-tint);
+        color: var(--state-info);
+        padding: 4px 8px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        display: inline-block;
+        margin-right: 4px;
+        margin-bottom: 4px;
+    }
+
+    /* Strength = warning amber (quantitative) */
+    .strength-badge {
+        background: var(--state-warning-tint);
+        color: var(--state-warning);
+        padding: 4px 8px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        display: inline-block;
+        margin-right: 4px;
+        margin-bottom: 4px;
+    }
+
+    /* Frequency = crimson (core attribute) */
+    .frequency-badge {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 4px 8px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        display: inline-block;
+        margin-right: 4px;
+        margin-bottom: 4px;
+    }
+
+    /* Timing = neutral grey (metadata) */
+    .timing-badge {
+        background: var(--state-neutral-tint);
+        color: var(--state-neutral);
+        padding: 4px 8px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        display: inline-block;
+        margin-right: 4px;
+        margin-bottom: 4px;
+    }
+
+    /* ============================================ */
+    /* CELLS                                        */
+    /* ============================================ */
+    .dosage-frequency-cell {
+        white-space: normal;
+        min-width: 180px;
+    }
+
+    .description-cell {
+        max-width: 320px;
+        white-space: normal;
+        word-wrap: break-word;
+    }
+
+    .description-line1 {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--text-dark);
+    }
+
+    .description-line2 {
+        display: block;
+        color: var(--text-muted);
+        font-size: 0.75rem;
+    }
+
+    /* ============================================ */
+    /* EMPTY STATE                                  */
+    /* ============================================ */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+    }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+            color: var(--crimson);
+        }
+
+        .empty-state h5 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+</style>
+
+<div class="container-fluid py-4">
+    <partial name="_AdminBackLink" />
+    <div class="list-card shadow-sm">
+        <div class="card-header-custom">
+            <h4>
+                <i class="fas fa-pills"></i> Medications
+            </h4>
+            <a asp-action="CreateMedication" class="btn-add admin-action admin-action--primary">
+                <i class="fas fa-plus"></i> Add Medication
+            </a>
+        </div>
+
+        <div class="card-body p-0">
+            <!-- Search -->
+            <div class="p-3 border-bottom">
+                <input type="text" id="searchInput" class="search-input"
+                       placeholder="Search medications by name, category, or form..." />
+            </div>
+
+            <!-- Table -->
+            <div style="overflow-x: auto;">
+                <table class="table-custom" id="medicationsTable">
+                    <thead>
+                        <tr>
+                            <th scope="col">Medication Name</th>
+                            <th scope="col">Dosage / Frequency</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Patients</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            foreach (var medication in Model)
+                            {
+                                var descriptionParts = string.IsNullOrEmpty(medication.Description)
+                                ? new string[0]
+                                : medication.Description.Split(new[] { ". " }, 2, StringSplitOptions.None);
+
+                                <tr class="medication-row"
+                                    data-name="@medication.MedicationName.ToLower()"
+                                    data-category="@medication.CategoryName?.ToLower()"
+                                    data-form="@medication.DosageForm?.ToLower()">
+                                    <td>
+                                        <strong>@medication.MedicationName</strong>
+                                        <br />
+                                        <small class="text-muted">
+                                            <i class="fas fa-tag"></i> @medication.CategoryName
+                                        </small>
+                                    </td>
+                                    <td class="dosage-frequency-cell">
+                                        @if (!string.IsNullOrEmpty(medication.DosageForm))
+                                        {
+                                            <span class="form-badge">
+                                                <i class="fas fa-pills"></i> @medication.DosageForm
+                                            </span>
+                                        }
+                                        @if (!string.IsNullOrEmpty(medication.Strength))
+                                        {
+                                            <span class="strength-badge">
+                                                <i class="fas fa-ruler"></i> @medication.Strength
+                                            </span>
+                                        }
+                                        @if (!string.IsNullOrEmpty(medication.Frequency))
+                                        {
+                                            <span class="frequency-badge">
+                                                <i class="fas fa-clock"></i> @medication.Frequency
+                                            </span>
+                                        }
+                                        @if (!string.IsNullOrEmpty(medication.Timing))
+                                        {
+                                            <span class="timing-badge">
+                                                <i class="fas fa-hourglass-half"></i> @medication.Timing
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="description-cell">
+                                        @if (descriptionParts.Length > 0)
+                                        {
+                                            <span class="description-line1">@descriptionParts[0]@(descriptionParts[0].EndsWith(".") ? "" : ".")</span>
+                                            if (descriptionParts.Length > 1)
+                                            {
+                                                <span class="description-line2">@descriptionParts[1]</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge-patient-count">@medication.PatientCount patients</span>
+                                    </td>
+                                    <td>
+                                        <a asp-action="EditMedication" asp-route-id="@medication.Id"
+                                           class="btn-action btn-edit admin-action admin-action--edit admin-action--compact" title="Edit Medication" aria-label="Edit Medication">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button onclick="openDeleteMedicationModal(@medication.Id, @System.Text.Json.JsonSerializer.Serialize(medication.MedicationName))"
+                                                class="btn-action btn-delete admin-action admin-action--warning admin-action--compact" title="Delete Medication" aria-label="Delete Medication">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5">
+                                    <div class="empty-state">
+                                        <i class="fas fa-pills"></i>
+                                        <h5>No medications yet</h5>
+                                        <p>Click "Add Medication" to create your first one.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <!-- No results from search -->
+                <div id="noResults" class="empty-state" style="display: none;">
+                    <i class="fas fa-search-minus"></i>
+                    <h5>No medications match your search</h5>
+                    <p>Try a different name, category, or form.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- MODAL: Delete Medication Confirmation        -->
+<!-- ============================================ -->
+<div class="modal fade admin-confirm--warning" id="deleteMedicationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, var(--state-danger-dark) 0%, var(--state-danger-light) 100%); color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-trash me-2"></i>Deactivate Medication
+                </h5>
+                <button type="button" class="btn-close " data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <p class="mb-0">
+                    Are you sure you want to delete the medication <strong id="deleteMedicationName">-</strong>?
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary admin-action admin-action--neutral" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" asp-action="DeleteMedication" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="deleteId" />
+                    <button type="submit" class="btn text-white admin-action admin-action--warning">
+                        <i class="fas fa-trash me-1"></i> Deactivate
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // ============================================
+        // LIVE SEARCH (plain JS, no DataTables needed)
+        // ============================================
+        function filterMedications() {
+            var searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            var rows = document.querySelectorAll('.medication-row');
+            var visibleCount = 0;
+
+            rows.forEach(function (row) {
+                var name = row.getAttribute('data-name') || '';
+                var category = row.getAttribute('data-category') || '';
+                var form = row.getAttribute('data-form') || '';
+
+                if (name.includes(searchTerm) || category.includes(searchTerm) || form.includes(searchTerm)) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // Show/hide empty state
+            var noResults = document.getElementById('noResults');
+            var table = document.getElementById('medicationsTable');
+            if (visibleCount === 0 && rows.length > 0) {
+                noResults.style.display = 'block';
+                table.style.display = 'none';
+            } else {
+                noResults.style.display = 'none';
+                table.style.display = '';
+            }
+        }
+
+        document.getElementById('searchInput').addEventListener('input', filterMedications);
+
+        // ============================================
+        // OPEN DELETE MEDICATION MODAL
+        // ============================================
+        function openDeleteMedicationModal(id, name) {
+            document.getElementById('deleteId').value = id;
+            document.getElementById('deleteMedicationName').textContent = name;
+            var modal = new bootstrap.Modal(document.getElementById('deleteMedicationModal'));
+            modal.show();
+        }
+    </script>
+}

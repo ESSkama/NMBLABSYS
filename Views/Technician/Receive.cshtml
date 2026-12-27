@@ -1,0 +1,749 @@
+﻿@using NMHL.Models
+@using NMHL.Models.ViewModels
+@model ReceiveRequestViewModel
+
+@{
+    ViewData["Title"] = $"Receive Samples - Request #{Model.TestRequestId}";
+    var selectionMessages = ViewData["SampleSelectionMessages"]
+    as Dictionary<int, string> ?? new Dictionary<int, string>();
+
+    var receivedCount = Model.Samples.Count(s => s.IsReceived);
+    var rejectedCount = Model.Samples.Count(s => s.IsRejected);
+}
+
+<style>
+    .sample-page {
+        color: #243746;
+        max-width: 1400px;
+        margin: auto;
+    }
+
+        .sample-page .page-heading {
+            background: #edf2f5;
+            border: 1px solid #d7e0e7;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .sample-page h1 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .sample-page .sample-panel {
+            background: #fff;
+            border: 1px solid #d7e0e7;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .sample-page .table th {
+            background: #f1f4f6;
+            color: #425466;
+            white-space: nowrap;
+        }
+
+        .sample-page .table td {
+            vertical-align: top;
+            padding: 16px 12px;
+        }
+
+        .sample-page .sample-actions {
+            min-width: 290px;
+            max-width: 420px;
+        }
+
+        .sample-page .barcode-form {
+            min-width: 190px;
+        }
+
+        .sample-page .btn-receive {
+            background: #28734b;
+            border: 1px solid #28734b;
+            color: white;
+        }
+
+            .sample-page .btn-receive:hover {
+                background: #205d3d;
+                border-color: #205d3d;
+                color: white;
+            }
+
+        .sample-page .btn-neutral {
+            background: #fff;
+            border: 1px solid #8293a2;
+            color: #33495c;
+        }
+
+            .sample-page .btn-neutral:hover {
+                background: #edf2f5;
+                color: #243746;
+            }
+
+        .sample-page .alert-success {
+            background: #eaf4ed;
+            border-color: #b8d8c2;
+            color: #205d3d;
+        }
+
+        .sample-page .alert-danger {
+            background: #faecec;
+            border-color: #e6bcbc;
+            color: #922e2e;
+        }
+
+        .sample-page .status-label {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: .85rem;
+        }
+
+        .sample-page .status-received {
+            background: #eaf4ed;
+            color: #205d3d;
+        }
+
+        .sample-page .status-waiting {
+            background: #f4efdf;
+            color: #6c571d;
+        }
+
+        .sample-page .status-rejected {
+            background: #edf0f3;
+            color: #44515e;
+        }
+
+        .sample-page .rejection-details {
+            margin-top: 12px;
+            padding: 12px;
+            border: 1px solid #d7e0e7;
+            border-radius: 8px;
+            background: #f8fafb;
+        }
+
+        .sample-page .rejection-reason {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .sample-page summary {
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+            .sample-page button:focus-visible,
+            .sample-page a:focus-visible,
+            .sample-page summary:focus-visible {
+                outline: 3px solid #567b98;
+                outline-offset: 3px;
+            }
+
+        /* Receive button */
+        .sample-page .btn.btn-receive {
+            background: #28734b !important;
+            border-color: #28734b !important;
+            color: #fff !important;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+            .sample-page .btn.btn-receive:hover {
+                background: #205d3d !important;
+                border-color: #205d3d !important;
+            }
+
+        /* Reject buttons */
+        .sample-page .btn.btn-reject {
+            background: #b02a37 !important;
+            border: 1px solid #b02a37 !important;
+            color: #fff !important;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+            .sample-page .btn.btn-reject:hover {
+                background: #8f222d !important;
+                border-color: #8f222d !important;
+            }
+
+        /* Success and error messages */
+        .sample-page .alert.alert-success {
+            background: #eaf4ed !important;
+            border: 1px solid #b8d8c2 !important;
+            border-left: 5px solid #28734b !important;
+            color: #205d3d !important;
+            border-radius: 10px;
+        }
+
+        .sample-page .alert.alert-danger {
+            background: #faecec !important;
+            border: 1px solid #e6bcbc !important;
+            border-left: 5px solid #b02a37 !important;
+            color: #922e2e !important;
+            border-radius: 10px;
+        }
+
+        .sample-page .status-rejected {
+            background: #faecec;
+            color: #922e2e;
+        }
+
+        /* Sample controls */
+        .sample-page .table th {
+            padding: 14px 12px;
+        }
+
+        .sample-page .form-control {
+            border: 1px solid #bcc9d3;
+            border-radius: 8px;
+        }
+
+            .sample-page .form-control:focus {
+                border-color: #567b98;
+                box-shadow: 0 0 0 3px rgba(86, 123, 152, 0.15);
+            }
+
+        .sample-page .rejection-details {
+            padding: 14px;
+            border-radius: 10px;
+        }
+
+        .sample-page details.rejection-details > summary {
+            color: #a12633;
+            padding: 4px 0;
+        }
+
+        /* Styled rejection confirmation */
+        .sample-page .reject-dialog {
+            width: calc(100% - 32px);
+            max-width: 520px;
+            max-height: calc(100vh - 48px);
+            padding: 0;
+            border: 1px solid #d7e0e7;
+            border-radius: 16px;
+            background: #fff;
+            color: #243746;
+            box-shadow: 0 24px 70px rgba(25, 40, 55, 0.25);
+            overflow-y: auto;
+        }
+
+            .sample-page .reject-dialog::backdrop {
+                background: rgba(24, 39, 53, 0.55);
+            }
+
+        .sample-page .reject-dialog-header {
+            padding: 22px 24px;
+            background: #faecec;
+            border-bottom: 1px solid #e6bcbc;
+        }
+
+            .sample-page .reject-dialog-header h2 {
+                margin: 0;
+                font-size: 1.25rem;
+                color: #922e2e;
+            }
+
+        .sample-page .reject-dialog-body {
+            padding: 24px;
+        }
+
+        .sample-page .reject-reason-preview {
+            margin-top: 8px;
+            padding: 12px;
+            background: #f8fafb;
+            border: 1px solid #d7e0e7;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .sample-page .reject-dialog-footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 12px;
+            padding: 18px 24px;
+            border-top: 1px solid #d7e0e7;
+        }
+</style>
+
+<div class="container-fluid py-4 sample-page">
+
+    <div class="page-heading">
+        <h1>Receive Samples — Request #@Model.TestRequestId</h1>
+        <p class="mb-0">
+            Check each physical sample and its barcode before recording receipt.
+            Reject unsuitable samples with a reason.
+        </p>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success" role="status">
+            @successMessage
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger" role="alert">
+            @errorMessage
+        </div>
+    }
+
+    <div asp-validation-summary="All"
+         class="text-danger"
+         role="alert"></div>
+
+    <div class="sample-panel">
+        <h2 class="h5 mb-3">Request details</h2>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <p><strong>Doctor:</strong> @Model.DoctorName</p>
+                <p class="mb-0">
+                    <strong>Request date:</strong>
+                    @Model.RequestDate.ToString("yyyy-MM-dd HH:mm")
+                </p>
+            </div>
+
+            <div class="col-md-6">
+                <p>
+                    <strong>Urgency:</strong>
+                    @(Model.Urgency == TestRequestUrgency.Stat
+                        ? "STAT"
+                        : Model.Urgency.ToString())
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    @(Model.Status == TestRequestStatus.SamplesReceived
+                        ? "Samples Received"
+                        : Model.Status == TestRequestStatus.InProgress
+                            ? "In Progress"
+                            : Model.Status.ToString())
+                </p>
+
+                <p class="mb-0">
+                    <strong>Received:</strong>
+                    @receivedCount / @Model.Samples.Count
+                    <span class="ms-3">
+                        <strong>Rejected:</strong> @rejectedCount
+                    </span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="sample-panel">
+        <h2 class="h5 mb-3">Samples</h2>
+
+        @if (!Model.Samples.Any())
+        {
+            <p class="text-muted mb-0">
+                No samples are recorded for this request.
+                Contact the requesting doctor.
+            </p>
+        }
+        else
+        {
+            <p class="text-muted">
+                If a barcode needs correcting, enter the physical barcode
+                and select <strong>Save barcode</strong> first.
+                Then confirm the saved barcode before receiving the sample.
+            </p>
+
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <caption class="visually-hidden">
+                        Samples and receipt actions for request
+                        @Model.TestRequestId
+                    </caption>
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Test / sample type</th>
+                            <th scope="col">Barcode</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var sample in Model.Samples)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@sample.TestName</strong>
+                                    <div class="text-muted mt-1">
+                                        @sample.SampleTypeName
+                                    </div>
+                                    <small class="text-muted">
+                                        Sample #@sample.SampleId
+                                    </small>
+                                </td>
+
+                                <td>
+                                    @if (sample.CanEditBarcode)
+                                    {
+                                        <form asp-controller="Technician"
+                                              asp-action="UpdateSampleBarcode"
+                                              method="post"
+                                              asp-antiforgery="true"
+                                              class="barcode-form">
+
+                                            <input type="hidden"
+                                                   name="sampleId"
+                                                   value="@sample.SampleId" />
+
+                                            <label for="barcode-@sample.SampleId"
+                                                   class="form-label">
+                                                Sample barcode
+                                            </label>
+
+                                            <input id="barcode-@sample.SampleId"
+                                                   name="sampleBarcode"
+                                                   value="@sample.SampleBarcode"
+                                                   type="text"
+                                                   class="form-control"
+                                                   maxlength="13"
+                                                   required />
+
+                                            <button type="submit"
+                                                    class="btn btn-neutral btn-sm mt-2">
+                                                Save barcode
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span>@sample.SampleBarcode</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (sample.IsRejected)
+                                    {
+                                        <span class="status-label status-rejected">
+                                            Rejected
+                                        </span>
+
+                                        <div class="rejection-details">
+                                            <strong>Reason:</strong>
+                                            <div class="rejection-reason">@sample.RejectionReason</div>
+
+                                            <div class="small mt-2">
+                                                <strong>By:</strong>
+                                                @sample.RejectedByName
+                                            </div>
+
+                                            <div class="small">
+                                                <strong>Date:</strong>
+                                                @(sample.DateRejected?.ToString(
+                                                    "yyyy-MM-dd HH:mm") ?? "Not recorded")
+                                            </div>
+                                        </div>
+                                    }
+                                    else if (sample.IsReceived)
+                                    {
+                                        <span class="status-label status-received">
+                                            Received
+                                        </span>
+
+                                        <div class="small mt-2">
+                                            @sample.DateReceived?.ToString("yyyy-MM-dd HH:mm")
+                                        </div>
+
+                                        <div class="small text-muted">
+                                            @sample.ReceivedByTechnicianName
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-label status-waiting">
+                                            Awaiting receipt
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="sample-actions">
+                                    @if (sample.CanReceive)
+                                    {
+                                        <form asp-controller="Technician"
+                                              asp-action="ReceiveSample"
+                                              method="post"
+                                              asp-antiforgery="true">
+
+                                            <input type="hidden"
+                                                   name="sampleId"
+                                                   value="@sample.SampleId" />
+
+                                            <div class="form-check mb-3">
+                                                <input id="confirm-barcode-@sample.SampleId"
+                                                       class="form-check-input"
+                                                       type="checkbox"
+                                                       name="barcodeConfirmed"
+                                                       value="true"
+                                                       required />
+
+                                                <label class="form-check-label"
+                                                       for="confirm-barcode-@sample.SampleId">
+                                                    I confirm that the physical barcode
+                                                    matches the saved barcode
+                                                    <strong>@sample.SampleBarcode</strong>.
+                                                </label>
+                                            </div>
+
+                                            <button type="submit"
+                                                    class="btn btn-receive">
+                                                Receive
+                                            </button>
+                                        </form>
+                                    }
+
+                                    @if (sample.CanReject)
+                                    {
+                                        <details class="rejection-details">
+                                            <summary>Reject sample</summary>
+
+                                            <form asp-controller="Technician"
+                                                  asp-action="RejectSample"
+                                                  method="post"
+                                                  asp-antiforgery="true"
+                                                  class="mt-3 sample-reject-form"
+                                                  data-sample-label="@sample.TestName — Sample #@sample.SampleId">
+
+                                                <input type="hidden"
+                                                       name="sampleId"
+                                                       value="@sample.SampleId" />
+
+                                                <label for="reason-@sample.SampleId"
+                                                       class="form-label fw-semibold">
+                                                    Rejection reason <span class="text-danger">(required)</span>
+                                                </label>
+
+                                                <textarea id="reason-@sample.SampleId"
+                                                          name="rejectionReason"
+                                                          class="form-control"
+                                                          rows="3"
+                                                          maxlength="1000"
+                                                          placeholder="Explain why this sample is unsuitable."
+                                                          required></textarea>
+
+                                                <div class="form-check my-3">
+                                                    <input id="confirm-rejection-@sample.SampleId"
+                                                           class="form-check-input"
+                                                           type="checkbox"
+                                                           name="rejectionConfirmed"
+                                                           value="true"
+                                                           required />
+
+                                                    <label class="form-check-label"
+                                                           for="confirm-rejection-@sample.SampleId">
+                                                        I confirm that this sample must be rejected.
+                                                    </label>
+                                                </div>
+
+                                                <button type="submit"
+                                                        class="btn btn-reject">
+                                                    Reject sample
+                                                </button>
+                                            </form>
+                                        </details>
+                                    }
+                                    @if (selectionMessages.TryGetValue(
+    sample.SampleId, out var selectionMessage))
+                                    {
+                                        <p class="small mt-2 mb-2">
+                                            @selectionMessage
+                                        </p>
+                                    }
+
+                                    @if (!sample.CanReceive && !sample.CanReject)
+                                    {
+                                        <p class="text-muted small mb-0">
+                                            @sample.ActionUnavailableReason
+                                        </p>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    @if (Model.CanSelectTests)
+    {
+        <div class="alert alert-success d-flex flex-wrap
+            align-items-center justify-content-between gap-3"
+             role="status">
+            <div>
+                <strong>Tests are ready for selection.</strong>
+                You can select eligible tests whose own samples
+                have been received.
+            </div>
+
+            <a asp-controller="Technician"
+               asp-action="AvailableTests"
+               asp-route-id="@Model.TestRequestId"
+               class="btn btn-receive">
+                Select Tests
+            </a>
+        </div>
+    }
+
+    <a asp-controller="Technician"
+       asp-action="Worklist"
+       class="btn btn-neutral me-2">
+        View test worklist
+    </a>
+
+    <a asp-controller="Technician"
+       asp-action="PendingSamples"
+       class="btn btn-neutral">
+        Back to samples
+    </a>
+
+    <dialog id="rejectSampleDialog"
+            class="reject-dialog"
+            aria-labelledby="rejectDialogTitle"
+            aria-describedby="rejectDialogDescription">
+
+        <div class="reject-dialog-header">
+            <h2 id="rejectDialogTitle">Confirm sample rejection</h2>
+        </div>
+
+        <div class="reject-dialog-body">
+            <p id="rejectDialogSample" class="fw-semibold"></p>
+
+            <p id="rejectDialogDescription">
+                Are you sure you want to reject this sample?
+                Its linked test cannot start using this sample.
+            </p>
+
+            <strong>Rejection reason</strong>
+            <div id="rejectDialogReason"
+                 class="reject-reason-preview"></div>
+        </div>
+
+        <div class="reject-dialog-footer">
+            <button type="button"
+                    id="cancelSampleRejection"
+                    class="btn btn-neutral"
+                    autofocus>
+                Cancel
+            </button>
+
+            <button type="button"
+                    id="confirmSampleRejection"
+                    class="btn btn-reject">
+                Confirm rejection
+            </button>
+        </div>
+    </dialog>
+
+    <script>
+            (() => {
+                const dialog = document.getElementById("rejectSampleDialog");
+                const sampleLabel = document.getElementById("rejectDialogSample");
+                const reasonPreview = document.getElementById("rejectDialogReason");
+                const cancelButton = document.getElementById("cancelSampleRejection");
+                const confirmButton = document.getElementById("confirmSampleRejection");
+
+                let pendingForm = null;
+                let approvedForm = null;
+                let returnFocus = null;
+
+                document.querySelectorAll(".sample-reject-form").forEach(form => {
+                    const reason = form.querySelector(
+                        'textarea[name="rejectionReason"]'
+                    );
+
+                    // Require an actual reason, not just spaces.
+                    const validateReason = () => {
+                        reason.setCustomValidity(
+                            reason.value.trim()
+                                ? ""
+                                : "Please enter a rejection reason."
+                        );
+                    };
+
+                    reason.addEventListener("input", validateReason);
+
+                    form.addEventListener("submit", event => {
+                        if (approvedForm === form) {
+                            approvedForm = null;
+                            return;
+                        }
+
+                        event.preventDefault();
+
+                        validateReason();
+
+                        if (!form.reportValidity()) {
+                            return;
+                        }
+
+                        pendingForm = form;
+                        returnFocus = event.submitter
+                            || form.querySelector('button[type="submit"]');
+
+                        sampleLabel.textContent = form.dataset.sampleLabel;
+                        reasonPreview.textContent = reason.value.trim();
+
+                        dialog.showModal();
+                    });
+                });
+
+                cancelButton.addEventListener("click", () => {
+                    dialog.close();
+                });
+
+                // Also runs when Escape closes the modal.
+                dialog.addEventListener("close", () => {
+                    pendingForm = null;
+
+                    if (returnFocus) {
+                        returnFocus.focus();
+                        returnFocus = null;
+                    }
+                });
+
+                confirmButton.addEventListener("click", () => {
+                    const form = pendingForm;
+
+                    if (!form) {
+                        return;
+                    }
+
+                    const reason = form.querySelector(
+                        'textarea[name="rejectionReason"]'
+                    );
+
+                    reason.value = reason.value.trim();
+                    reason.setCustomValidity(
+                        reason.value ? "" : "Please enter a rejection reason."
+                    );
+
+                    dialog.close();
+
+                    if (!form.reportValidity()) {
+                        return;
+                    }
+
+                    // Submit through the existing POST action and antiforgery token.
+                    approvedForm = form;
+                    form.requestSubmit();
+                    approvedForm = null;
+                });
+            })();
+    </script>
+</div>

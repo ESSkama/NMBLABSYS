@@ -1,0 +1,19 @@
+@model NMHL.Models.Province
+@{
+    ViewData["Title"] = "Reactivate Province";
+}
+<partial name="_AdminConsistencyStyles" />
+<div class="subsystem-page">
+    <partial name="_AdminBackLink" />
+    <partial name="_SubsystemPageHeader" />
+    <div class="workspace-card workspace-form">
+        <h2 class="h5">Reactivate @Model.ProvinceName?</h2>
+        <p>This province will become available again. Only cities and suburbs whose individual status is active will be available for new selections.</p>
+        <form asp-action="Reactivate" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.ProvinceId" />
+            <button type="submit" class="btn btn-success btn-sm admin-action admin-action--success">Reactivate</button>
+            <a asp-action="Index" asp-route-inactive="true" class="btn btn-outline-secondary btn-sm admin-action admin-action--neutral">Cancel</a>
+        </form>
+    </div>
+</div>

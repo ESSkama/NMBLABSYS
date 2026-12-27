@@ -1,0 +1,52 @@
+﻿/* Quiet brand accents; no animated/pulsing glow. */
+body .app-content .patient-review-page :is(.card-header-custom,.master-panel-header,.recent-panel-header,.test-card-header),
+body.admin-theme .app-content :is(.card-header-custom,.master-panel-header,.panel-header,.recycle-header,.recent-panel-header) {
+    background: #f7f8fa !important;
+    color: #1f2937 !important;
+    border-bottom: 1px solid #e2e6ec !important
+}
+
+    body .app-content .patient-review-page :is(.card-header-custom,.master-panel-header,.recent-panel-header,.test-card-header) :is(h1,h2,h3,h4,h5,h6,p,.header-hint,.header-badge,.master-panel-title),
+    body.admin-theme .app-content :is(.card-header-custom,.master-panel-header,.panel-header,.recycle-header,.recent-panel-header) :is(h1,h2,h3,h4,h5,h6,p,.header-subtitle,.master-panel-title,.panel-title) {
+        color: #1f2937 !important
+    }
+
+    body .app-content .patient-review-page :is(.card-header-custom,.master-panel-header,.recent-panel-header,.test-card-header) > i,
+    body.admin-theme .app-content :is(.card-header-custom,.master-panel-header,.panel-header,.recycle-header,.recent-panel-header) > i {
+        color: #b52b49 !important
+    }
+
+body .app-content :is(.btn-primary,.btn-add,.btn-crimson-custom,.btn-crimson,.hr-button-primary,.hl-primary):not(:disabled):not(.disabled) {
+    box-shadow: 0 3px 10px rgba(181,43,73,.12) !important;
+    transition: background-color .15s ease,box-shadow .15s ease
+}
+
+    body .app-content :is(.btn-primary,.btn-add,.btn-crimson-custom,.btn-crimson,.hr-button-primary,.hl-primary):not(:disabled):not(.disabled):hover {
+        box-shadow: 0 4px 15px rgba(181,43,73,.22) !important
+    }
+
+body .app-content :is(input,select,textarea):focus {
+    border-color: #b52b49;
+    box-shadow: 0 0 0 3px rgba(181,43,73,.14)
+}
+
+body .app-content :is(button,a,input,select,textarea):focus-visible {
+    outline: 2px solid #94223b;
+    outline-offset: 3px
+}
+
+body .app-content :is(.btn-primary,.btn-add,.btn-crimson-custom,.btn-crimson,.hr-button-primary,.hl-primary):disabled {
+    box-shadow: none !important
+}
+
+@media(prefers-reduced-motion:reduce) {
+    body .app-content :is(button,a,input,select,textarea) {
+        transition: none !important
+    }
+}
+
+@media print {
+    body .app-content * {
+        box-shadow: none !important
+    }
+}

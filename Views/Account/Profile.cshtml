@@ -1,0 +1,20 @@
+﻿@model NMHL.Models.Doctor
+@{
+    ViewData["Title"] = "My Profile";
+    var editable = new NMHL.Models.ViewModels.EditableStaffProfileViewModel
+    {
+        FirstName = Model.FirstName,
+        LastName = Model.LastName,
+        Email = Model.Email,
+        PhoneNumber = Model.PhoneNumber,
+        HPCSANumber = Model.HPCSANumber,
+        ShowName = true,
+        ShowHpcsa = true,
+        HpcsaReadOnly = true,
+        DashboardController = "Doctor"
+    };
+}
+<partial name="_EditableStaffProfile" model="editable" />
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

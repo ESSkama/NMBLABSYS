@@ -1,0 +1,133 @@
+﻿@model NMHL.Models.ViewModels.GranularGrantViewModel
+@{
+    Layout = null;
+}
+
+<style>
+    .consent-request-fold {
+        border: 1px solid #d8dce3;
+        border-radius: 10px;
+        background: #fff;
+        margin-bottom: 12px;
+        overflow: hidden;
+    }
+
+        .consent-request-fold > summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
+            cursor: pointer;
+            list-style: none;
+            background: #faf8f9;
+            color: #1f2937;
+            font-weight: 650;
+        }
+
+            .consent-request-fold > summary::-webkit-details-marker {
+                display: none;
+            }
+
+            .consent-request-fold > summary::after {
+                content: '▾';
+                font-size: 1.15rem;
+                color: #b52b49;
+                transition: transform .2s;
+            }
+
+        .consent-request-fold[open] > summary::after {
+            transform: rotate(180deg);
+        }
+
+        .consent-request-fold > summary:hover {
+            background: #fcebf0;
+        }
+
+        .consent-request-fold > summary:focus-visible {
+            outline: 2px solid #b52b49;
+            outline-offset: -2px;
+        }
+
+        .consent-request-fold .consent-request-group {
+            margin: 0;
+            padding: 14px 16px;
+            border: 0;
+            min-width: 0;
+            background: #fff;
+        }
+
+        .consent-request-fold .consent-select-all {
+            margin-bottom: 10px;
+        }
+</style>
+
+<form data-consent-selection asp-action="GrantAccess" method="post" class="consent-restored">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="DoctorId" class="form-label-custom">
+            Select Healthcare Provider <span class="text-danger">*</span>
+        </label>
+        <select required asp-for="DoctorId" class="form-control-custom">
+            <option value="">Select provider...</option>
+            @foreach (var doctor in Model.Doctors)
+            {
+                <option value="@doctor.DoctorId">Dr @doctor.FirstName @doctor.LastName — HPCSA: @(string.IsNullOrWhiteSpace(doctor.HPCSANumber) ? "Not recorded" : doctor.HPCSANumber)</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label-custom">Select Specific Tests to Share <span class="text-danger">*</span></label>
+        @if (Model.Tests.Count == 0)
+        {
+            <p class="consent-muted">No completed and doctor-released tests are available to share.</p>
+        }
+        else
+        {
+            <div class="selection-scroll">
+                @foreach (var group in Model.Tests.GroupBy(t => t.TestRequestId).OrderByDescending(g => g.First().TestRequest.RequestDate))
+                {
+                    <details class="consent-request-fold">
+                        <summary>
+                            <span>@group.First().TestRequest.RequestNumber — @group.First().TestRequest.RequestDate.ToString("dd MMM yyyy") (@group.Count() tests)</span>
+                        </summary>
+                        <fieldset class="consent-request-group" data-consent-group>
+                            <legend class="visually-hidden">Tests in request @group.First().TestRequest.RequestNumber</legend>
+                            <label class="consent-select-all">
+                                <input type="checkbox" data-select-group />
+                                <span>Select all tests in this request</span>
+                                <span data-selection-badge class="permission-badge"></span>
+                            </label>
+                            @foreach (var test in group)
+                            {
+                                <label class="test-type-item">
+                                    <input class="consent-test-checkbox" type="checkbox"
+                                           name="SelectedDetailIds"
+                                           value="@test.TestRequestDetailId"
+                                           checked="@(Model.SelectedDetailIds.Contains(test.TestRequestDetailId))" />
+                                    <span>@test.TestType.TestName · @test.TestCompletionDate?.ToString("dd MMM yyyy")</span>
+                                </label>
+                            }
+                        </fieldset>
+                    </details>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="alert-info-custom">
+        <i class="fas fa-envelope"></i>
+        The provider will be notified via email once access is granted.
+    </div>
+    <div class="modal-footer-custom" style="border-top:none; padding:8px 0 0;">
+        <button type="button" class="btn-secondary-custom" data-bs-dismiss="modal">
+            <i class="fas fa-times"></i> Cancel
+        </button>
+        <button type="submit" class="btn-primary-custom" disabled="@(Model.Tests.Count == 0)">
+            <i class="fas fa-check"></i> Grant Access
+        </button>
+    </div>
+</form>

@@ -1,0 +1,178 @@
+﻿@model AdminProfileViewModel
+<partial name="_AdminConsistencyStyles" />
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+
+
+<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+<div class="hema-profile container-fluid py-4">
+    <header class="admin-profile-heading">
+        <div>
+            <h1><span class="header-icon"><i class="fas fa-user" aria-hidden="true"></i></span>My profile</h1>
+            <p>Manage your personal details and contact information.</p>
+        </div>
+        <a asp-controller="Admin" asp-action="Dashboard" class="admin-action admin-action--neutral"><i class="fas fa-arrow-left" aria-hidden="true"></i>Back to dashboard</a>
+    </header>
+
+    <div class="profile-card">
+        <div class="card-header-custom"><h2>Personal and contact details</h2></div>
+
+        <div class="card-body-custom">
+
+            <form id="admin-profile-form" asp-controller="Admin" asp-action="Profile" method="post">
+                <div asp-validation-summary="ModelOnly" class="validation-message mb-3"></div>
+
+                <!-- ✅ HIDDEN FIELDS — preserve values across POST -->
+                <!-- ============================================ -->
+                <!-- Section: Account Details                     -->
+                <!-- ============================================ -->
+                <div class="form-section-title">
+                    <i class="fas fa-user-circle"></i> Account Details
+                </div>
+
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="FirstName" class="form-label-custom">Name <span class="text-danger">*</span></label>
+                        <input asp-for="FirstName" class="form-control-custom" autocomplete="given-name" maxlength="100" required />
+                        <span asp-validation-for="FirstName" class="validation-message"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="LastName" class="form-label-custom">Surname <span class="text-danger">*</span></label>
+                        <input asp-for="LastName" class="form-control-custom" autocomplete="family-name" maxlength="100" required />
+                        <span asp-validation-for="LastName" class="validation-message"></span>
+                    </div>
+                </div>
+
+                <div class="form-section-divider"></div>
+                <div class="form-section-title"><i class="fas fa-address-card"></i> Contact Information</div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label-custom">
+                        Email Address <span class="text-danger">*</span>
+                    </label>
+                    <input asp-for="Email" class="form-control-custom" placeholder="admin@hemalab.com" maxlength="256" />
+                    <span asp-validation-for="Email" class="validation-message"></span>
+                    <span class="field-hint">
+                        <i class="fas fa-info-circle"></i> Use this email address to sign in.
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PhoneNumber" class="form-label-custom">
+                        Phone Number <span class="text-danger">*</span>
+                    </label>
+                    <input asp-for="PhoneNumber"
+                           class="form-control-custom"
+                           id="phoneNumber"
+                           maxlength="10"
+                           inputmode="numeric"
+                           placeholder="e.g., 0821234567"
+                           pattern="^0[0-9]{9}$" />
+                    <span asp-validation-for="PhoneNumber" class="validation-message"></span>
+                    <span class="field-hint" id="phoneFeedback" style="display:none;"></span>
+                    <span class="field-hint">
+                        <i class="fas fa-info-circle"></i> Must be 10 digits and start with 0.
+                    </span>
+                </div>
+
+                <div class="form-section-divider"></div>
+
+                <!-- ============================================ -->
+                <!-- Section: Security                            -->
+                <!-- ============================================ -->
+                <div class="form-section-title">
+                    <i class="fas fa-shield-alt"></i> Security
+                </div>
+
+                <div class="mb-2">
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+                        Keep your account secure by updating your password regularly.
+                    </p>
+                    <a asp-controller="Account" asp-action="ChangePassword" class="btn-outline-crimson admin-action admin-action--edit">
+                        <i class="fas fa-key"></i> Change Password
+                    </a>
+                </div>
+
+                <!-- ============================================ -->
+                <!-- Actions                                      -->
+                <!-- ============================================ -->
+                <div class="actions-bar">
+                    <a asp-controller="Home" asp-action="Index" class="btn-secondary-custom admin-action admin-action--neutral">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                    <button type="submit" class="btn-crimson-custom admin-action admin-action--primary">
+                        <i class="fas fa-save"></i> Update Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('admin-profile-form').addEventListener('submit', function (e) {
+
+
+
+        });
+
+        (function () {
+            var phoneInput = document.getElementById('phoneNumber');
+            var feedback = document.getElementById('phoneFeedback');
+
+            if (!phoneInput) return;
+
+            function validatePhone() {
+                var cleaned = phoneInput.value;
+
+                // Clear previous state
+                phoneInput.classList.remove('is-valid', 'is-invalid');
+                feedback.style.display = 'none';
+
+                if (cleaned.length === 0) {
+                    return; // Don't complain about empty until they type
+                }
+
+                if (!/^0[0-9]{9}$/.test(cleaned)) {
+                    feedback.style.color = '#dc2626';
+                    feedback.style.display = 'block';
+                    phoneInput.classList.add('is-invalid');
+                } else if (!cleaned.startsWith('0')) {
+                    feedback.textContent = 'Phone number must start with 0';
+                    feedback.style.color = '#dc2626';
+                    feedback.style.display = 'block';
+                    phoneInput.classList.add('is-invalid');
+                } else {
+                    feedback.style.color = '#059669';
+                    feedback.style.display = 'block';
+                    phoneInput.classList.add('is-valid');
+                }
+            }
+
+            phoneInput.addEventListener('input', validatePhone);
+            phoneInput.addEventListener('blur', validatePhone);
+
+            // Run once on load in case of pre-filled value
+            validatePhone();
+        })();
+
+        // ============================================
+        // FORM SUBMIT — Final check
+        // ============================================
+        document.getElementById('admin-profile-form').addEventListener('submit', function (e) {
+            var phone = document.getElementById('phoneNumber').value;
+            if (!/^0[0-9]{9}$/.test(phone)) {
+                e.preventDefault();
+                alert('Please enter a valid 10-digit phone number starting with 0.');
+                return false;
+            }
+        });
+    </script>
+
+
+}

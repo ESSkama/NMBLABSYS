@@ -1,0 +1,213 @@
+﻿@using NMHL.Models
+@model List<TestRequestDetail>
+
+@{
+    var priorityLabel = ViewData["PriorityLabel"] as string ?? "STAT";
+
+    var technicianId = ViewData["CurrentTechnicianId"] is int id
+        ? id
+        : 0;
+
+    ViewData["Title"] = $"{priorityLabel} Tests";
+}
+
+<style>
+    .priority-tests-page {
+        color: #1f2937;
+    }
+
+    .priority-tests-page .priority-panel {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .priority-tests-page .table th {
+        background: #f8f9fa;
+        color: #4b5563;
+        white-space: nowrap;
+    }
+
+    .priority-tests-page .table th,
+    .priority-tests-page .table td {
+        padding: 14px;
+        vertical-align: middle;
+    }
+
+    .priority-tests-page .priority-action {
+        display: inline-block;
+        padding: 7px 12px;
+        border: 1px solid #a01e2d;
+        border-radius: 8px;
+        color: #a01e2d;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .priority-tests-page .priority-action:hover {
+        background: #a01e2d;
+        color: white;
+    }
+
+    .priority-tests-page a:focus-visible {
+        outline: 3px solid #a01e2d;
+        outline-offset: 3px;
+    }
+</style>
+
+<div class="container-fluid py-4 priority-tests-page">
+
+    <!-- Page header pill -->
+    <h2 class="mb-0">
+        <i class="fas fa-bolt" aria-hidden="true"></i>
+        @priorityLabel Tests
+    </h2>
+
+    <p class="text-muted small mb-3">
+        @Model.Count test(s) in your workload.
+        Each row represents one test, even when tests share a request.
+    </p>
+
+    <p class="text-muted">
+        Includes tests awaiting samples or selection, your active tests,
+        pending results you captured or can verify, and your returned results.
+        Verified results and unselected tests with rejected samples are excluded.
+    </p>
+
+    <div class="priority-panel">
+        @if (!Model.Any())
+        {
+            <p class="text-muted text-center p-4 mb-0">
+                No @priorityLabel tests are currently in your workload.
+            </p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <caption class="visually-hidden">
+                        @priorityLabel tests in your workload
+                    </caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Request</th>
+                            <th scope="col">Test</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Stage</th>
+                            <th scope="col" class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var test in Model)
+                        {
+                            var mine = test.TechnicianId == technicianId;
+
+                            var returned =
+                                test.VerificationStatus ==
+                                VerificationStatus.ToBeReviewed;
+
+                            var inProgress =
+                                test.TestRequestDetailStatus ==
+                                TestRequestDetailStatus.InProgress;
+
+                            var completed =
+                                test.TestRequestDetailStatus ==
+                                TestRequestDetailStatus.Completed;
+
+                            var requestNumber =
+                                string.IsNullOrWhiteSpace(
+                                    test.TestRequest.RequestNumber)
+                                    ? $"#{test.TestRequestId}"
+                                    : test.TestRequest.RequestNumber;
+
+                            <tr>
+                                <td>@requestNumber</td>
+                                <td>@test.TestType.TestName</td>
+                                <td>
+                                    @(test.TestType.TestCategory?.CategoryName
+                                        ?? "Not recorded")
+                                </td>
+                                <td>
+                                    @if (returned)
+                                    {
+                                        <span>Returned for revision</span>
+                                    }
+                                    else if (inProgress)
+                                    {
+                                        <span>In progress — yours</span>
+                                    }
+                                    else if (completed && mine)
+                                    {
+                                        <span>Awaiting another technician</span>
+                                    }
+                                    else if (completed)
+                                    {
+                                        <span>Ready for your verification</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Awaiting sample receipt or selection</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    @if (returned && mine)
+                                    {
+                                        <a asp-controller="Technician"
+                                           asp-action="ReviseResult"
+                                           asp-route-id="@test.TestRequestDetailId"
+                                           class="priority-action">
+                                            Revise result
+                                        </a>
+                                    }
+                                    else if (inProgress && mine)
+                                    {
+                                        <a asp-controller="Technician"
+                                           asp-action="CaptureResult"
+                                           asp-route-id="@test.TestRequestDetailId"
+                                           class="priority-action">
+                                            Capture result
+                                        </a>
+                                    }
+                                    else if (completed && mine)
+                                    {
+                                        <a asp-controller="Technician"
+                                           asp-action="PendingVerifications"
+                                           asp-fragment="my-pending-heading"
+                                           class="priority-action">
+                                            Track verification
+                                        </a>
+                                    }
+                                    else if (completed)
+                                    {
+                                        <a asp-controller="Technician"
+                                           asp-action="VerifyResult"
+                                           asp-route-id="@test.TestRequestDetailId"
+                                           class="priority-action">
+                                            Review and verify
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="Technician"
+                                           asp-action="Receive"
+                                           asp-route-id="@test.TestRequestId"
+                                           class="priority-action">
+                                            View samples / select tests
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <a asp-controller="Technician"
+       asp-action="Dashboard"
+       class="priority-action mt-3">
+        Back to dashboard
+    </a>
+</div>

@@ -1,0 +1,388 @@
+﻿@model CreateOrderViewModel
+
+@{
+    ViewData["Title"] = "Create Stock Order";
+}
+
+<!-- ============================================ -->
+<!-- CREATE ORDER MODAL -->
+<!-- ============================================ -->
+<div class="modal fade" id="createOrderModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #0d6efd; color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-plus me-2"></i> Create Stock Order
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- ============================================ -->
+                <!-- STEP 1: Select Supplier -->
+                <!-- ============================================ -->
+                <div id="step1">
+                    <div class="form-group mb-3">
+                        <label for="SupplierId" class="form-label fw-bold">
+                            Select Supplier <span class="text-danger">*</span>
+                        </label>
+                        <select id="SupplierId" class="form-select" onchange="loadConsumablesForSupplier(this.value)">
+                            <option value="">-- Select Supplier --</option>
+                            @if (ViewBag.Suppliers != null)
+                            {
+                                @foreach (var supplier in ViewBag.Suppliers as List<Supplier>)
+                                {
+                                    <option value="@supplier.SupplierId" data-name="@supplier.SupplierName">@supplier.SupplierName</option>
+                                }
+                            }
+                        </select>
+                        <span class="text-danger" id="SupplierIdError"></span>
+                    </div>
+                </div>
+
+                <!-- ============================================ -->
+                <!-- STEP 2 & 3: Select Consumables + Low Stock Warning -->
+                <!-- ============================================ -->
+                <div id="step2" style="display: none;">
+                    <form asp-action="CreateOrder" method="post" id="createOrderForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" id="selectedSupplierId" name="SupplierId" />
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <!-- Supplier Info -->
+                        <div class="alert alert-info mb-3">
+                            <strong><i class="fas fa-truck me-2"></i> Supplier:</strong>
+                            <span id="selectedSupplierName">-</span>
+                        </div>
+
+                        <!-- ============================================ -->
+                        <!-- STEP 3: Low Stock Warning -->
+                        <!-- ============================================ -->
+                        <div id="lowStockWarning" style="display: none;" class="mb-3">
+                            <div class="alert alert-warning">
+                                <h6 class="mb-2"><i class="fas fa-exclamation-triangle me-2"></i> Items near or below reorder level:</h6>
+                                <div id="lowStockItems" class="ms-3"></div>
+                            </div>
+                        </div>
+
+                        <!-- ============================================ -->
+                        <!-- STEP 2: Select Consumables -->
+                        <!-- ============================================ -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <strong><i class="fas fa-boxes me-2"></i> Select Consumables to Order</strong>
+                            </div>
+                            <div class="card-body" id="consumablesContainer">
+                                <div class="text-center text-muted py-3" id="noConsumablesMsg">
+                                    <i class="fas fa-info-circle me-2"></i> Please select a supplier first.
+                                </div>
+                                <div id="consumablesList" style="display: none;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="button" class="btn btn-secondary" onclick="goBack()">
+                                <i class="fas fa-arrow-left me-1"></i> Back
+                            </button>
+                            <button type="submit" class="btn btn-primary" id="submitOrderBtn">
+                                <i class="fas fa-save me-1"></i> Create Order &amp; Email Supplier
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- JAVASCRIPT -->
+<!-- ============================================ -->
+<script>
+    // Store consumables data from server
+    var allConsumables = [];
+
+    @if (ViewBag.Consumables != null)
+    {
+                @foreach (var c in ViewBag.Consumables as List<Consumable>)
+                {
+                            <text>
+                                    allConsumables.push({
+                                        consumableId: @c.ConsumableId,
+                                        consumableName: '@c.ConsumableName',
+                                        quantityOnHand: @c.QuantityOnHand,
+                                        reorderLevel: @c.ReorderLevel,
+                                        supplierId: @c.SupplierId
+                                    });
+                            </text>
+                }
+    }
+
+    var selectedSupplierId = 0;
+    var selectedSupplierName = '';
+
+    // ============================================
+    // Load Consumables When Supplier is Selected
+    // ============================================
+    function loadConsumablesForSupplier(supplierId) {
+        if (!supplierId) {
+            document.getElementById('step2').style.display = 'none';
+            document.getElementById('step1').style.display = 'block';
+            return;
+        }
+
+        var supplierName = document.getElementById('SupplierId').options[document.getElementById('SupplierId').selectedIndex].text;
+
+        selectedSupplierId = parseInt(supplierId);
+        selectedSupplierName = supplierName;
+
+        document.getElementById('selectedSupplierId').value = selectedSupplierId;
+        document.getElementById('selectedSupplierName').textContent = selectedSupplierName;
+
+        // Hide step 1, show step 2
+        document.getElementById('step1').style.display = 'none';
+        document.getElementById('step2').style.display = 'block';
+
+        // Filter consumables for this supplier
+        var supplierConsumables = allConsumables.filter(function(c) {
+            return c.supplierId === selectedSupplierId;
+        });
+
+        // Check for low stock items
+        var lowStockItems = supplierConsumables.filter(function(c) {
+            return c.quantityOnHand <= c.reorderLevel;
+        });
+
+        var container = document.getElementById('consumablesList');
+        var noMsg = document.getElementById('noConsumablesMsg');
+        var warningDiv = document.getElementById('lowStockWarning');
+        var warningList = document.getElementById('lowStockItems');
+
+        if (supplierConsumables.length === 0) {
+            container.style.display = 'none';
+            noMsg.style.display = 'block';
+            noMsg.innerHTML = '<i class="fas fa-info-circle me-2"></i> No consumables available for this supplier.';
+            warningDiv.style.display = 'none';
+            return;
+        }
+
+        noMsg.style.display = 'none';
+        container.style.display = 'block';
+
+        // Build consumables list - use the actual array index
+        var html = '<div class="table-responsive"><table class="table table-sm table-bordered">';
+        html += '<thead class="table-light"><tr>';
+        html += '<th style="width: 40px;">Select</th>';
+        html += '<th>Consumable Name</th>';
+        html += '<th style="width: 120px;">Current Stock</th>';
+        html += '<th style="width: 120px;">Reorder Level</th>';
+        html += '<th style="width: 130px;">Quantity to Order</th>';
+        html += '</tr></thead><tbody>';
+
+        for (var i = 0; i < supplierConsumables.length; i++) {
+            var c = supplierConsumables[i];
+            var isLow = c.quantityOnHand <= c.reorderLevel;
+            var rowClass = isLow ? 'table-warning' : '';
+
+            html += `<tr class="${rowClass}" data-original-index="${i}">`;
+            html += `<td class="text-center">
+                        <input type="checkbox" class="form-check-input consumable-checkbox"
+                               data-consumableid="${c.consumableId}"
+                               data-consumablename="${c.consumableName}"
+                               data-original-index="${i}" />
+                    </td>`;
+            html += `<td>
+                        <strong>${c.consumableName}</strong>
+                        ${isLow ? `<span class="badge bg-warning text-dark ms-1">Low Stock</span>` : ''}
+                    </td>`;
+            html += `<td>${c.quantityOnHand}</td>`;
+            html += `<td>${c.reorderLevel}</td>`;
+            html += `<td>
+                        <input type="number" class="form-control form-control-sm quantity-input"
+                               data-consumableid="${c.consumableId}"
+                               data-original-index="${i}"
+                               min="1" value="${isLow ? c.reorderLevel : 1}" disabled />
+                    </td>`;
+            html += '</tr>';
+        }
+
+        html += '</tbody></table></div>';
+        container.innerHTML = html;
+
+        // ============================================
+        // STEP 3: Show Low Stock Warning
+        // ============================================
+        if (lowStockItems.length > 0) {
+            warningDiv.style.display = 'block';
+            var warningHtml = '';
+            for (var i = 0; i < lowStockItems.length; i++) {
+                var item = lowStockItems[i];
+                var status = item.quantityOnHand === 0 ? 'Out of Stock' :
+                            (item.quantityOnHand < item.reorderLevel * 0.5 ? 'Critical' : 'Low Stock');
+                var badgeClass = item.quantityOnHand === 0 ? 'bg-danger' :
+                                (item.quantityOnHand < item.reorderLevel * 0.5 ? 'bg-danger' : 'bg-warning text-dark');
+                warningHtml += `<div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                                    <span>
+                                        <strong>${item.consumableName}</strong>
+                                        <span class="badge ${badgeClass} ms-2">${status}</span>
+                                    </span>
+                                    <span class="text-muted">Current: ${item.quantityOnHand} | Reorder: ${item.reorderLevel}</span>
+                                </div>`;
+            }
+            warningList.innerHTML = warningHtml;
+        } else {
+            warningDiv.style.display = 'none';
+        }
+
+        // ============================================
+        // Handle checkbox changes - DON'T add hidden fields yet
+        // ============================================
+        var checkboxes = document.querySelectorAll('.consumable-checkbox');
+        var quantityInputs = document.querySelectorAll('.quantity-input');
+
+        checkboxes.forEach(function(cb) {
+            cb.addEventListener('change', function() {
+                var row = this.closest('tr');
+                var qtyInput = row.querySelector('.quantity-input');
+
+                if (this.checked) {
+                    qtyInput.disabled = false;
+                } else {
+                    qtyInput.disabled = true;
+                    qtyInput.value = 1;
+                }
+            });
+        });
+    }
+
+    // ============================================
+    // Go Back to Step 1
+    // ============================================
+    function goBack() {
+        document.getElementById('step1').style.display = 'block';
+        document.getElementById('step2').style.display = 'none';
+        document.getElementById('SupplierId').value = '';
+    }
+
+    // ============================================
+    // FIX: Re-index and add hidden fields on submit
+    // ============================================
+    document.addEventListener('DOMContentLoaded', function() {
+        var form = document.getElementById('createOrderForm');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                // Get all checked items
+                var checkboxes = document.querySelectorAll('.consumable-checkbox:checked');
+
+                // Validate at least one item is selected
+                if (checkboxes.length === 0) {
+                    e.preventDefault();
+                    alert('Please select at least one consumable to order.');
+                    return false;
+                }
+
+                // Validate all checked items have valid quantities
+                var invalidItems = [];
+                checkboxes.forEach(function(cb) {
+                    var row = cb.closest('tr');
+                    var qtyInput = row.querySelector('.quantity-input');
+                    var qty = parseInt(qtyInput.value) || 0;
+                    var consumableName = cb.getAttribute('data-consumablename') || 'Unknown';
+
+                    if (qty <= 0) {
+                        invalidItems.push(consumableName);
+                    }
+                });
+
+                if (invalidItems.length > 0) {
+                    e.preventDefault();
+                    alert(`Please enter a valid quantity (greater than 0) for:\n${invalidItems.join('\n')}`);
+                    return false;
+                }
+
+                // ============================================
+                // FIX: Re-index items and add hidden fields
+                // ============================================
+                var selectedItems = [];
+                checkboxes.forEach(function(cb) {
+                    var row = cb.closest('tr');
+                    var qtyInput = row.querySelector('.quantity-input');
+                    var qty = parseInt(qtyInput.value) || 1;
+                    var consumableId = cb.getAttribute('data-consumableid');
+                    var consumableName = cb.getAttribute('data-consumablename');
+
+                    selectedItems.push({
+                        consumableId: consumableId,
+                        quantity: qty,
+                        consumableName: consumableName
+                    });
+                });
+
+                // Remove any existing hidden inputs first
+                var existingHidden = form.querySelectorAll('.dynamic-order-item');
+                existingHidden.forEach(function(el) {
+                    el.remove();
+                });
+
+                // Add re-indexed hidden fields
+                selectedItems.forEach(function(item, index) {
+                    // ConsumableId
+                    var idInput = document.createElement('input');
+                    idInput.type = 'hidden';
+                    idInput.name = `Items[${index}].ConsumableId`;
+                    idInput.value = item.consumableId;
+                    idInput.className = 'dynamic-order-item';
+                    form.appendChild(idInput);
+
+                    // Quantity
+                    var qtyInput = document.createElement('input');
+                    qtyInput.type = 'hidden';
+                    qtyInput.name = `Items[${index}].Quantity`;
+                    qtyInput.value = item.quantity;
+                    qtyInput.className = 'dynamic-order-item';
+                    form.appendChild(qtyInput);
+                });
+
+                // Show loading state
+                var submitBtn = document.getElementById('submitOrderBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Creating Order...';
+
+                return true;
+            });
+        }
+
+        // ============================================
+        // Reset modal when closed
+        // ============================================
+        var modal = document.getElementById('createOrderModal');
+        if (modal) {
+            modal.addEventListener('hidden.bs.modal', function() {
+                document.getElementById('step1').style.display = 'block';
+                document.getElementById('step2').style.display = 'none';
+                document.getElementById('SupplierId').value = '';
+                document.getElementById('SupplierIdError').innerHTML = '';
+                document.getElementById('SupplierId').classList.remove('is-invalid');
+
+                // Reset form
+                var form = document.getElementById('createOrderForm');
+                if (form) {
+                    form.reset();
+                    // Remove dynamic hidden fields
+                    var dynamicFields = form.querySelectorAll('.dynamic-order-item');
+                    dynamicFields.forEach(function(el) {
+                        el.remove();
+                    });
+                }
+
+                // Reset submit button
+                var submitBtn = document.getElementById('submitOrderBtn');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-save me-1"></i> Create Order &amp; Email Supplier';
+            });
+        }
+    });
+</script>

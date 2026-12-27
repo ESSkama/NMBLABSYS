@@ -1,0 +1,595 @@
+﻿@model List<SuburbViewModel>
+<partial name="_AdminConsistencyStyles" />
+
+@{
+    ViewData["Title"] = "Manage Suburbs";
+}
+
+<style>
+    :root {
+        /* Brand */
+        --crimson: #b52b49;
+        --crimson-dark: #94223b;
+        --crimson-light: #c93044;
+        --crimson-tint: rgba(181, 43, 73, 0.12);
+        --crimson-tint-soft: rgba(181, 43, 73, 0.06);
+        --crimson-tint-border: rgba(181, 43, 73, 0.15);
+        /* Neutrals */
+        --card-white: #ffffff;
+        --border-light: #e5e7eb;
+        --background-gray: #f8f9fa;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        /* Semantic */
+        --state-success: #059669;
+        --state-success-tint: rgba(5, 150, 105, 0.12);
+        --state-danger: #b91c1c;
+        --state-danger-dark: #7f1d1d;
+        --state-danger-light: #dc2626;
+        --state-neutral: #6b7280;
+        --state-neutral-tint: rgba(107, 114, 128, 0.12);
+    }
+
+    /* ============================================ */
+    /* PAGE HEADER                                  */
+    /* ============================================ */
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .page-title {
+        color: var(--crimson);
+        font-weight: 700;
+        font-size: 1.15rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+    }
+
+        .page-title i {
+            color: var(--crimson);
+        }
+
+    .page-subtitle {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        font-weight: 400;
+        margin-left: 4px;
+    }
+
+    /* ============================================ */
+    /* MASTER PANEL                                 */
+    /* ============================================ */
+    .master-panel {
+        background: var(--card-white);
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+        padding: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    /* ============================================ */
+    /* SEARCH BAR                                   */
+    /* ============================================ */
+    .search-panel {
+        background: var(--card-white);
+        border-radius: 16px;
+        border: 1px solid var(--border-light);
+        padding: 16px 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .search-input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 14px;
+        color: var(--crimson);
+        font-size: 0.9rem;
+        pointer-events: none;
+    }
+
+    .search-box {
+        background: var(--background-gray);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        padding: 10px 40px 10px 40px;
+        font-size: 0.88rem;
+        width: 100%;
+        transition: all 0.2s;
+    }
+
+        .search-box:focus {
+            border-color: var(--crimson);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(181, 43, 73, 0.1);
+            background: white;
+        }
+
+    .search-clear {
+        position: absolute;
+        right: 10px;
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+
+        .search-clear:hover {
+            background: var(--border-light);
+            color: var(--text-dark);
+        }
+
+    .search-hint {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .search-hint i {
+            color: var(--crimson);
+        }
+
+    .count-pill {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    /* ============================================ */
+    /* BUTTONS                                      */
+    /* ============================================ */
+    .btn-add {
+        background: none;
+        border: 1px solid var(--border-light);
+        color: var(--crimson);
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+        .btn-add:hover {
+            background: var(--crimson);
+            color: white;
+            border-color: var(--crimson);
+        }
+
+    .btn-icon {
+        background: none;
+        border: none;
+        padding: 6px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.78rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .btn-icon-edit {
+        color: var(--crimson);
+    }
+
+        .btn-icon-edit:hover {
+            background: var(--crimson);
+            color: white;
+        }
+
+    /* Delete keeps semantic red — destructive action */
+    .btn-icon-delete {
+        color: var(--state-danger-light);
+    }
+
+        .btn-icon-delete:hover {
+            background: var(--state-danger-light);
+            color: white;
+        }
+
+    /* ============================================ */
+    /* TABLE                                        */
+    /* ============================================ */
+    .geo-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .geo-table thead th {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 12px 12px;
+            border-bottom: 1px solid var(--border-light);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .geo-table tbody td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.86rem;
+            color: var(--text-dark);
+            vertical-align: middle;
+        }
+
+        .geo-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .geo-table tbody tr {
+            transition: background 0.15s;
+        }
+
+            .geo-table tbody tr:hover {
+                background: var(--background-gray);
+            }
+
+    .suburb-name {
+        font-weight: 600;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .suburb-name i {
+            color: var(--crimson);
+            font-size: 0.85rem;
+        }
+
+    /* ============================================ */
+    /* BADGES                                       */
+    /* ============================================ */
+    .patient-badge {
+        background: var(--crimson-tint);
+        color: var(--crimson);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+        .patient-badge:hover {
+            background: var(--crimson);
+            color: white;
+        }
+
+    .patient-badge-empty {
+        background: var(--state-neutral-tint);
+        color: var(--state-neutral);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 600;
+    }
+
+    /* Active = semantic green */
+    .badge-active {
+        background: var(--state-success-tint);
+        color: var(--state-success);
+    }
+
+    /* Inactive = neutral */
+    .badge-inactive {
+        background: var(--state-neutral-tint);
+        color: var(--state-neutral);
+    }
+
+    /* ============================================ */
+    /* EMPTY STATE                                  */
+    /* ============================================ */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+    }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+            color: var(--crimson);
+            display: block;
+        }
+
+        .empty-state h6 {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+    /* ============================================ */
+    /* DESTRUCTIVE CONFIRM — semantic red           */
+    /* ============================================ */
+    .btn-danger-custom {
+        background: linear-gradient(135deg, var(--state-danger-dark) 0%, var(--state-danger-light) 100%);
+        color: white;
+        padding: 8px 18px;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border: none;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 2px 4px rgba(220, 38, 38, 0.25);
+    }
+
+        .btn-danger-custom:hover {
+            background: linear-gradient(135deg, #5c1010 0%, var(--state-danger-dark) 100%);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(220, 38, 38, 0.35);
+        }
+</style>
+
+<div class="container-fluid py-4">
+    <partial name="_AdminBackLink" />
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>Manage Suburbs</h1>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Cities" class="btn-add admin-action admin-action--neutral"><i class="fas fa-city"></i> Manage Cities</a>
+            <a asp-action="DeletedSuburbs" class="btn-add admin-action admin-action--neutral" title="Inactive Records">
+                <i class="fas fa-trash-restore"></i> Inactive Records
+            </a>
+            <a asp-action="Create" class="btn-add admin-action admin-action--primary">
+                <i class="fas fa-plus"></i> Add Suburb
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Search Panel -->
+    <div class="search-panel">
+        <div class="row align-items-center g-3">
+            <div class="col-md-8">
+                <div class="search-input-wrap">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text"
+                           id="liveSearchInput"
+                           class="search-box"
+                           placeholder="Search suburbs by name, postal code, or province..."
+                           autocomplete="off"
+                           oninput="filterSuburbs()" />
+                    <button class="search-clear admin-action admin-action--neutral" type="button" onclick="clearSearch()" title="Clear search" aria-label="Clear search">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="search-hint">
+                    <i class="fas fa-bolt"></i> Results update instantly as you type
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <span class="count-pill">
+                    <i class="fas fa-map-pin"></i>
+                    Showing <strong id="visibleCount">@Model.Count</strong> of <strong>@Model.Count</strong>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Suburbs Panel -->
+    <div class="master-panel">
+        <div class="table-responsive">
+            <table class="geo-table" id="suburbTable">
+                <caption class="field-hint">Only suburbs with an active city and province are available for new patient selections. Deactivating a city retains each suburb’s individual status.</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Suburb</th>
+                        <th scope="col">Postal codes</th>
+                        <th scope="col">City</th>
+                        <th scope="col">Province</th>
+                        <th scope="col">Patients</th>
+                        <th scope="col">Status</th>
+                        <th class="text-center" scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="suburbTableBody">
+                    @foreach (var suburb in Model)
+                    {
+                        <tr class="suburb-row"
+                            data-search="@(($"{suburb.SuburbName} {suburb.AllPostalCodes} {suburb.ProvinceName} {suburb.CityName}").ToLower())">
+                            <td>
+                                <span class="suburb-name">
+                                    <i class="fas fa-map-marker-alt"></i> @suburb.SuburbName
+                                </span>
+                            </td>
+                            <td>@suburb.AllPostalCodes</td>
+                            <td>@suburb.CityName</td>
+                            <td>@suburb.ProvinceName</td>
+                            <td>
+                                @if (suburb.PatientCount > 0)
+                                {
+                                    <span class="patient-badge"><i class="fas fa-user-injured"></i> @suburb.PatientCount</span>
+                                }
+                                else
+                                {
+                                    <span class="patient-badge-empty">0</span>
+                                }
+                            </td>
+                            <td>
+                                @if (suburb.IsActive)
+                                {
+                                    <span class="status-badge badge-active">
+                                        <i class="fas fa-check-circle"></i> Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge badge-inactive">
+                                        <i class="fas fa-ban"></i> Inactive
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <a asp-action="Edit" asp-route-id="@suburb.SuburbId"
+                                   class="btn-icon btn-icon-edit admin-action admin-action--edit admin-action--compact" title="Edit" aria-label="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button type="button" class="btn-icon btn-icon-delete admin-action admin-action--warning admin-action--compact" title="Deactivate"
+                                        onclick="openDeleteSuburbModal(@suburb.SuburbId, @System.Text.Json.JsonSerializer.Serialize(suburb.SuburbName));" aria-label="Deactivate">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <!-- No Results Message -->
+            <div id="noResults" class="empty-state" style="display:none;">
+                <i class="fas fa-search-minus"></i>
+                <h1>No suburbs found</h1>
+                <p>No suburb matches your search. Try a different name, postal code, or province.</p>
+                <button class="btn btn-add admin-action admin-action--neutral" onclick="clearSearch()">
+                    <i class="fas fa-undo"></i> Clear Search
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- MODAL: Delete Suburb Confirmation            -->
+<!-- ============================================ -->
+<div class="modal fade admin-confirm--warning" id="deleteSuburbModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, var(--state-danger-dark) 0%, var(--state-danger-light) 100%); color: white;">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-trash me-2"></i>Deactivate Suburb
+                </h5>
+                <button type="button" class="btn-close " data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <p class="mb-0">
+                    Deactivate suburb <strong id="deleteSuburbName">-</strong>? Existing patient addresses will be kept. Reactivate it from the inactive records when needed.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary admin-action admin-action--neutral" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteSuburbForm" asp-action="Delete" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="deleteSuburbId" />
+                    <button type="submit" class="btn-danger-custom admin-action admin-action--warning">
+                        <i class="fas fa-trash me-1"></i> Deactivate
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterSuburbs() {
+            var searchTerm = document.getElementById('liveSearchInput').value.toLowerCase().trim();
+            var rows = document.querySelectorAll('.suburb-row');
+            var visibleCount = 0;
+
+            rows.forEach(function (row) {
+                var searchText = row.getAttribute('data-search') || '';
+                if (searchText.includes(searchTerm)) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            document.getElementById('visibleCount').textContent = visibleCount;
+
+            var noResults = document.getElementById('noResults');
+            var table = document.getElementById('suburbTable');
+            if (visibleCount === 0 && rows.length > 0) {
+                noResults.style.display = 'block';
+                table.style.display = 'none';
+            } else {
+                noResults.style.display = 'none';
+                table.style.display = '';
+            }
+        }
+
+        function clearSearch() {
+            document.getElementById('liveSearchInput').value = '';
+            filterSuburbs();
+            document.getElementById('liveSearchInput').focus();
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('liveSearchInput').focus();
+        });
+
+        // ============================================
+        // OPEN DELETE SUBURB MODAL
+        // ============================================
+        function openDeleteSuburbModal(suburbId, suburbName) {
+            document.getElementById('deleteSuburbId').value = suburbId;
+            document.getElementById('deleteSuburbName').textContent = suburbName;
+            var modal = new bootstrap.Modal(document.getElementById('deleteSuburbModal'));
+            modal.show();
+        }
+    </script>
+}

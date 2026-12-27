@@ -1,0 +1,227 @@
+﻿body.admin-theme {
+    --crimson: #b93655;
+    --crimson-dark: #a02e49;
+    --crimson-light: #b93655;
+    --crimson-tint: #f8e9ee;
+    --crimson-tint-soft: #fcf4f6;
+    --crimson-tint-border: #e6bdc9;
+    --card-white: #ffffff;
+    --border-light: #e3dce0;
+    --background-gray: #f8f6f7;
+    --text-dark: #393438;
+    --text-muted: #696168;
+    --state-success: #166534;
+    --state-success-light: #166534;
+    --state-success-tint: #eaf5ec;
+    --state-danger: #b91c1c;
+    --state-danger-dark: #7f1d1d;
+    --state-danger-light: #b91c1c;
+    --state-danger-tint: #fef2f2;
+    --state-info: #155e8b;
+    --state-info-tint: #eaf3fb;
+    --state-warning: #92400e;
+    --state-warning-tint: #fff7e6;
+    --state-neutral: #696168;
+    --state-neutral-tint: #f3f4f6;
+    --state-violet: #b93655;
+    --state-violet-tint: #f8e9ee;
+    color: var(--text-dark);
+}
+
+    body.admin-theme .app-content {
+        color: var(--text-dark);
+        background: var(--background-gray);
+    }
+
+        body.admin-theme .app-content a:not(.btn):not([class*="btn-"]):not(.stat-card):not(.patient-badge):not(.category-item) {
+            color: var(--crimson);
+        }
+
+        body.admin-theme .app-content .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        body.admin-theme .app-content .text-primary {
+            color: var(--crimson) !important;
+        }
+
+        body.admin-theme .app-content .text-danger {
+            color: var(--state-danger) !important;
+        }
+
+        body.admin-theme .app-content .text-success {
+            color: var(--state-success) !important;
+        }
+
+        body.admin-theme .app-content .text-warning {
+            color: var(--state-warning) !important;
+        }
+
+        body.admin-theme .app-content .btn-primary,
+        body.admin-theme .app-content .btn-add,
+        body.admin-theme .app-content .btn-crimson-custom {
+            background: var(--crimson);
+            border-color: var(--crimson);
+            color: #ffffff;
+            --bs-btn-disabled-bg: #b93655;
+            --bs-btn-disabled-border-color: #b93655;
+        }
+
+            body.admin-theme .app-content .btn-primary:hover,
+            body.admin-theme .app-content .btn-add:hover,
+            body.admin-theme .app-content .btn-crimson-custom:hover {
+                background: var(--crimson-dark);
+                border-color: var(--crimson-dark);
+                color: #ffffff;
+            }
+
+        body.admin-theme .app-content .btn-outline-primary,
+        body.admin-theme .app-content .btn-outline-crimson,
+        body.admin-theme .app-content .btn-icon-edit {
+            color: var(--crimson);
+            border-color: var(--crimson);
+            background: #ffffff;
+        }
+
+            body.admin-theme .app-content .btn-outline-primary:hover,
+            body.admin-theme .app-content .btn-outline-crimson:hover,
+            body.admin-theme .app-content .btn-icon-edit:hover {
+                color: #ffffff;
+                background: var(--crimson);
+                border-color: var(--crimson);
+            }
+
+        body.admin-theme .app-content .btn-outline-secondary,
+        body.admin-theme .app-content .btn-secondary-custom {
+            color: var(--text-dark);
+            background: #ffffff;
+            border-color: #6b7280;
+        }
+
+            body.admin-theme .app-content .btn-outline-secondary:hover,
+            body.admin-theme .app-content .btn-secondary-custom:hover {
+                background: #f3f4f6;
+                color: var(--text-dark);
+            }
+
+        body.admin-theme .app-content .btn-danger,
+        body.admin-theme .app-content .btn-danger-custom {
+            background: var(--state-danger);
+            color: #ffffff;
+            border-color: var(--state-danger);
+        }
+
+            body.admin-theme .app-content .btn-danger:hover,
+            body.admin-theme .app-content .btn-danger-custom:hover {
+                background: var(--state-danger-dark);
+                border-color: var(--state-danger-dark);
+            }
+
+        body.admin-theme .app-content .btn-outline-danger {
+            color: var(--state-danger);
+            border-color: var(--state-danger);
+            background: #ffffff;
+        }
+
+            body.admin-theme .app-content .btn-outline-danger:hover {
+                color: #ffffff;
+                background: var(--state-danger);
+            }
+
+        body.admin-theme .app-content .btn-outline-success {
+            color: var(--state-success);
+            border-color: var(--state-success);
+            background: #ffffff;
+        }
+
+            body.admin-theme .app-content .btn-outline-success:hover {
+                color: #ffffff;
+                background: var(--state-success);
+            }
+
+        body.admin-theme .app-content .alert-success {
+            color: #166534;
+            background: #eaf5ec;
+            border-color: #86b995;
+        }
+
+        body.admin-theme .app-content .alert-danger {
+            color: #991b1b;
+            background: #fef2f2;
+            border-color: #e7aaaa;
+        }
+
+        body.admin-theme .app-content .alert-warning {
+            color: #92400e;
+            background: #fff7e6;
+            border-color: #d9b57c;
+        }
+
+        body.admin-theme .app-content .alert-info {
+            color: #b93655;
+            background: #f8e9ee;
+            border-color: #e6bdc9;
+        }
+
+        body.admin-theme .app-content .badge-active {
+            color: var(--state-success);
+            background: var(--state-success-tint);
+        }
+
+        body.admin-theme .app-content .badge-inactive,
+        body.admin-theme .app-content .badge-default {
+            color: var(--state-neutral);
+            background: var(--state-neutral-tint);
+        }
+        /* These identify catalogue items, rather than an error or success state. */
+        body.admin-theme .app-content .badge-condition,
+        body.admin-theme .app-content .badge-allergy,
+        body.admin-theme .app-content .badge-medication,
+        body.admin-theme .app-content .badge-patient,
+        body.admin-theme .app-content .patient-badge {
+            color: var(--crimson);
+            background: var(--crimson-tint);
+        }
+
+        body.admin-theme .app-content .table {
+            --bs-table-color: #393438;
+            --bs-table-bg: #ffffff;
+            --bs-table-striped-bg: #f8f6f7;
+            --bs-table-striped-color: #393438;
+        }
+
+            body.admin-theme .app-content .table thead {
+                color: #393438;
+                background: #f3f4f6;
+            }
+
+        body.admin-theme .app-content .form-control,
+        body.admin-theme .app-content .form-control-custom {
+            color: #393438;
+            border-color: #6b7280;
+        }
+
+        body.admin-theme .app-content input::placeholder {
+            color: #696168;
+            opacity: 1;
+        }
+
+        body.admin-theme .app-content .form-control:focus,
+        body.admin-theme .app-content .form-control-custom:focus {
+            border-color: #b93655;
+            box-shadow: 0 0 0 3px #f8e9ee;
+        }
+
+        body.admin-theme .app-content :is(a, button, input, select, textarea):focus-visible {
+            outline: 3px solid #b93655;
+            outline-offset: 3px;
+        }
+
+        body.admin-theme .app-content .form-check-input:checked {
+            background-color: #b93655;
+            border-color: #b93655;
+        }
+
+        body.admin-theme .app-content .summary-panel h3 {
+            color: var(--crimson);
+        }
